@@ -1,0 +1,125 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+
+import { useAuth } from '@/features/auth/use-auth'
+import { transactionsStore } from '@/features/finance/transactions-store'
+import { usePreferences } from '@/features/preferences/use-preferences'
+import { supabase } from '@/lib/supabase'
+
+import { supabaseCloudApi, type CloudApi } from './cloud-api'
+import { reconcilePreferences, syncTransactions, toCloudPreferences } from './sync-engine'
+import { CloudSyncContext, type CloudSyncStatus } from './use-cloud-sync'
+
+/**
+ * Liga os dados deste aparelho à conta:
+ * 1. ao entrar, acerta as preferências (banco ↔ aparelho);
+ * 2. envia a fila de lançamentos e baixa os do banco;
+ * 3. depois, a cada mudança (ou ao voltar a ter internet), sincroniza de novo.
+ */
+export function CloudSync({ children }: { children: ReactNode }) {
+  const { session } = useAuth()
+  const { preferences, update } = usePreferences()
+  const userId = session?.user.id ?? null
+  const api = useMemo<CloudApi | null>(() => (supabase && userId ? supabaseCloudApi(supabase, userId) : null), [userId])
+
+  const [status, setStatus] = useState<CloudSyncStatus>(api ? 'starting' : 'off')
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null)
+  const [prefsReady, setPrefsReady] = useState(false)
+  const running = useRef<Promise<void> | null>(null)
+  const again = useRef(false)
+
+  const runSync = useCallback(async () => {
+    if (!api) return
+    if (running.current) {
+      again.current = true
+      return running.current
+    }
+    if (!navigator.onLine) return setStatus('offline')
+    setStatus((s) => (s === 'starting' ? s : 'syncing'))
+    running.current = (async () => {
+      try {
+        do {
+          again.current = false
+          await syncTransactions(api, transactionsStore)
+        } while (again.current)
+        setStatus('synced')
+        setLastSyncedAt(new Date())
+      } catch {
+        setStatus(navigator.onLine ? 'error' : 'offline')
+      } finally {
+        running.current = null
+      }
+    })()
+    return running.current
+  }, [api])
+
+  // ao trocar de conta: começa do zero
+  const [prevApi, setPrevApi] = useState(api)
+  if (prevApi !== api) {
+    setPrevApi(api)
+    setPrefsReady(false)
+    setStatus(api ? 'starting' : 'off')
+  }
+
+  // 1. preferências ao entrar
+  const lastSent = useRef<string | null>(null)
+  const prefsAtLogin = useRef(preferences)
+  useEffect(() => {
+    prefsAtLogin.current = preferences
+  }, [preferences])
+  useEffect(() => {
+    if (!api) return
+    let alive = true
+    lastSent.current = null
+    reconcilePreferences(api, prefsAtLogin.current)
+      .then((patch) => alive && patch && update(patch))
+      .catch(() => {})
+      .finally(() => alive && setPrefsReady(true))
+    return () => {
+      alive = false
+    }
+  }, [api, update])
+
+  // 2 e 3. lançamentos
+  useEffect(() => {
+    if (!api) return
+    let timer: ReturnType<typeof setTimeout> | undefined = setTimeout(() => void runSync(), 0)
+    const onChange = () => {
+      if (!transactionsStore.pending().length && !transactionsStore.pendingDeletes().length) return
+      clearTimeout(timer)
+      timer = setTimeout(() => void runSync(), 600)
+    }
+    const unsubscribe = transactionsStore.subscribe(onChange)
+    const onOnline = () => void runSync()
+    window.addEventListener('online', onOnline)
+    return () => {
+      clearTimeout(timer)
+      unsubscribe()
+      window.removeEventListener('online', onOnline)
+    }
+  }, [api, runSync])
+
+  // preferências alteradas depois de entrar vão para a conta
+  useEffect(() => {
+    if (!api || !prefsReady) return
+    const payload = toCloudPreferences(preferences)
+    const key = JSON.stringify(payload)
+    if (lastSent.current === null) {
+      lastSent.current = key
+      return
+    }
+    if (key === lastSent.current) return
+    const t = setTimeout(() => {
+      lastSent.current = key
+      api.savePreferences(payload).catch(() => {
+        lastSent.current = null
+      })
+    }, 500)
+    return () => clearTimeout(t)
+  }, [api, prefsReady, preferences])
+
+  const value = useMemo(
+    () => ({ status: api && !prefsReady ? ('starting' as const) : status, lastSyncedAt, syncNow: () => void runSync() }),
+    [api, prefsReady, status, lastSyncedAt, runSync],
+  )
+  return <CloudSyncContext.Provider value={value}>{children}</CloudSyncContext.Provider>
+}

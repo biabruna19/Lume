@@ -149,6 +149,14 @@ a salvar de verdade (neste aparelho, até a conta existir). Detalhes em
 
 ---
 
+## 14. "Vamos para os próximos passos" (Etapa 2)
+
+Sem as chaves do Supabase ainda, o código das contas foi feito e testado sem depender delas:
+banco com RLS testado num PostgreSQL local, telas de login e sincronização. Falta criar o
+projeto no Supabase e na Vercel ([guia](../07-contas-e-deploy.md)).
+
+---
+
 ## Pendências para a próxima sessão (Etapa 2: autenticação e banco)
 
 A responsável pelo produto precisa fornecer:

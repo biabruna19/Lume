@@ -1,0 +1,101 @@
+-- Testes de segurança: a pessoa A nunca lê nem altera dados da pessoa B.
+\set ON_ERROR_STOP on
+set client_min_messages = warning;
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-00000000000a', 'a@teste.local', '{"display_name":"Ana"}'),
+  ('00000000-0000-0000-0000-00000000000b', 'b@teste.local', '{}');
+
+create function pg_temp.as_user(uid text) returns void language sql as $$
+  select set_config('request.jwt.claim.sub', uid, false);
+$$;
+create function pg_temp.check(ok boolean, what text) returns void language plpgsql as $$
+begin
+  if not ok then raise exception 'FALHOU: %', what; end if;
+  raise notice 'ok: %', what;
+end $$;
+set client_min_messages = notice;
+
+-- cadastro cria perfil, preferências e carteira
+select pg_temp.check((select count(*) from public.profiles) = 2, 'cadastro cria perfis');
+select pg_temp.check((select display_name from public.profiles where id = '00000000-0000-0000-0000-00000000000a') = 'Ana', 'nome do cadastro vai para o perfil');
+select pg_temp.check((select count(*) from public.accounts where name = 'Carteira') = 2, 'cadastro cria a carteira');
+
+-- ── como A ──
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+
+select pg_temp.check((select count(*) from public.profiles) = 1, 'A só vê o próprio perfil');
+select pg_temp.check((select count(*) from public.user_preferences) = 1, 'A só vê as próprias preferências');
+select pg_temp.check((select count(*) from public.categories) = 10, 'A vê as categorias padrão');
+update public.user_preferences set accent = 'rosa', color_mode = 'light';
+select pg_temp.check((select accent from public.user_preferences) = 'rosa', 'A altera as próprias preferências');
+
+insert into public.transactions (user_id, client_id, type, amount_cents, description, category_id, account_id, purchase_on, source, raw_input)
+select auth.uid(), '11111111-1111-1111-1111-111111111111', 'expense', 8000, 'Mc Donalds',
+  (select id from public.categories where name = 'Alimentação' and user_id is null),
+  (select id from public.accounts limit 1), current_date, 'quick_entry', 'Mc Donalds - 80 reais';
+select pg_temp.check((select amount_cents from public.transactions) = 8000, 'A cria lançamento em centavos');
+
+-- reenviar o mesmo client_id (fila offline) não duplica
+insert into public.transactions (user_id, client_id, type, amount_cents, description, purchase_on)
+values (auth.uid(), '11111111-1111-1111-1111-111111111111', 'expense', 8000, 'Mc Donalds', current_date)
+on conflict (user_id, client_id) do nothing;
+select pg_temp.check((select count(*) from public.transactions) = 1, 'mesmo client_id não duplica');
+
+-- A não consegue gravar em nome de B
+do $$ begin
+  insert into public.transactions (user_id, client_id, type, amount_cents, description, purchase_on)
+  values ('00000000-0000-0000-0000-00000000000b', gen_random_uuid(), 'expense', 100, 'x', current_date);
+  raise exception 'FALHOU: A gravou em nome de B';
+exception when insufficient_privilege then raise notice 'ok: A não grava em nome de B';
+end $$;
+
+-- A não altera categoria padrão
+update public.categories set name = 'Hackeada' where user_id is null;
+select pg_temp.check((select count(*) from public.categories where name = 'Hackeada') = 0, 'A não altera categorias padrão');
+
+-- valores inválidos são recusados
+do $$ begin
+  insert into public.transactions (user_id, client_id, type, amount_cents, description, purchase_on)
+  values (auth.uid(), gen_random_uuid(), 'expense', -5, 'x', current_date);
+  raise exception 'FALHOU: aceitou valor negativo';
+exception when check_violation then raise notice 'ok: valor negativo recusado';
+end $$;
+reset role;
+
+select set_config('lume.conta_a', (select id::text from public.accounts where user_id = '00000000-0000-0000-0000-00000000000a'), false);
+
+-- ── como B ──
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+set role authenticated;
+select pg_temp.check((select count(*) from public.transactions) = 0, 'B não vê lançamentos de A');
+update public.transactions set amount_cents = 1;
+delete from public.transactions;
+select pg_temp.check((select accent from public.user_preferences) = 'roxo', 'B mantém as próprias preferências');
+
+-- B não liga lançamento à carteira de A
+do $$ begin
+  insert into public.transactions (user_id, client_id, type, amount_cents, description, account_id, purchase_on)
+  values (auth.uid(), gen_random_uuid(), 'expense', 100, 'x',
+    current_setting('lume.conta_a')::uuid, current_date);
+  raise exception 'FALHOU: usou conta de A';
+exception when insufficient_privilege then raise notice 'ok: B não usa a conta de A';
+end $$;
+reset role;
+
+select pg_temp.check((select amount_cents from public.transactions where user_id = '00000000-0000-0000-0000-00000000000a') = 8000, 'B não alterou nem apagou o lançamento de A');
+
+-- ── sem login (anon) ──
+select pg_temp.as_user('');
+set role anon;
+do $$ begin
+  perform 1 from public.transactions;
+  raise exception 'FALHOU: anon leu lançamentos';
+exception when insufficient_privilege then raise notice 'ok: sem login não lê nada';
+end $$;
+reset role;
+
+-- excluir a conta apaga tudo da pessoa
+delete from auth.users where id = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.check((select count(*) from public.transactions) = 0 and (select count(*) from public.profiles) = 1, 'excluir usuário apaga os dados dele');

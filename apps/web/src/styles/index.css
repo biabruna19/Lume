@@ -119,6 +119,7 @@
 }
 /* No modo claro os tons claros de destaque precisam escurecer para ter contraste */
 :root[data-mode='light'] {
+  --lume-danger: #c42b4b;
   --accent-2: color-mix(in oklab, var(--accent) 80%, #000);
 }
 :root[data-mode='light'][data-accent='pretoBranco'] {

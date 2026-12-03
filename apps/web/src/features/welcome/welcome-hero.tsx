@@ -23,14 +23,15 @@ const features = [
  * botão "Começar" de 79% a 86% (72% da largura) e "Entrar" em ~91%.
  * Computador (paisagem): composição do topo da prancha (logo em linha + descrição).
  */
-export function WelcomeHero({ onStart }: { onStart: () => void }) {
+/** `onLogin` ausente: o app ainda não está ligado a um servidor de contas, e "Entrar" explica isso. */
+export function WelcomeHero({ onStart, onLogin }: { onStart: () => void; onLogin?: () => void }) {
   const [loginNotice, setLoginNotice] = useState(false)
   const notice = loginNotice ? (
     <p role="status" className="animate-fade-in text-center text-lume-aux text-[var(--lume-text-2)] lg:text-left">
-      O login com conta chega na próxima etapa. Por enquanto, toque em <b className="text-white">Começar</b>.
+      O login fica disponível quando o LUME estiver ligado ao servidor de contas. Por enquanto, toque em <b className="text-white">Começar</b>.
     </p>
   ) : null
-  const toggle = () => setLoginNotice((v) => !v)
+  const toggle = () => (onLogin ? onLogin() : setLoginNotice((v) => !v))
 
   return (
     <section className="relative isolate min-h-[100svh] select-none overflow-hidden font-sans text-white" aria-label="Abertura">

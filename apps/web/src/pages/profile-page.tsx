@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { LumeLogo } from '@/components/visual/LumeLogo'
 import { Card } from '@/components/ui/card'
 import { PageHeader, SectionTitle } from '@/components/ui/page-header'
+import { AccountCard } from '@/features/auth/account-card'
 import { usePreferences } from '@/features/preferences/use-preferences'
 import { AccentPicker, ColorModePicker } from '@/features/preferences/theme-picker'
 
@@ -40,6 +41,11 @@ export function ProfilePage() {
       </Card>
 
       <section className="space-y-3">
+        <SectionTitle>Sua conta</SectionTitle>
+        <AccountCard />
+      </section>
+
+      <section className="space-y-3">
         <SectionTitle>Nossos temas</SectionTitle>
         <Card>
           <AccentPicker />
@@ -53,7 +59,7 @@ export function ProfilePage() {
 
       <footer className="flex flex-col items-center gap-2 pt-4 text-lume-aux text-fg-3">
         <LumeLogo size="sm" layout="inline" />
-        <p>LUME {__APP_VERSION__} · Preferências salvas neste dispositivo.</p>
+        <p>Versão {__APP_VERSION__}</p>
       </footer>
     </div>
   )

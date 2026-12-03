@@ -11,7 +11,8 @@
     "build": "npm run build -w @lume/web",
     "lint": "npm run lint -w @lume/web",
     "test": "npm run test -w @lume/web",
-    "typecheck": "npm run typecheck -w @lume/web"
+    "typecheck": "npm run typecheck -w @lume/web",
+    "test:db": "bash supabase/tests/run.sh"
   },
   "engines": {
     "node": ">=22"

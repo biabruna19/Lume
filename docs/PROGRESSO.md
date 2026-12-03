@@ -1,5 +1,38 @@
 # Progresso do LUME
 
+## Etapa 2: contas e banco 🟡 código pronto, falta ligar Supabase e Vercel (03/12/2026)
+
+### O que foi feito
+- **Banco** (`supabase/migrations/20261203000000_fundacao.sql`): `profiles`, `user_preferences`,
+  `categories` (10 padrão), `accounts` e `transactions`. Dinheiro em centavos (`bigint`),
+  `unique (user_id, client_id)` contra duplicidade, exclusão lógica, `updated_at` automático.
+  Ao criar a conta, o banco cria perfil, preferências e a conta "Carteira".
+- **Segurança (RLS)**: cada pessoa só lê e altera o que é dela; quem não entrou não lê nada;
+  um lançamento não pode apontar para a conta/categoria de outra pessoa.
+- **Telas**: Entrar, Criar conta, Esqueci minha senha, Entrar com link no e-mail e Nova senha.
+  Mensagens de erro em português. A abertura passa a levar ao cadastro/login.
+- **Sincronização**: tema, modo e nome vêm da conta; lançamentos sobem e descem entre aparelhos.
+  Sem internet, ficam numa fila e sobem depois, sem duplicar. Ao sair, os dados saem do aparelho.
+- **Perfil**: cartão "Sua conta" com o e-mail, o estado da sincronização e "Sair da conta".
+- **Publicação**: `apps/web/vercel.json` (rotas do app + cabeçalhos de segurança) e
+  `apps/web/.env.example`. CI no GitHub (`.github/workflows/ci.yml`): tipos, lint, testes,
+  build e migrations + RLS num PostgreSQL de verdade.
+- **Guia passo a passo**: [`07-contas-e-deploy.md`](07-contas-e-deploy.md).
+
+### Sem as chaves, nada quebra
+Sem `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`, o app continua só neste aparelho, como antes.
+
+### Resultados
+- `tsc -b`: sem erros · `oxlint`: 0 avisos · `vitest`: 38/38 (inclui sincronização e fluxo
+  com contas simulado) · `npm run test:db`: 18/18 testes de RLS no PostgreSQL 16 · build ok.
+- Capturas da tela de login/cadastro em 390×844 e 1440×900.
+
+### Ficou para depois (de propósito)
+- `apps/api` (Hono): ainda não há regra que precise de servidor próprio; o banco com RLS
+  cobre a Etapa 2. Entra com o assistente (Etapa 10) e a integração bancária (Etapa 11),
+  que usam chaves secretas.
+- Teste de login de ponta a ponta contra o Supabase real: depende do projeto criado.
+
 ## Etapa 1.8: identidade aprovada levada ao app inteiro ✅ (03/12/2026)
 
 Depois da aprovação da abertura ("perfeito"), a mesma identidade foi aplicada a todas as telas.

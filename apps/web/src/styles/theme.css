@@ -20,6 +20,7 @@
   --lume-text-2: var(--fg-2);
   --lume-text-3: var(--fg-3);
   --lume-link: #d48fe4; /* "Entrar" da abertura (medido na prancha; a abertura é sempre escura) */
+  --lume-danger: #ff7a8a; /* mensagens de erro */
 
   /* Superfícies (o preto domina; cartões só um tom acima) */
   --lume-surface: var(--surface);

@@ -5,9 +5,10 @@ import type { EntryType } from './parse-entry'
 /**
  * Lançamentos financeiros.
  *
- * Até existir conta (Etapa 2), ficam salvos neste aparelho (localStorage).
- * Cada lançamento já nasce com `id` (UUID) — o mesmo `client_id` usado para
- * sincronizar com o banco sem duplicar (ver docs/03-banco-de-dados.md).
+ * Ficam salvos neste aparelho (localStorage), que funciona como cache e fila
+ * offline. Com conta (Supabase), são enviados ao banco e `synced` vira true
+ * (ver features/sync). Cada lançamento nasce com `id` (UUID), que é o
+ * `client_id` no banco: reenviar o mesmo lançamento não duplica.
  * Valores sempre em centavos inteiros.
  */
 export type Transaction = {
@@ -19,9 +20,13 @@ export type Transaction = {
   /** Data do lançamento (ISO). */
   occurredAt: string
   createdAt: string
+  /** Já está no banco. Ausente/false = ainda na fila deste aparelho. */
+  synced?: boolean
 }
 
 export const TX_STORAGE_KEY = 'lume.transactions.v1'
+/** Ids apagados aqui que ainda precisam ser apagados no banco. */
+export const TX_DELETED_KEY = 'lume.transactions-deleted.v1'
 
 function sanitize(raw: unknown): Transaction[] {
   if (!Array.isArray(raw)) return []
@@ -34,6 +39,7 @@ function sanitize(raw: unknown): Transaction[] {
       t.amountCents > 0 &&
       (t.type === 'expense' || t.type === 'income') &&
       typeof t.category === 'string' &&
+      (t.synced === undefined || typeof t.synced === 'boolean') &&
       !Number.isNaN(Date.parse(t.occurredAt)),
   )
 }
@@ -43,6 +49,23 @@ function read(): Transaction[] {
     return sanitize(JSON.parse(localStorage.getItem(TX_STORAGE_KEY) ?? '[]'))
   } catch {
     return []
+  }
+}
+
+function readDeleted(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(TX_DELETED_KEY) ?? '[]')
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+function writeDeleted(ids: string[]) {
+  try {
+    if (ids.length) localStorage.setItem(TX_DELETED_KEY, JSON.stringify(ids))
+    else localStorage.removeItem(TX_DELETED_KEY)
+  } catch {
+    // sem armazenamento: a exclusão será refeita na próxima sincronização completa
   }
 }
 
@@ -94,8 +117,35 @@ export const transactionsStore = {
     return tx
   },
   remove(id: string) {
+    const tx = getSnapshot().find((t) => t.id === id)
+    if (tx?.synced) writeDeleted([...readDeleted(), id])
     write(getSnapshot().filter((t) => t.id !== id))
   },
+  /** Lançamentos ainda não enviados ao banco. */
+  pending: () => getSnapshot().filter((t) => !t.synced),
+  /** Exclusões ainda não enviadas ao banco. */
+  pendingDeletes: readDeleted,
+  markDeletesSent(ids: string[]) {
+    writeDeleted(readDeleted().filter((id) => !ids.includes(id)))
+  },
+  /**
+   * Substitui o cache pelo que está no banco, mantendo o que ainda está na fila
+   * (criado aqui e não enviado) e escondendo o que foi apagado aqui.
+   */
+  replaceFromServer(server: Omit<Transaction, 'synced'>[]) {
+    const deleted = new Set(readDeleted())
+    const fromServer = server.filter((t) => !deleted.has(t.id)).map((t) => ({ ...t, synced: true }))
+    const ids = new Set(fromServer.map((t) => t.id))
+    const queued = getSnapshot().filter((t) => !t.synced && !ids.has(t.id))
+    const next = [...queued, ...fromServer].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt) || b.createdAt.localeCompare(a.createdAt))
+    write(next)
+  },
+  /** Apaga tudo deste aparelho (ao sair da conta). */
+  clear() {
+    writeDeleted([])
+    write([])
+  },
+  subscribe,
   /** Só para testes. */
   reset() {
     cache = null

@@ -1,6 +1,9 @@
 # 03 · Modelo de dados (Supabase / PostgreSQL)
 
-_Planejamento. As migrations SQL serão escritas e testadas na Etapa 2._
+_Etapa 2: a fundação (`profiles`, `user_preferences`, `categories`, `accounts`, `transactions`)
+está em [`supabase/migrations`](../supabase/migrations) e é testada com
+`npm run test:db` (RLS: a pessoa A não lê nem altera dados da B). As demais tabelas entram nas
+etapas de cada módulo._
 
 ## Convenções
 

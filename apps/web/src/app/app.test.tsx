@@ -3,6 +3,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
 import { TX_STORAGE_KEY } from '@/features/finance/transactions-store'
+import { AuthProvider } from '@/features/auth/auth-context'
 import { PreferencesProvider } from '@/features/preferences/preferences-context'
 import { STORAGE_KEY } from '@/features/preferences/preferences-storage'
 
@@ -12,7 +13,9 @@ function renderAt(path: string) {
   const memory = createMemoryRouter(router.routes, { initialEntries: [path] })
   render(
     <PreferencesProvider>
-      <RouterProvider router={memory} />
+      <AuthProvider>
+        <RouterProvider router={memory} />
+      </AuthProvider>
     </PreferencesProvider>,
   )
   return memory

@@ -1,0 +1,49 @@
+# 07 · Ligar as contas (Supabase) e publicar (Vercel)
+
+O código da Etapa 2 já está pronto. Sem estas configurações o LUME continua funcionando,
+mas **só neste aparelho**. Depois delas: cadastro, login, recuperação de senha e dados
+sincronizados entre aparelhos.
+
+> ⚠️ O repositório é **público**. Nunca coloque chaves no código nem no chat.
+> A chave `anon` é pública por natureza (vai para o navegador; quem protege os dados são as
+> regras de RLS do banco). A chave **`service_role`** é secreta e **não é usada no app**.
+
+## 1. Supabase (banco e contas)
+
+1. Crie um projeto em [supabase.com](https://supabase.com) (região **São Paulo**).
+2. **SQL Editor → New query**: cole todo o conteúdo de
+   [`supabase/migrations/20261203000000_fundacao.sql`](../supabase/migrations/20261203000000_fundacao.sql)
+   e clique em **Run**. Isso cria as tabelas, as categorias padrão e as regras de segurança.
+   (Quem usa a Supabase CLI pode rodar `supabase db push`.)
+3. **Authentication → URL Configuration**:
+   - *Site URL*: o endereço do app na Vercel (ex.: `https://lume.vercel.app`).
+   - *Redirect URLs*: adicione `https://SEU-ENDEREÇO/**` e `http://localhost:5173/**`.
+4. **Authentication → Providers → Email**: deixe ativo. "Confirm email" ligado é o mais seguro
+   (a pessoa confirma o e-mail antes de entrar).
+5. **Project Settings → API**: copie **Project URL** e a chave **anon public**.
+
+## 2. Vercel (publicação)
+
+1. Em [vercel.com](https://vercel.com), **Add New → Project** e importe o repositório `lume`.
+2. **Root Directory**: `apps/web`. O resto é detectado (Vite).
+3. **Environment Variables** (Production e Preview):
+   - `VITE_SUPABASE_URL` = Project URL
+   - `VITE_SUPABASE_ANON_KEY` = chave anon public
+4. **Deploy**. Depois, volte ao passo 1.3 do Supabase com o endereço final.
+
+## 3. Rodando no computador (opcional)
+
+Crie `apps/web/.env.local` (ele não vai para o Git) a partir de `apps/web/.env.example`.
+
+## Como funciona
+
+| Situação | O que acontece |
+|---|---|
+| Sem variáveis do Supabase | App local, como na Etapa 1. "Entrar" explica que as contas ainda não estão ligadas. |
+| Com variáveis, sem login | Abertura → **Começar** cria a conta, **Entrar** faz login. As áreas do app pedem login. |
+| Login | Preferências (tema, modo, nome) vêm da conta. Lançamentos feitos neste aparelho antes do login sobem para a conta, sem duplicar. |
+| Sem internet | Lançamentos ficam na fila do aparelho e sobem quando a conexão volta. |
+| Sair | Os dados da conta são apagados deste aparelho (bom para aparelho compartilhado). |
+
+Formas de entrar disponíveis: **e-mail e senha** e **link de acesso por e-mail** (sem senha).
+Recuperar senha: link por e-mail que abre a tela **Nova senha**.
