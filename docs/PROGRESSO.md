@@ -1,5 +1,30 @@
 # Progresso do LUME
 
+## Etapa 1.7: abertura híbrida, com textura da prancha e vetor (opção C) ✅ (03/12/2026)
+
+Pedido: "não está igual, qual a dificuldade??". Foram apresentadas três opções e escolhida a **C**:
+textura de luz da própria prancha por baixo, mais camadas vetoriais animadas por cima.
+
+- **Textura** `src/assets/lume-wave-portrait.webp` (1170×1275, cerca de 20 KB):
+  - recortada da tela de abertura da prancha;
+  - botão, "Entrar", barra de início e cantos do aparelho removidos;
+  - ampliada, suavizada e com granulado fino.
+  - É gerada de forma reproduzível por `apps/web/scripts/build-wave-texture.py`.
+- **Camadas vetoriais por cima:**
+  - borda nítida desenhada sobre a curva medida na textura;
+  - brilho;
+  - reflexo de luz que percorre a borda.
+- **Movimento:** textura e borda respiram juntas e têm parallax com o ponteiro, sempre alinhadas.
+- A textura entra no SVG em modo "screen": o preto some e não fica emenda.
+- Fundo da abertura com o preto medido na prancha (`--lume-black-deep: #020006`).
+- Botão sem sombra, como na prancha.
+- Cores medidas nos mesmos pontos: diferença de 2 a 10 níveis entre app e prancha (ruído de
+  compressão).
+- Limite conhecido: a prancha só tem a tela em ~240 px de largura, então a luz da onda fica um
+  pouco mais suave que numa imagem original em alta resolução. Se a imagem original for enviada,
+  basta rodar o script com ela.
+- `tsc` ok · `oxlint` ok · `vitest` 20/20 · build ok.
+
 ## Etapa 1.6: abertura do app idêntica à prancha ✅ (03/12/2026)
 
 Pedido: "quero nosso app exatamente como na primeira imagem" (a tela de abertura da prancha).

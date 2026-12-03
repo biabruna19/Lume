@@ -6,7 +6,7 @@ import { WelcomeHero } from '@/features/welcome/welcome-hero'
 export function WelcomePage() {
   const navigate = useNavigate()
   return (
-    <div className="min-h-dvh bg-[var(--lume-black)]">
+    <div className="min-h-dvh bg-[var(--lume-black-deep)]">
       <WelcomeHero onStart={() => navigate('/configurar')} />
     </div>
   )

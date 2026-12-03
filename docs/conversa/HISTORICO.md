@@ -127,6 +127,18 @@ aberto: a rede deste ambiente bloqueia o chatgpt.com.
 - O arco roxo do topo continua fora, como pedido antes.
 - Detalhes em [`../PROGRESSO.md`](../PROGRESSO.md), Etapa 1.6.
 
+## 12. "Não está igual, qual a dificuldade??"
+
+**Resposta:** a prancha é uma ilustração gerada por IA, com luz pintada, e o celular dela tem só
+~250 px de largura. Ondas desenhadas só em código ficam parecidas, mas não idênticas.
+
+**Opções apresentadas:**
+- A: usar a imagem como fundo.
+- B: continuar ajustando o desenho em código.
+- C: híbrido (textura de luz da prancha + vetor animado).
+
+**Escolha:** "faça a opção C". Detalhes em [`../PROGRESSO.md`](../PROGRESSO.md), Etapa 1.7.
+
 ---
 
 ## Pendências para a próxima sessão (Etapa 2: autenticação e banco)

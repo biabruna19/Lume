@@ -36,12 +36,12 @@ export function LumeBackground({ variant = 'hero', fixed = false, children }: { 
   }, [])
 
   return (
-    <div ref={ref} aria-hidden className={`pointer-events-none ${fixed ? 'fixed' : 'absolute'} inset-0 -z-0 overflow-hidden bg-[var(--lume-black)]`}>
+    <div ref={ref} aria-hidden className={`pointer-events-none ${fixed ? 'fixed' : 'absolute'} inset-0 -z-0 overflow-hidden ${variant === 'hero' ? 'bg-[var(--lume-black-deep)]' : 'bg-[var(--lume-black)]'}`}>
       {variant === 'hero' ? (
         <>
           {/* retrato (celular, tablet em pé) */}
           <div className="landscape:hidden">
-            <LumeGlow color="purple" intensity={0.22} className="-left-1/3 bottom-[4%] h-[40%] w-[120%]" />
+
             <LumeWaves scene="portrait" className="absolute inset-x-0 bottom-0 h-[50%] w-full" />
           </div>
           {/* paisagem (computador, tablet deitado) */}

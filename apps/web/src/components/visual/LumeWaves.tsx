@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 
+import wavePortrait from '@/assets/lume-wave-portrait.webp'
+
 /**
  * Ondas luminosas do LUME, em SVG.
  *
@@ -30,7 +32,7 @@ type Layer = {
   fillOpacity?: number
   blur?: number
   /** Borda iluminada. */
-  rim?: { stops: Stop[]; width: number; glow: number; glowOpacity: number; opacity?: number }
+  rim?: { stops: Stop[]; width: number; glow: number; glowOpacity: number; opacity?: number; sheen?: boolean }
   /** Profundidade do parallax, em unidades do viewBox. */
   depth: number
   dur: number
@@ -38,7 +40,17 @@ type Layer = {
 
 type Glow = { cx: number; cy: number; rx: number; ry: number; color: string; opacity: number; blur: number }
 
-type Scene = { viewBox: string; preserve: string; layers: Layer[]; glows: Glow[]; floor?: { y: number; color: string; opacity: number } }
+type Scene = {
+  viewBox: string
+  preserve: string
+  layers: Layer[]
+  glows: Glow[]
+  floor?: { y: number; color: string; opacity: number }
+  /** Textura de luz (raster) por baixo das camadas vetoriais, mesclada em "screen". */
+  texture?: string
+  /** Respiração lenta do conjunto inteiro (textura + bordas juntas, sempre alinhadas). */
+  breathe?: boolean
+}
 
 const P = 'var(--lume-purple)'
 const V = 'var(--lume-violet)'
@@ -48,11 +60,13 @@ const C = 'var(--lume-coral)'
 const DEEP = '#2a0c55'
 const NIGHT = '#0b0614'
 
-/* Celular / retrato — medido na prancha (tela de abertura). A caixa ocupa a
-   metade de baixo da tela: y = (fração da altura − 0,5) × 840.
-   Borda: 72% à esquerda, leve vale no meio (71%), sobe até 62% à direita.
-   Faixa iluminada estreita sob a borda: lilás apagado → roxo → rosa → coral. */
-const RIM_LEFT = '#3a2466'
+/* Celular / retrato — opção híbrida: a luz difusa, a névoa e o granulado vêm de
+   uma textura extraída da própria prancha (src/assets/lume-wave-portrait.webp,
+   gerada por scripts/build-wave-texture.py, sem botões nem moldura); a borda
+   nítida, o brilho e o reflexo que percorre a borda são vetoriais, desenhados
+   exatamente sobre a curva medida nessa textura. A caixa é a metade de baixo
+   da tela (viewBox 400×420). */
+const RIM_LEFT = '#5a3a90'
 const RIM_MID = '#7a3fc0'
 const RIM_PINK = '#c652dc'
 const RIM_ROSE = '#e16a96'
@@ -60,53 +74,23 @@ const RIM_CORAL = '#e8807c'
 const portrait: Scene = {
   viewBox: '0 0 400 420',
   preserve: 'none',
-  floor: { y: 200, color: '#12052a', opacity: 0.45 },
-  glows: [
-    { cx: 405, cy: 104, rx: 60, ry: 22, color: C, opacity: 0.12, blur: 14 },
-    { cx: 250, cy: 172, rx: 120, ry: 22, color: M, opacity: 0.12, blur: 18 },
-  ],
+  texture: wavePortrait,
+  breathe: true,
+  glows: [],
   layers: [
-    // véu de trás, muito sutil (dá profundidade acima da borda)
     {
-      top: [[-30, 146], [70, 134], [170, 132], [260, 124], [340, 98], [430, 76]],
-      sway: [5, -4, 6, -5, 5, -4],
-      close: 'L430,420 L-30,420 Z',
-      fill: [[0, P, 0.3], [0.6, V, 0.18], [1, M, 0.22]],
-      fillDir: [0, 0, 400, 0],
-      fade: [[0, '#fff', 0.5], [0.3, '#fff', 0.12], [1, '#fff', 0]],
-      fadeDir: [0, 76, 0, 300],
-      depth: 5,
-      dur: 17,
-    },
-    // superfície principal
-    {
-      top: [[-30, 188], [20, 183], [80, 160], [120, 162], [160, 171], [200, 175], [240, 165], [280, 144], [320, 122], [360, 106], [400, 101], [430, 98]],
-      sway: [-3, 3, -4, 4, -4, 4, -4, 5, -4, 4, -3, 3],
-      close: 'L430,420 L-30,420 Z',
-      fill: [[0, RIM_LEFT, 0.9], [0.3, RIM_MID, 0.9], [0.5, '#a741c4', 0.9], [0.62, RIM_PINK, 0.9], [0.8, RIM_ROSE, 0.9], [1, RIM_CORAL, 0.95]],
-      fillDir: [0, 0, 400, 0],
-      fade: [[0, '#fff', 1], [0.16, '#fff', 0.85], [0.32, '#fff', 0.45], [0.5, '#fff', 0.14], [1, '#fff', 0]],
-      fadeDir: [0, 98, 0, 420],
+      top: [[0, 187], [25, 172.3], [50, 162.4], [75, 157.5], [100, 157.5], [125, 160.8], [150, 167.3], [175, 170.6], [200, 170.6], [225, 167.3], [250, 157.5], [275, 144.4], [300, 129.6], [325, 116.5], [350, 106.6], [375, 101.7], [400, 98.4]],
+      sway: Array(17).fill(0),
+      close: '',
       rim: {
-        stops: [[0, '#5a3a90', 1], [0.3, RIM_MID, 1], [0.6, RIM_PINK, 1], [0.8, RIM_ROSE, 1], [1, RIM_CORAL, 1]],
-        width: 1.6,
-        glow: 5,
-        glowOpacity: 0.55,
+        stops: [[0, RIM_LEFT, 0.25], [0.25, RIM_MID, 0.6], [0.55, RIM_PINK, 0.85], [0.8, RIM_ROSE, 0.9], [1, RIM_CORAL, 0.95]],
+        width: 1.1,
+        glow: 3,
+        glowOpacity: 0.45,
+        sheen: true,
       },
-      depth: 9,
+      depth: 0,
       dur: 14,
-    },
-    // dobra escura sobreposta logo abaixo (estreita a faixa iluminada, como na prancha)
-    {
-      top: [[-30, 262], [90, 252], [200, 258], [300, 240], [430, 222]],
-      sway: [-4, 5, -5, 6, -4],
-      close: 'L430,420 L-30,420 Z',
-      fill: [[0, NIGHT, 0.85], [0.6, '#12081f', 0.85], [1, '#1c0a24', 0.8]],
-      fillDir: [0, 0, 400, 0],
-      fade: [[0, '#fff', 0], [0.12, '#fff', 0.6], [0.35, '#fff', 0.8], [1, '#fff', 0.7]],
-      fadeDir: [0, 222, 0, 420],
-      depth: 14,
-      dur: 19,
     },
   ],
 }
@@ -313,6 +297,13 @@ export function LumeWaves({ scene, className = '' }: { scene: LumeWaveScene; cla
         ) : null}
       </defs>
 
+      <g
+        style={{
+          transform: 'translate(calc(var(--lume-px, 0) * 8px), calc(var(--lume-py, 0) * 5px))',
+          transition: 'transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+        }}>
+      <g className={s.breathe ? 'lume-wave-breathe' : undefined}>
+      {s.texture ? <image href={s.texture} x={0} y={0} width={vw} height={vh} preserveAspectRatio="none" style={{ mixBlendMode: 'screen' }} /> : null}
       {s.floor ? <rect x={0} y={s.floor.y} width={vw} height={vh - s.floor.y} fill={`url(#${id('floor', 0)})`} /> : null}
 
       {s.glows.map((g, i) => (
@@ -362,11 +353,20 @@ export function LumeWaves({ scene, className = '' }: { scene: LumeWaveScene; cla
                   filter={!l.fill && l.blur ? `url(#${id('b', i)})` : undefined}>
                   {anim(values)}
                 </path>
+                {l.rim.sheen ? (
+                  <path d={d0} fill="none" stroke="#fff5fb" strokeWidth={l.rim.width * 1.6} strokeLinecap="round" pathLength={1000}
+                    strokeDasharray="90 1400" opacity={0.75} filter={`url(#${id('rg', i)})`}
+                    vectorEffect={s.preserve === 'none' ? 'non-scaling-stroke' : undefined}>
+                    <animate attributeName="stroke-dashoffset" values="1100;-500" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines="0.45 0 0.55 1" />
+                  </path>
+                ) : null}
               </>
             ) : null}
           </g>
         )
       })}
+      </g>
+      </g>
     </svg>
   )
 }
