@@ -18,6 +18,9 @@ textura de luz da própria prancha por baixo, mais camadas vetoriais animadas po
 - A textura entra no SVG em modo "screen": o preto some e não fica emenda.
 - Fundo da abertura com o preto medido na prancha (`--lume-black-deep: #020006`).
 - Botão sem sombra, como na prancha.
+- Ajuste pedido depois ("só sature mais o fundo"): textura gerada com saturação 1,4× (terceiro
+  argumento do script; 1 = igual à prancha). A saturação vai direto na imagem, e não num filtro
+  CSS, para ficar igual no Safari do iPhone.
 - Cores medidas nos mesmos pontos: diferença de 2 a 10 níveis entre app e prancha (ruído de
   compressão).
 - Limite conhecido: a prancha só tem a tela em ~240 px de largura, então a luz da onda fica um

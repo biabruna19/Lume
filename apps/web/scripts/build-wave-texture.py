@@ -9,13 +9,15 @@ para 1170 px de largura, suaviza e aplica um granulado fino.
 Uso (na raiz do repositório):
   pip install opencv-python-headless numpy pillow
   python apps/web/scripts/build-wave-texture.py \
-    docs/conversa/referencias/07-prancha-identidade.webp apps/web/src/assets/lume-wave-portrait.webp
+    docs/conversa/referencias/07-prancha-identidade.webp apps/web/src/assets/lume-wave-portrait.webp [saturação=1.4]
 """
 import sys
 
 import cv2, numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageEnhance, ImageFilter
 SRC, OUT = sys.argv[1], sys.argv[2]
+# saturação extra das cores (1 = igual à prancha)
+SATURATE = float(sys.argv[3]) if len(sys.argv) > 3 else 1.4
 board = np.array(Image.open(SRC).convert('RGB'))
 X0, X1, Y0, Y1 = 55, 290, 712, 968          # metade de baixo da tela do celular na prancha
 crop = board[Y0:Y1, X0:X1].copy()
@@ -59,6 +61,7 @@ fixed = cv2.cvtColor(fixed, cv2.COLOR_BGR2RGB)
 # amplia para largura de iPhone (1170) e suaviza os blocos da compressão
 W = 1170; H = round(h * W / w)
 big = Image.fromarray(fixed).resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(2.2))
+big = ImageEnhance.Color(big).enhance(SATURATE)
 arr = np.asarray(big).astype(np.float32)
 # granulado fino, mais visível nas áreas iluminadas (como na prancha)
 rng = np.random.default_rng(7)
