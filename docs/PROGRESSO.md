@@ -1,5 +1,34 @@
 # Progresso do LUME
 
+## Etapa 1.6: abertura do app idêntica à prancha ✅ (03/12/2026)
+
+Pedido: "quero nosso app exatamente como na primeira imagem" (a tela de abertura da prancha).
+
+- A abertura real (`/bem-vindo`) passou a usar a nova identidade, com o componente único
+  `features/welcome/welcome-hero.tsx`. A demonstração `/demo` usa o mesmo componente.
+- Posições medidas na referência, em fração da altura da tela:
+
+| Elemento | Medida na prancha |
+| --- | --- |
+| Estrela | começa em 20% da altura; 30% da largura |
+| "LUME" | começa em 35,6% da altura; 50% da largura |
+| Slogan | começa em 45% da altura; 69% da largura |
+| Borda da onda | 72% à esquerda → vale de 71% no meio → 62% à direita |
+| Botão "Começar" | de 79% a 86% da altura; 77% da largura; degradê #8927F1 → #F73F93 |
+| "Entrar" | em ~91% da altura, lilás-rosado |
+
+- Cena "retrato" das ondas refeita com essas medidas:
+  - faixa iluminada estreita sob a borda (lilás apagado → roxo → rosa → coral);
+  - véu de trás em névoa, sem fio visível;
+  - dobra escura logo abaixo.
+- Removidos os desfoques de áreas grandes, que geravam faixas em blocos no fundo.
+- Mantida a decisão anterior de **não** ter a onda roxa no topo (pedido da Etapa 1.4), mesmo
+  que a prancha mostre um arco escuro discreto ali.
+- Teste da abertura ajustado: retrato e paisagem coexistem no DOM e o CSS mostra uma das duas.
+- `tsc` ok · `oxlint` ok · `vitest` 20/20 · build ok · capturas em 390×844, 375×667, 768×1024 e
+  1440×900 sem erros.
+- Próximo passo após aprovação: levar a identidade ao Início e às demais telas.
+
 ## Etapa 1.5: tela de demonstração da nova identidade ⏳ aguardando aprovação (03/12/2026)
 
 Pedido: reproduzir fielmente a linguagem visual da prancha

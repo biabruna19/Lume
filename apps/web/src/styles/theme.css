@@ -18,6 +18,7 @@
   --lume-white: #ffffff;
   --lume-text-2: #aaa4b5;
   --lume-text-3: #6f6a7b;
+  --lume-link: #d48fe4; /* "Entrar" (medido na prancha) */
 
   /* Superfícies (o preto domina; cartões só um tom acima) */
   --lume-surface: color-mix(in oklab, var(--lume-black-2) 88%, var(--lume-graphite));

@@ -1,10 +1,8 @@
-import { Bell, CalendarDays, Heart, ListChecks, Repeat, Sparkles, Target, Wallet } from 'lucide-react'
+import { Bell, Heart } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 
 import { LumeBackground } from '@/components/visual/LumeBackground'
-import { LumeButton } from '@/components/visual/LumeButton'
-import { LumeLogo } from '@/components/visual/LumeLogo'
 import {
   AgendaRow,
   BalanceCard,
@@ -22,9 +20,8 @@ import {
   WeekStrip,
 } from '@/features/design-preview/preview-parts'
 import { usePreferences } from '@/features/preferences/use-preferences'
+import { WelcomeHero } from '@/features/welcome/welcome-hero'
 import { formatDayLabel } from '@/lib/dates'
-
-const delay = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties
 
 /**
  * Tela de demonstração da nova identidade (para aprovação antes de levar ao app).
@@ -35,7 +32,6 @@ export function DemoPage() {
   const navigate = useNavigate()
   const { preferences } = usePreferences()
   const name = preferences.displayName.split(' ')[0] || 'Beatriz'
-  const [loginNotice, setLoginNotice] = useState(false)
   const [period, setPeriod] = useState<'Mensal' | 'Anual' | 'Personalizado'>('Mensal')
   const [today] = useState(() => new Date())
   const entryRef = useRef<HTMLInputElement>(null)
@@ -44,66 +40,10 @@ export function DemoPage() {
     entryRef.current?.focus({ preventScroll: true })
   }
 
-  const actions = (
-    <>
-      <LumeButton className="w-full max-w-[17rem] lg:w-56" onClick={() => navigate('/')}>Começar</LumeButton>
-      <LumeButton variant="link" aria-expanded={loginNotice} onClick={() => setLoginNotice((v) => !v)}>Entrar</LumeButton>
-      {loginNotice ? (
-        <p role="status" className="animate-fade-in basis-full text-center text-lume-aux text-[var(--lume-text-2)] lg:text-left">
-          O login com conta chega na próxima etapa.
-        </p>
-      ) : null}
-    </>
-  )
-
   return (
     <div className="min-h-dvh bg-[var(--lume-black)] font-sans text-white antialiased">
-      {/* ——— 1. Abertura: fundo, ondas e logo ——— */}
-      <section className="relative isolate flex min-h-[100svh] select-none flex-col overflow-hidden" aria-label="Abertura">
-        <LumeBackground variant="hero" />
-
-        {/* retrato: celular e tablet em pé */}
-        <div className="relative z-10 flex flex-1 flex-col items-center px-6 pt-[max(11svh,4rem)] landscape:hidden">
-          <div className="animate-rise" style={delay(0)}>
-            <LumeLogo size="lg" interactive className="md:text-[5.5rem]" />
-          </div>
-          <div className="flex-1" />
-          <div className="animate-rise flex w-full flex-col items-center gap-2 pb-[calc(2.25rem+env(safe-area-inset-bottom))]" style={delay(300)}>
-            {actions}
-          </div>
-        </div>
-
-        {/* paisagem: computador e tablet deitado — composição da prancha */}
-        <div className="relative z-10 mx-auto grid w-full max-w-[1320px] flex-1 items-center gap-12 px-[6vw] py-16 portrait:hidden lg:grid-cols-[1.35fr_1fr]">
-          <div className="animate-rise pl-[4vw] lg:-mt-[6svh]" style={delay(0)}>
-            <LumeLogo size="xl" layout="inline" interactive />
-            <div className="mt-12 flex flex-wrap items-center gap-3 pl-[0.2em]">{actions}</div>
-          </div>
-          <div className="animate-rise hidden max-w-md lg:-mt-[6svh] border-l border-[var(--lume-border-strong)] pl-12 lg:block" style={delay(200)}>
-            <p className="text-[clamp(1.25rem,0.9rem+0.8vw,1.7rem)] font-light leading-snug text-[color-mix(in_oklab,var(--lume-violet-light)_75%,white)]">
-              Um assistente pessoal completo para organizar sua vida, planejar seus sonhos e cuidar do seu dinheiro.
-            </p>
-            <ul className="mt-8 grid grid-cols-2 gap-3" aria-label="Recursos">
-              {[
-                [CalendarDays, 'Planejamento'],
-                [Target, 'Metas'],
-                [ListChecks, 'Tarefas'],
-                [Repeat, 'Hábitos'],
-                [Wallet, 'Finanças'],
-                [Sparkles, 'Assistente IA'],
-              ].map(([Icon, label]) => {
-                const I = Icon as typeof Target
-                return (
-                  <li key={label as string} className="flex items-center gap-3 rounded-full border border-[var(--lume-border-strong)] bg-[color-mix(in_oklab,var(--lume-black-2)_80%,transparent)] px-4 py-2.5 text-lume-body backdrop-blur-sm">
-                    <I className="size-5 text-[var(--lume-violet)]" strokeWidth={1.8} aria-hidden />
-                    {label as string}
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        </div>
-      </section>
+      {/* ——— 1. Abertura: a mesma da tela real do app ——— */}
+      <WelcomeHero onStart={() => navigate('/')} />
 
       {/* ——— 2. Componentes principais ——— */}
       <section className="relative isolate overflow-hidden" aria-label="Componentes">

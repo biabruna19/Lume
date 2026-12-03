@@ -48,71 +48,64 @@ const C = 'var(--lume-coral)'
 const DEEP = '#2a0c55'
 const NIGHT = '#0b0614'
 
-/* Celular / retrato: faixa de onda na metade de baixo, crista coral à direita. */
+/* Celular / retrato — medido na prancha (tela de abertura). A caixa ocupa a
+   metade de baixo da tela: y = (fração da altura − 0,5) × 840.
+   Borda: 72% à esquerda, leve vale no meio (71%), sobe até 62% à direita.
+   Faixa iluminada estreita sob a borda: lilás apagado → roxo → rosa → coral. */
+const RIM_LEFT = '#3a2466'
+const RIM_MID = '#7a3fc0'
+const RIM_PINK = '#c652dc'
+const RIM_ROSE = '#e16a96'
+const RIM_CORAL = '#e8807c'
 const portrait: Scene = {
   viewBox: '0 0 400 420',
   preserve: 'none',
-  floor: { y: 150, color: '#1a0833', opacity: 0.55 },
+  floor: { y: 200, color: '#12052a', opacity: 0.45 },
   glows: [
-    { cx: 395, cy: 80, rx: 130, ry: 55, color: C, opacity: 0.32, blur: 26 },
-    { cx: 300, cy: 115, rx: 120, ry: 45, color: M, opacity: 0.22, blur: 24 },
-    { cx: 90, cy: 190, rx: 210, ry: 70, color: P, opacity: 0.2, blur: 30 },
+    { cx: 405, cy: 104, rx: 60, ry: 22, color: C, opacity: 0.12, blur: 14 },
+    { cx: 250, cy: 172, rx: 120, ry: 22, color: M, opacity: 0.12, blur: 18 },
   ],
   layers: [
-    // camada de trás: véu violeta translúcido, um pouco acima
+    // véu de trás, muito sutil (dá profundidade acima da borda)
     {
-      top: [[-30, 66], [70, 74], [170, 96], [250, 104], [330, 92], [430, 72]],
-      sway: [6, -4, 7, -5, 6, -4],
+      top: [[-30, 146], [70, 134], [170, 132], [260, 124], [340, 98], [430, 76]],
+      sway: [5, -4, 6, -5, 5, -4],
       close: 'L430,420 L-30,420 Z',
-      fill: [[0, P, 0.4], [0.6, V, 0.25], [1, M, 0.35]],
+      fill: [[0, P, 0.3], [0.6, V, 0.18], [1, M, 0.22]],
       fillDir: [0, 0, 400, 0],
-      fade: [[0, '#fff', 0.5], [0.35, '#fff', 0.12], [1, '#fff', 0]],
-      fadeDir: [0, 66, 0, 300],
-      blur: 1.2,
-      rim: { stops: [[0, VL, 0.15], [0.5, V, 0.4], [1, M, 0.55]], width: 0.9, glow: 4, glowOpacity: 0.35 },
+      fade: [[0, '#fff', 0.5], [0.3, '#fff', 0.12], [1, '#fff', 0]],
+      fadeDir: [0, 76, 0, 300],
       depth: 5,
       dur: 17,
     },
-    // superfície principal: roxo profundo → violeta → magenta → coral na crista
+    // superfície principal
     {
-      top: [[-30, 160], [60, 158], [150, 150], [225, 136], [300, 110], [360, 90], [430, 74]],
-      sway: [-5, 6, -7, 5, -6, 7, -4],
+      top: [[-30, 188], [20, 183], [80, 160], [120, 162], [160, 171], [200, 175], [240, 165], [280, 144], [320, 122], [360, 106], [400, 101], [430, 98]],
+      sway: [-3, 3, -4, 4, -4, 4, -4, 5, -4, 4, -3, 3],
       close: 'L430,420 L-30,420 Z',
-      fill: [[0, DEEP, 0.95], [0.4, P, 0.75], [0.72, M, 0.7], [1, C, 0.9]],
+      fill: [[0, RIM_LEFT, 0.9], [0.3, RIM_MID, 0.9], [0.5, '#a741c4', 0.9], [0.62, RIM_PINK, 0.9], [0.8, RIM_ROSE, 0.9], [1, RIM_CORAL, 0.95]],
       fillDir: [0, 0, 400, 0],
-      fade: [[0, '#fff', 0.85], [0.12, '#fff', 0.4], [0.4, '#fff', 0.1], [1, '#fff', 0]],
-      fadeDir: [0, 80, 0, 420],
+      fade: [[0, '#fff', 1], [0.16, '#fff', 0.85], [0.32, '#fff', 0.45], [0.5, '#fff', 0.14], [1, '#fff', 0]],
+      fadeDir: [0, 98, 0, 420],
       rim: {
-        stops: [[0, VL, 0.35], [0.35, V, 0.85], [0.7, M, 0.95], [1, C, 1]],
-        width: 1.4,
-        glow: 7,
-        glowOpacity: 0.7,
+        stops: [[0, '#5a3a90', 1], [0.3, RIM_MID, 1], [0.6, RIM_PINK, 1], [0.8, RIM_ROSE, 1], [1, RIM_CORAL, 1]],
+        width: 1.6,
+        glow: 5,
+        glowOpacity: 0.55,
       },
       depth: 9,
       dur: 14,
     },
-    // dobra interna: brilho largo e difuso dentro do tecido (dá volume)
+    // dobra escura sobreposta logo abaixo (estreita a faixa iluminada, como na prancha)
     {
-      top: [[-30, 196], [80, 200], [190, 192], [290, 160], [430, 128]],
-      sway: [5, -6, 6, -5, 4],
-      close: '',
-      blur: 9,
-      rim: { stops: [[0, V, 0.05], [0.6, V, 0.22], [1, M, 0.3]], width: 18, glow: 0, glowOpacity: 0 },
-      depth: 12,
-      dur: 16,
-    },
-    // camada da frente, mais escura, sobreposta embaixo
-    {
-      top: [[-30, 268], [90, 262], [200, 270], [300, 248], [430, 226]],
+      top: [[-30, 262], [90, 252], [200, 258], [300, 240], [430, 222]],
       sway: [-4, 5, -5, 6, -4],
       close: 'L430,420 L-30,420 Z',
-      fill: [[0, NIGHT, 0.9], [0.6, '#160a2a', 0.85], [1, '#2a0d3d', 0.8]],
+      fill: [[0, NIGHT, 0.85], [0.6, '#12081f', 0.85], [1, '#1c0a24', 0.8]],
       fillDir: [0, 0, 400, 0],
-      fade: [[0, '#fff', 0.85], [1, '#fff', 0.5]],
-      fadeDir: [0, 226, 0, 420],
-      blur: 0.6,
-      rim: { stops: [[0, P, 0.12], [0.6, V, 0.3], [1, M, 0.35]], width: 0.8, glow: 3, glowOpacity: 0.3 },
-      depth: 15,
+      fade: [[0, '#fff', 0], [0.12, '#fff', 0.6], [0.35, '#fff', 0.8], [1, '#fff', 0.7]],
+      fadeDir: [0, 222, 0, 420],
+      depth: 14,
       dur: 19,
     },
   ],
@@ -252,7 +245,8 @@ export function LumeWaves({ scene, className = '' }: { scene: LumeWaveScene; cla
   // Respeita "reduzir movimento": congela o morph na pose inicial.
   useEffect(() => {
     const svg = ref.current
-    if (!svg) return
+    // navegadores (ou ambientes de teste) sem animação SVG: nada a pausar
+    if (!svg || typeof svg.pauseAnimations !== 'function') return
     const mq = matchMedia('(prefers-reduced-motion: reduce)')
     const apply = () => {
       if (mq.matches) {

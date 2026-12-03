@@ -15,9 +15,9 @@
   --lume-grad-button: linear-gradient(
     90deg,
     var(--lume-purple) 0%,
-    color-mix(in oklab, var(--lume-purple) 55%, var(--lume-violet)) 40%,
-    color-mix(in oklab, var(--lume-violet) 30%, var(--lume-magenta)) 75%,
-    color-mix(in oklab, var(--lume-magenta) 80%, var(--lume-coral)) 100%
+    color-mix(in oklab, var(--lume-purple) 60%, var(--lume-magenta)) 45%,
+    var(--lume-magenta) 85%,
+    color-mix(in oklab, var(--lume-magenta) 85%, var(--lume-coral)) 100%
   );
   /* cartão de destaque (saldo): violeta profundo com luz coral no canto */
   --lume-grad-feature:

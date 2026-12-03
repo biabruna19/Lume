@@ -117,6 +117,16 @@ siga com esse layout para o app inteiro" ([`06-inicio-alvo.png`](referencias/06-
 foram desfeitas para não espalhar um design não aprovado. O link do ChatGPT enviado não pôde ser
 aberto: a rede deste ambiente bloqueia o chatgpt.com.
 
+## 11. "Quero nosso app exatamente como na primeira imagem"
+
+**Pedido:** comparação da prancha com a demonstração; a abertura deve ser idêntica à prancha.
+
+**Feito:**
+- Medições pixel a pixel da referência (posições, tamanhos, cores e curva da onda).
+- A abertura real do app passou a usar a nova identidade, com comparação lado a lado.
+- O arco roxo do topo continua fora, como pedido antes.
+- Detalhes em [`../PROGRESSO.md`](../PROGRESSO.md), Etapa 1.6.
+
 ---
 
 ## Pendências para a próxima sessão (Etapa 2: autenticação e banco)

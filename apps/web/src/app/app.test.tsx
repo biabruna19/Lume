@@ -20,7 +20,8 @@ function renderAt(path: string) {
 describe('fluxo inicial', () => {
   it('sem onboarding, qualquer área redireciona para a abertura', async () => {
     const memory = renderAt('/financas')
-    expect(await screen.findByRole('button', { name: 'Começar' })).toBeInTheDocument()
+    // a abertura tem versão retrato e paisagem (o CSS mostra uma delas)
+    expect((await screen.findAllByRole('button', { name: 'Começar' }))[0]).toBeInTheDocument()
     expect(memory.state.location.pathname).toBe('/bem-vindo')
   })
 
