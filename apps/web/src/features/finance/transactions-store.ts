@@ -11,11 +11,17 @@ import { isoDate, type EntryType, type ParsedEntry } from './parse-entry'
  * `client_id` no banco: reenviar o mesmo lançamento não duplica.
  * Valores sempre em centavos inteiros.
  */
+/**
+ * Tipos de movimento: despesa e entrada; transferência entre contas e pagamento
+ * de fatura não são receita nem despesa (só mudam o dinheiro de lugar).
+ */
+export type TxType = EntryType | 'transfer' | 'payment'
+
 export type Transaction = {
   id: string
   description: string
   amountCents: number
-  type: EntryType
+  type: TxType
   category: string
   /** Data do lançamento (ISO). */
   occurredAt: string
@@ -26,7 +32,13 @@ export type Transaction = {
   installment?: { group: string; number: number; count: number }
   /** Conta ou cartão usado (ver accounts-store). Ausente = não informado. */
   methodId?: string
+  /** Transferência: conta de destino. Pagamento de fatura: o cartão. */
+  toMethodId?: string
+  /** Pagamento de fatura: qual fatura (mês do fechamento, AAAA-MM). */
+  statement?: string
 }
+
+export const isMovement = (t: Pick<Transaction, 'type'>) => t.type === 'transfer' || t.type === 'payment'
 
 /** Data do lançamento: hoje usa a hora atual; outro dia, meio-dia (evita trocar de dia por fuso). */
 export function occurredAtFor(date: string, now = new Date()): string {
@@ -55,7 +67,9 @@ function sanitize(raw: unknown): Transaction[] {
       typeof t.description === 'string' &&
       Number.isSafeInteger(t.amountCents) &&
       t.amountCents > 0 &&
-      (t.type === 'expense' || t.type === 'income') &&
+      (t.type === 'expense' || t.type === 'income' || t.type === 'transfer' || t.type === 'payment') &&
+      (t.toMethodId === undefined || typeof t.toMethodId === 'string') &&
+      (t.statement === undefined || (typeof t.statement === 'string' && /^\d{4}-\d{2}$/.test(t.statement))) &&
       typeof t.category === 'string' &&
       (t.synced === undefined || typeof t.synced === 'boolean') &&
       (t.methodId === undefined || typeof t.methodId === 'string') &&
@@ -156,6 +170,25 @@ export const transactionsStore = {
     write([...created, ...getSnapshot()])
     return created
   },
+  /** Transferência entre contas. */
+  addTransfer({ fromId, toId, amountCents, date, description }: { fromId: string; toId: string; amountCents: number; date: string; description: string }, now = new Date()) {
+    if (fromId === toId) throw new TypeError('Escolha contas diferentes')
+    return transactionsStore.add({ description, amountCents, type: 'transfer', category: 'Transferência', methodId: fromId, toMethodId: toId, occurredAt: occurredAtFor(date, now) })
+  },
+  /** Pagamento de fatura do cartão (sai da conta, se informada). */
+  addCardPayment({ cardId, statement, fromId, amountCents, date, description }: { cardId: string; statement: string; fromId?: string; amountCents: number; date: string; description: string }, now = new Date()) {
+    if (!/^\d{4}-\d{2}$/.test(statement)) throw new TypeError('Fatura inválida')
+    return transactionsStore.add({
+      description,
+      amountCents,
+      type: 'payment',
+      category: 'Pagamento de fatura',
+      ...(fromId ? { methodId: fromId } : {}),
+      toMethodId: cardId,
+      statement,
+      occurredAt: occurredAtFor(date, now),
+    })
+  },
   /** Edição posterior: volta para a fila para subir de novo. */
   update(id: string, patch: Partial<Pick<Transaction, 'description' | 'amountCents' | 'type' | 'category' | 'occurredAt' | 'methodId'>>) {
     if (patch.amountCents !== undefined && (!Number.isSafeInteger(patch.amountCents) || patch.amountCents <= 0)) throw new TypeError('Valor inválido')
@@ -170,13 +203,14 @@ export const transactionsStore = {
   },
   /** Conta/cartão excluído: os lançamentos continuam, só deixam de estar ligados a ele. */
   detachMethod(methodId: string) {
-    if (!getSnapshot().some((t) => t.methodId === methodId)) return
+    if (!getSnapshot().some((t) => t.methodId === methodId || t.toMethodId === methodId)) return
     write(
       getSnapshot().map((t) => {
-        if (t.methodId !== methodId) return t
-        const { methodId: _drop, ...rest } = t
-        void _drop
-        return { ...rest, synced: false }
+        if (t.methodId !== methodId && t.toMethodId !== methodId) return t
+        const next: Transaction = { ...t, synced: false }
+        if (next.methodId === methodId) delete next.methodId
+        if (next.toMethodId === methodId) delete next.toMethodId
+        return next
       }),
     )
   },

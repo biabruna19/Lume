@@ -44,8 +44,8 @@ describe('contas e cartões', () => {
     expect(s.closedUnpaidCents).toBe(15000)
     expect(s.futureCents).toBe(40000)
     expect(s.availableCents).toBe(500000 - 75000)
-    // depois do vencimento, a fatura de dezembro deixa de ocupar o limite
-    expect(cardSummary(c, transactionsStore.list(), new Date(2026, 11, 11)).closedUnpaidCents).toBe(0)
+    // depois do vencimento, sem pagamento registrado, a fatura fica vencida e continua ocupando o limite
+    expect(cardSummary(c, transactionsStore.list(), new Date(2026, 11, 11))).toMatchObject({ closedUnpaidCents: 15000, overdueCents: 15000 })
   })
 
   it('saldo da conta = saldo inicial + entradas − saídas dela', () => {

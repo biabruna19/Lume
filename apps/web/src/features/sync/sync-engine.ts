@@ -1,8 +1,9 @@
 import type { PaymentMethod } from '@/features/finance/accounts-store'
 import type { Transaction } from '@/features/finance/transactions-store'
 import type { Preferences } from '@/features/preferences/preferences-storage'
+import { buildMonthlyReport, monthKey, reportSnapshot, shiftMonth } from '@/features/report/monthly-report'
 
-import type { CloudAccount, CloudApi, CloudCard, CloudPreferences, CloudTransaction } from './cloud-api'
+import type { CloudAccount, CloudApi, CloudCard, CloudMonthlyReport, CloudPreferences, CloudTransaction } from './cloud-api'
 
 /** Parte do transactionsStore que a sincronização usa (facilita os testes). */
 export type RulesStore = {
@@ -50,7 +51,7 @@ export async function syncTransactions(api: CloudApi, store: TxStore, methods?: 
         type: t.type,
         amount_cents: t.amountCents,
         description: t.description.slice(0, 120) || 'Lançamento',
-        category_id: idByName.get(t.category) ?? idByName.get('Outros') ?? null,
+        category_id: t.type === 'transfer' || t.type === 'payment' ? null : (idByName.get(t.category) ?? idByName.get('Outros') ?? null),
         purchase_on: localDay(t.occurredAt),
         occurred_at: t.occurredAt,
         created_at: t.createdAt,
@@ -59,7 +60,11 @@ export async function syncTransactions(api: CloudApi, store: TxStore, methods?: 
         installment_number: t.installment?.number ?? null,
         installment_count: t.installment?.count ?? null,
         account_id: t.methodId && methods?.get(t.methodId)?.kind === 'account' ? t.methodId : null,
-        card_id: t.methodId && methods?.get(t.methodId)?.kind === 'card' ? t.methodId : null,
+        // movimentos nunca saem de um cartão
+        card_id: t.methodId && t.type !== 'transfer' && t.type !== 'payment' && methods?.get(t.methodId)?.kind === 'card' ? t.methodId : null,
+        to_account_id: t.type === 'transfer' && t.toMethodId && methods?.get(t.toMethodId)?.kind === 'account' ? t.toMethodId : null,
+        to_card_id: t.type === 'payment' && t.toMethodId && methods?.get(t.toMethodId)?.kind === 'card' ? t.toMethodId : null,
+        statement_month: t.type === 'payment' ? (t.statement ?? null) : null,
       }),
     ),
   )
@@ -75,13 +80,16 @@ export async function syncTransactions(api: CloudApi, store: TxStore, methods?: 
       description: r.description,
       amountCents: Number(r.amount_cents),
       type: r.type,
-      category: (r.category_id && nameById.get(r.category_id)) || 'Outros',
+      category:
+        r.type === 'transfer' ? 'Transferência' : r.type === 'payment' ? 'Pagamento de fatura' : (r.category_id && nameById.get(r.category_id)) || 'Outros',
       occurredAt: new Date(r.occurred_at).toISOString(),
       createdAt: new Date(r.created_at).toISOString(),
       ...(r.installment_group_id && r.installment_number && r.installment_count
         ? { installment: { group: r.installment_group_id, number: r.installment_number, count: r.installment_count } }
         : {}),
       ...(r.card_id || r.account_id ? { methodId: (r.card_id ?? r.account_id)! } : {}),
+      ...(r.to_account_id || r.to_card_id ? { toMethodId: (r.to_account_id ?? r.to_card_id)! } : {}),
+      ...(r.statement_month ? { statement: r.statement_month } : {}),
     })),
   )
 }
@@ -134,6 +142,31 @@ export async function finishPaymentMethods(api: CloudApi, store: MethodsStore) {
   await api.deleteCards(deletes.filter((d) => d.kind === 'card').map((d) => d.id))
   await api.deleteAccounts(deletes.filter((d) => d.kind === 'account').map((d) => d.id))
   store.markDeletesSent(deletes.map((d) => d.id))
+}
+
+/** Guarda o que já foi enviado do histórico (mês → conteúdo), para não reenviar igual. */
+export type ReportsSent = { get(): Record<string, string>; set(v: Record<string, string>): void }
+
+/**
+ * Histórico: envia o retrato de cada mês já fechado (até 12 meses) que tenha
+ * lançamentos. Só reenvia quando o conteúdo mudou (ex.: lançamento antigo editado).
+ */
+export async function syncMonthlyReports(api: CloudApi, txs: Transaction[], methods: PaymentMethod[], sent: ReportsSent, now = new Date()) {
+  const current = monthKey(now)
+  const months = [...new Set(txs.map((t) => monthKey(new Date(t.occurredAt))))].filter((m) => m < current && m >= shiftMonth(current, -12))
+  const done = { ...sent.get() }
+  const rows: CloudMonthlyReport[] = []
+  for (const m of months.sort()) {
+    const snapshot = reportSnapshot(buildMonthlyReport(txs, methods, m, now))
+    const key = JSON.stringify(snapshot)
+    if (done[m] !== key) {
+      rows.push({ month: `${m}-01`, snapshot, version: snapshot.version })
+      done[m] = key
+    }
+  }
+  await api.upsertMonthlyReports(rows)
+  sent.set(done)
+  return rows.length
 }
 
 /** Sobe as categorias corrigidas aqui e baixa as aprendidas em outros aparelhos. */

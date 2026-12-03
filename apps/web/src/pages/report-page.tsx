@@ -159,6 +159,16 @@ export function ReportPage() {
             )}
           </Block>
 
+          <Block title="Transferências e faturas pagas">
+            {r.transfersCents || r.cardPaymentsCents ? (
+              <ul className="space-y-2 text-lume-body">
+                {r.cardPaymentsCents ? <li className="flex justify-between gap-3"><span>Faturas de cartão pagas</span><span className="shrink-0 whitespace-nowrap tabular-nums">{formatCents(r.cardPaymentsCents)}</span></li> : null}
+                {r.transfersCents ? <li className="flex justify-between gap-3"><span>Transferências entre contas</span><span className="shrink-0 whitespace-nowrap tabular-nums">{formatCents(r.transfersCents)}</span></li> : null}
+              </ul>
+            ) : null}
+            <Muted>Não entram em entradas nem em despesas: as compras do cartão já foram contadas quando foram feitas.</Muted>
+          </Block>
+
           <Block title="Metas financeiras">
             <EmptyState icon={Target} title="Metas ainda não existem" description="O progresso das suas metas entra no fechamento quando elas chegarem." stage="Etapa 8" />
           </Block>

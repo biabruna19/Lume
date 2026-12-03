@@ -7,7 +7,7 @@ import { transactionsStore } from '@/features/finance/transactions-store'
 import { defaultPreferences } from '@/features/preferences/preferences-storage'
 
 import type { CloudAccount, CloudApi, CloudCard, CloudPreferences, CloudTransaction } from './cloud-api'
-import { finishPaymentMethods, localDay, pushPaymentMethods, reconcilePreferences, syncCategoryRules, syncTransactions } from './sync-engine'
+import { finishPaymentMethods, localDay, pushPaymentMethods, reconcilePreferences, syncCategoryRules, syncMonthlyReports, syncTransactions } from './sync-engine'
 
 /** Servidor em memória com as mesmas regras do banco: client_id único e exclusão lógica. */
 function fakeCloud() {
@@ -15,6 +15,7 @@ function fakeCloud() {
   const rules = new Map<string, string>()
   const accounts = new Map<string, CloudAccount & { deleted?: boolean }>()
   const cards = new Map<string, CloudCard & { deleted?: boolean }>()
+  const reports = new Map<string, unknown>()
   let prefs: CloudPreferences = { accent: 'roxo', color_mode: 'dark', hide_balance: false, onboarding_completed: false, display_name: '' }
   const calls = { insert: 0, savePrefs: 0 }
   let failInsert = false
@@ -52,6 +53,9 @@ function fakeCloud() {
     deleteAccounts: async (ids) => {
       for (const id of ids) accounts.get(id)!.deleted = true
     },
+    upsertMonthlyReports: async (list) => {
+      for (const r of list) reports.set(r.month, r.snapshot)
+    },
     listCards: async () => [...cards.values()].filter((c) => !c.deleted),
     upsertCards: async (list) => {
       for (const c of list) {
@@ -70,6 +74,7 @@ function fakeCloud() {
     rules,
     accounts,
     cards,
+    reports,
     calls,
     setPrefs: (p: Partial<CloudPreferences>) => (prefs = { ...prefs, ...p }),
     getPrefs: () => prefs,
@@ -90,6 +95,43 @@ async function fullSync(api: CloudApi) {
   await syncTransactions(api, transactionsStore, accountsStore)
   await finishPaymentMethods(api, accountsStore)
 }
+
+describe('transferências, faturas pagas e histórico', () => {
+  it('transferência e pagamento sobem com os campos certos e voltam iguais', async () => {
+    const cloud = fakeCloud()
+    const a = accountsStore.addAccount({ name: 'Banco', accountKind: 'checking', openingBalanceCents: 0 })
+    const b = accountsStore.addAccount({ name: 'Poupança', accountKind: 'savings', openingBalanceCents: 0 })
+    const card = accountsStore.addCard({ name: 'Roxinho', limitCents: null, closingDay: 3, dueDay: 10, payAccountId: a.id })
+    const t = transactionsStore.addTransfer({ fromId: a.id, toId: b.id, amountCents: 30000, date: '2026-12-05', description: 'Transferência para Poupança' })
+    const p = transactionsStore.addCardPayment({ cardId: card.id, statement: '2026-12', fromId: a.id, amountCents: 5000, date: '2026-12-08', description: 'Fatura Roxinho' })
+    await fullSync(cloud.api)
+    expect(cloud.rows.get(t.id)).toMatchObject({ type: 'transfer', account_id: a.id, to_account_id: b.id, card_id: null, to_card_id: null, category_id: null })
+    expect(cloud.rows.get(p.id)).toMatchObject({ type: 'payment', account_id: a.id, to_card_id: card.id, statement_month: '2026-12' })
+    localStorage.clear()
+    transactionsStore.reset()
+    accountsStore.reset()
+    await fullSync(cloud.api)
+    expect(transactionsStore.list().find((x) => x.id === p.id)).toMatchObject({ type: 'payment', category: 'Pagamento de fatura', methodId: a.id, toMethodId: card.id, statement: '2026-12' })
+    expect(transactionsStore.list().find((x) => x.id === t.id)).toMatchObject({ type: 'transfer', toMethodId: b.id })
+  })
+
+  it('histórico: envia só meses fechados e só quando mudam', async () => {
+    const cloud = fakeCloud()
+    let sent: Record<string, string> = {}
+    const store = { get: () => sent, set: (v: Record<string, string>) => (sent = v) }
+    const now = new Date(2026, 11, 10)
+    transactionsStore.addEntry(parseEntry('Mercado 100 dia 5', { today: new Date(2026, 10, 20) })!, new Date(2026, 10, 20))
+    transactionsStore.addEntry(parseEntry('Uber 20')!, now)
+    expect(await syncMonthlyReports(cloud.api, transactionsStore.list(), [], store, now)).toBe(1)
+    expect([...cloud.reports.keys()]).toEqual(['2026-11-01']) // dezembro ainda não fechou
+    expect(cloud.reports.get('2026-11-01')).toMatchObject({ expenseCents: 10000, byCategory: [{ category: 'Alimentação', cents: 10000, pct: 100 }] })
+    expect(await syncMonthlyReports(cloud.api, transactionsStore.list(), [], store, now)).toBe(0)
+    const nov = transactionsStore.list().find((x) => x.description === 'Mercado')!
+    transactionsStore.update(nov.id, { amountCents: 12000 })
+    expect(await syncMonthlyReports(cloud.api, transactionsStore.list(), [], store, now)).toBe(1)
+    expect(cloud.reports.get('2026-11-01')).toMatchObject({ expenseCents: 12000 })
+  })
+})
 
 describe('contas e cartões', () => {
   it('sobem para a conta e o lançamento fica ligado ao cartão', async () => {
@@ -187,7 +229,7 @@ describe('sincronização de lançamentos', () => {
     cloud.rows.set('outro-aparelho', {
       client_id: 'outro-aparelho', type: 'income', amount_cents: 350000, description: 'Salário', category_id: 'cat-sal',
       purchase_on: '2026-12-01', occurred_at: '2026-12-01T12:00:00Z', created_at: '2026-12-01T12:00:00Z', source: 'quick_entry',
-      installment_group_id: null, installment_number: null, installment_count: null, account_id: null, card_id: null,
+      installment_group_id: null, installment_number: null, installment_count: null, account_id: null, card_id: null, to_account_id: null, to_card_id: null, statement_month: null,
     })
     await syncTransactions(cloud.api, transactionsStore)
     expect(transactionsStore.list()).toEqual([

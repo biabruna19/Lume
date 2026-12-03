@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { accountsStore } from '@/features/finance/accounts-store'
+import { accountBalanceCents, cardStatements, cardSummary } from '@/features/finance/card-cycle'
+import { balanceCents } from '@/features/finance/selectors'
 import { parseEntry } from '@/features/finance/parse-entry'
 import { transactionsStore } from '@/features/finance/transactions-store'
 
-import { cardStatements } from './card-statements'
 import { statementCsv } from './export-csv'
 import { buildMonthlyReport, monthName, shiftMonth } from './monthly-report'
 
@@ -75,10 +76,56 @@ describe('fechamento mensal', () => {
     add('Uber 20', new Date(2026, 11, 3), card.id) // no fechamento: vai para 03/01
     const today = new Date(2026, 11, 5)
     const list = cardStatements(card, transactionsStore.list(), today)
-    expect(list.map((s) => [s.key, s.status, s.totalCents])).toEqual([
+    expect(list.map((s: { key: string; status: string; totalCents: number }) => [s.key, s.status, s.totalCents])).toEqual([
       ['2026-12', 'fechada', 10000],
       ['2027-01', 'aberta', 2000],
     ])
     expect(cardStatements(card, [], today)).toEqual([expect.objectContaining({ key: '2027-01', status: 'aberta', totalCents: 0 })])
+  })
+})
+
+describe('pagamento de fatura e transferências', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    transactionsStore.reset()
+    accountsStore.reset()
+  })
+
+  it('pagar a fatura libera o limite, tira da conta e não vira despesa', () => {
+    const bank = accountsStore.addAccount({ name: 'Banco', accountKind: 'checking', openingBalanceCents: 100000 })
+    const card = accountsStore.addCard({ name: 'Roxinho', limitCents: 50000, closingDay: 3, dueDay: 10, payAccountId: bank.id })
+    add('Mercado 100', new Date(2026, 10, 20), card.id) // fatura que fecha 03/12, vence 10/12
+    add('Uber 20', new Date(2026, 11, 4), card.id) // fatura aberta
+    const day = new Date(2026, 11, 12) // depois do vencimento
+    let s = cardSummary(card, transactionsStore.list(), day)
+    expect(s).toMatchObject({ overdueCents: 10000, closedUnpaidCents: 10000, availableCents: 50000 - 12000 })
+    expect(cardStatements(card, transactionsStore.list(), day)[0].status).toBe('vencida')
+
+    transactionsStore.addCardPayment({ cardId: card.id, statement: '2026-12', fromId: bank.id, amountCents: 6000, date: '2026-12-11', description: 'Fatura' }, day)
+    expect(cardStatements(card, transactionsStore.list(), day)[0]).toMatchObject({ paidCents: 6000, remainingCents: 4000, status: 'vencida' })
+    transactionsStore.addCardPayment({ cardId: card.id, statement: '2026-12', fromId: bank.id, amountCents: 4000, date: '2026-12-12', description: 'Fatura' }, day)
+    s = cardSummary(card, transactionsStore.list(), day)
+    expect(cardStatements(card, transactionsStore.list(), day)[0].status).toBe('paga')
+    expect(s).toMatchObject({ overdueCents: 0, availableCents: 50000 - 2000 })
+    // a conta pagou 100; o total geral não muda com o pagamento (as compras já contaram)
+    expect(accountBalanceCents(bank, transactionsStore.list(), day)).toBe(100000 - 10000)
+    expect(balanceCents(transactionsStore.list(), day, 100000)).toBe(100000 - 12000)
+
+    const r = buildMonthlyReport(transactionsStore.list(), accountsStore.list(), '2026-12', day)
+    expect(r).toMatchObject({ expenseCents: 2000, cardPaymentsCents: 10000, transfersCents: 0 })
+  })
+
+  it('transferência entre contas: muda os saldos das contas, não o total', () => {
+    const a = accountsStore.addAccount({ name: 'Banco', accountKind: 'checking', openingBalanceCents: 100000 })
+    const b = accountsStore.addAccount({ name: 'Poupança', accountKind: 'savings', openingBalanceCents: 0 })
+    const now = new Date(2026, 11, 5)
+    transactionsStore.addTransfer({ fromId: a.id, toId: b.id, amountCents: 30000, date: '2026-12-05', description: 'Transferência' }, now)
+    const txs = transactionsStore.list()
+    expect(accountBalanceCents(a, txs, now)).toBe(70000)
+    expect(accountBalanceCents(b, txs, now)).toBe(30000)
+    expect(balanceCents(txs, now, 100000)).toBe(100000)
+    expect(buildMonthlyReport(txs, accountsStore.list(), '2026-12', now)).toMatchObject({ incomeCents: 0, expenseCents: 0, transfersCents: 30000 })
+    expect(() => transactionsStore.addTransfer({ fromId: a.id, toId: a.id, amountCents: 1, date: '2026-12-05', description: 'x' })).toThrow()
+    expect(statementCsv(txs, accountsStore.list())).toContain('Transferência;300,00;Banco → Poupança;')
   })
 })

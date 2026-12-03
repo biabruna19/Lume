@@ -176,6 +176,11 @@ fatura atual e limite disponível de cada cartão, saldo de cada conta.
 Fechamento do mês (fatura inteligente) com todos os itens da especificação, extrato com
 filtros, exportação CSV e PDF, e faturas de cada cartão pelo ciclo de faturamento.
 
+## 19. "Vamos para os próximos passos" (Etapa 5, 2ª parte)
+
+Pagamento de fatura (total ou parcial), transferências entre contas e histórico mensal
+guardado na conta. Faturas vencidas sem pagamento passam a aparecer como vencidas.
+
 ---
 
 ## Pendências para a próxima sessão (Etapa 2: autenticação e banco)

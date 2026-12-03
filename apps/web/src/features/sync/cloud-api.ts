@@ -5,7 +5,7 @@ import type { AccentName, ColorModePreference } from '@/features/preferences/the
 /** Linhas como estão no banco (ver supabase/migrations). */
 export type CloudTransaction = {
   client_id: string
-  type: 'expense' | 'income'
+  type: 'expense' | 'income' | 'transfer' | 'payment'
   amount_cents: number
   description: string
   category_id: string | null
@@ -18,7 +18,12 @@ export type CloudTransaction = {
   installment_count: number | null
   account_id: string | null
   card_id: string | null
+  to_account_id: string | null
+  to_card_id: string | null
+  statement_month: string | null
 }
+/** Retrato de um mês fechado (ver report/monthly-report.ts). */
+export type CloudMonthlyReport = { month: string; snapshot: unknown; version: number }
 export type CloudAccount = {
   id: string
   name: string
@@ -62,6 +67,8 @@ export interface CloudApi {
   listCards(): Promise<CloudCard[]>
   upsertCards(rows: CloudCard[]): Promise<void>
   deleteCards(ids: string[]): Promise<void>
+  /** Histórico: um retrato por mês fechado (criar ou atualizar). */
+  upsertMonthlyReports(rows: CloudMonthlyReport[]): Promise<void>
 }
 
 const fail = (error: { message: string } | null) => {
@@ -91,9 +98,9 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
       for (let from = 0; ; from += 1000) {
         const { data, error } = await sb
           .from('transactions')
-          .select('client_id, type, amount_cents, description, category_id, purchase_on, occurred_at, created_at, source, installment_group_id, installment_number, installment_count, account_id, card_id')
+          .select('client_id, type, amount_cents, description, category_id, purchase_on, occurred_at, created_at, source, installment_group_id, installment_number, installment_count, account_id, card_id, to_account_id, to_card_id, statement_month')
           .is('deleted_at', null)
-          .in('type', ['expense', 'income'])
+          .in('type', ['expense', 'income', 'transfer', 'payment'])
           .order('occurred_at', { ascending: false })
           .range(from, from + 999)
         fail(error)
@@ -152,6 +159,13 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
     async upsertCards(rows) {
       if (!rows.length) return
       const { error } = await sb.from('cards').upsert(rows.map((r) => ({ ...r, user_id: userId })), { onConflict: 'id' })
+      fail(error)
+    },
+    async upsertMonthlyReports(rows) {
+      if (!rows.length) return
+      const { error } = await sb
+        .from('monthly_reports')
+        .upsert(rows.map((r) => ({ ...r, user_id: userId, generated_at: new Date().toISOString() })), { onConflict: 'user_id,month' })
       fail(error)
     },
     async deleteCards(ids) {

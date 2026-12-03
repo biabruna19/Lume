@@ -1,5 +1,7 @@
 import {
+  ArrowLeftRight,
   BookOpen,
+  CreditCard,
   Bus,
   CircleDollarSign,
   Clapperboard,
@@ -33,6 +35,9 @@ export const categories: Record<string, { icon: LucideIcon; color: string }> = {
   Salário: { icon: Wallet, color: 'var(--lume-chart-income)' },
   Receitas: { icon: CircleDollarSign, color: 'var(--lume-chart-income)' },
   Outros: { icon: Sparkles, color: 'var(--lume-chart-5)' },
+  // movimentos (não são receita nem despesa)
+  Transferência: { icon: ArrowLeftRight, color: 'var(--accent-mid)' },
+  'Pagamento de fatura': { icon: CreditCard, color: 'var(--accent-mid)' },
 }
 
 export const expenseCategories = ['Alimentação', 'Transporte', 'Moradia', 'Contas', 'Saúde', 'Educação', 'Lazer', 'Compras', 'Assinaturas', 'Viagens', 'Outros']

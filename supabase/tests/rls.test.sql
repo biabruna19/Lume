@@ -178,3 +178,56 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok: sem login não lê cartões';
 end $$;
 reset role;
+
+-- ── Etapa 5: pagamento de fatura, transferências e histórico ──
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+insert into public.accounts (id, user_id, name, kind) values ('55555555-5555-5555-5555-555555555555', auth.uid(), 'Poupança', 'savings');
+insert into public.transactions (user_id, client_id, type, amount_cents, description, account_id, to_account_id, purchase_on)
+values (auth.uid(), gen_random_uuid(), 'transfer', 50000, 'Transferência', '33333333-3333-3333-3333-333333333333', '55555555-5555-5555-5555-555555555555', current_date);
+insert into public.transactions (user_id, client_id, type, amount_cents, description, account_id, to_card_id, statement_month, purchase_on)
+values (auth.uid(), gen_random_uuid(), 'payment', 3250, 'Fatura', '33333333-3333-3333-3333-333333333333', '44444444-4444-4444-4444-444444444444', '2026-12', current_date);
+select pg_temp.check((select count(*) from public.transactions where type in ('transfer', 'payment')) = 2, 'C registra transferência e pagamento de fatura');
+do $$ begin
+  insert into public.transactions (user_id, client_id, type, amount_cents, description, account_id, to_account_id, purchase_on)
+  values (auth.uid(), gen_random_uuid(), 'transfer', 1, 'x', '33333333-3333-3333-3333-333333333333', '33333333-3333-3333-3333-333333333333', current_date);
+  raise exception 'FALHOU: transferência para a mesma conta';
+exception when check_violation then raise notice 'ok: transferência para a mesma conta recusada';
+end $$;
+do $$ begin
+  insert into public.transactions (user_id, client_id, type, amount_cents, description, to_card_id, purchase_on)
+  values (auth.uid(), gen_random_uuid(), 'payment', 1, 'x', '44444444-4444-4444-4444-444444444444', current_date);
+  raise exception 'FALHOU: pagamento sem fatura';
+exception when check_violation then raise notice 'ok: pagamento precisa dizer qual fatura';
+end $$;
+do $$ begin
+  insert into public.transactions (user_id, client_id, type, amount_cents, description, to_account_id, purchase_on)
+  values (auth.uid(), gen_random_uuid(), 'expense', 1, 'x', '55555555-5555-5555-5555-555555555555', current_date);
+  raise exception 'FALHOU: despesa com conta de destino';
+exception when check_violation then raise notice 'ok: despesa não tem conta de destino';
+end $$;
+insert into public.monthly_reports (user_id, month, snapshot) values (auth.uid(), '2026-11-01', '{"expenseCents": 1000}');
+select pg_temp.check((select count(*) from public.monthly_reports) = 1, 'C guarda o fechamento de novembro');
+do $$ begin
+  insert into public.monthly_reports (user_id, month, snapshot) values (auth.uid(), '2026-11-15', '{}');
+  raise exception 'FALHOU: mês fora do dia 1';
+exception when check_violation then raise notice 'ok: fechamento é por mês (dia 1)';
+end $$;
+reset role;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+set role authenticated;
+select pg_temp.check((select count(*) from public.monthly_reports) = 0, 'D não vê fechamentos de C');
+do $$ begin
+  insert into public.transactions (user_id, client_id, type, amount_cents, description, to_card_id, statement_month, purchase_on)
+  values (auth.uid(), gen_random_uuid(), 'payment', 1, 'x', '44444444-4444-4444-4444-444444444444', '2026-12', current_date);
+  raise exception 'FALHOU: D pagou fatura do cartão de C';
+exception when insufficient_privilege then raise notice 'ok: D não paga fatura do cartão de C';
+end $$;
+do $$ begin
+  insert into public.transactions (user_id, client_id, type, amount_cents, description, to_account_id, purchase_on)
+  values (auth.uid(), gen_random_uuid(), 'transfer', 1, 'x', '55555555-5555-5555-5555-555555555555', current_date);
+  raise exception 'FALHOU: D transferiu para a conta de C';
+exception when insufficient_privilege then raise notice 'ok: D não transfere para a conta de C';
+end $$;
+reset role;

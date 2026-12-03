@@ -1,4 +1,4 @@
-import { ChevronRight, CreditCard as CardIcon, Plus, Wallet } from 'lucide-react'
+import { ArrowLeftRight, ChevronRight, CreditCard as CardIcon, Plus, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
@@ -10,6 +10,7 @@ import { formatCents } from '@/lib/money'
 import { accountKindLabel, usePaymentMethods, type CreditCard, type MoneyAccount } from './accounts-store'
 import { accountBalanceCents, cardSummary } from './card-cycle'
 import { PaymentMethodSheet } from './payment-method-editor'
+import { TransferSheet } from './transfer-sheet'
 import { accountIcon } from './payment-methods'
 import { useTransactions, type Transaction } from './transactions-store'
 
@@ -21,6 +22,7 @@ export function PaymentMethodsSection({ today }: { today: Date }) {
   const txs = useTransactions()
   const [target, setTarget] = useState<{ mode: 'new' } | { mode: 'edit'; id: string } | null>(null)
   const navigate = useNavigate()
+  const [transfer, setTransfer] = useState(false)
 
   return (
     <section className="space-y-3">
@@ -41,8 +43,10 @@ export function PaymentMethodsSection({ today }: { today: Date }) {
               <CardRow key={m.id} card={m} txs={txs} today={today} onOpen={() => navigate(`/financas/cartao/${m.id}`)} />
             ),
           )}
-          {methods.some((m) => m.kind === 'card') ? (
-            <p className="px-1 text-lume-aux text-fg-3">Até o registro de pagamento de faturas (Etapa 5), faturas já vencidas contam como pagas.</p>
+          {methods.filter((m) => m.kind === 'account').length >= 2 ? (
+            <button type="button" onClick={() => setTransfer(true)} className="inline-flex min-h-10 items-center gap-1.5 px-1 text-lume-body font-medium text-accent-2 hover:text-fg">
+              <ArrowLeftRight className="size-4" aria-hidden /> Transferir entre contas
+            </button>
           ) : null}
         </div>
       ) : (
@@ -51,6 +55,7 @@ export function PaymentMethodsSection({ today }: { today: Date }) {
         </button>
       )}
       <PaymentMethodSheet target={target} onClose={() => setTarget(null)} />
+      <TransferSheet open={transfer} onClose={() => setTransfer(false)} />
     </section>
   )
 }
@@ -98,10 +103,13 @@ function CardRow({ card, txs, today, onOpen }: { card: CreditCard; txs: Transact
       <span className="mt-2 block pl-[3.375rem] text-lume-aux text-fg-2">
         Fecha {shortDay(s.current.closesOn)} · vence {shortDay(s.current.dueOn)}
       </span>
-      {s.closedUnpaidCents || s.futureCents ? (
+      {s.overdueCents ? (
+        <span className="mt-0.5 block pl-[3.375rem] text-lume-aux font-medium text-[var(--lume-coral)]">Fatura vencida sem pagamento: {formatCents(s.overdueCents)}</span>
+      ) : null}
+      {s.closedUnpaidCents - s.overdueCents || s.futureCents ? (
         <span className="mt-0.5 block pl-[3.375rem] text-lume-aux text-fg-3">
-          {s.closedUnpaidCents ? `Fatura fechada a vencer: ${formatCents(s.closedUnpaidCents)}` : null}
-          {s.closedUnpaidCents && s.futureCents ? ' · ' : null}
+          {s.closedUnpaidCents - s.overdueCents ? `Fatura fechada a pagar: ${formatCents(s.closedUnpaidCents - s.overdueCents)}` : null}
+          {s.closedUnpaidCents - s.overdueCents && s.futureCents ? ' · ' : null}
           {s.futureCents ? `Próximas faturas: ${formatCents(s.futureCents)}` : null}
         </span>
       ) : null}

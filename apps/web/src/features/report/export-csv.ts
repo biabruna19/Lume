@@ -14,15 +14,17 @@ const cell = (v: string) => {
 export function statementCsv(txs: Transaction[], methods: PaymentMethod[]): string {
   const name = new Map(methods.map((m) => [m.id, m.kind === 'card' ? `Cartão ${m.name}` : m.name]))
   const header = ['Data', 'Descrição', 'Categoria', 'Tipo', 'Valor (R$)', 'Conta/cartão', 'Parcela']
+  const typeLabel = { expense: 'Despesa', income: 'Entrada', transfer: 'Transferência', payment: 'Pagamento de fatura' } as const
   const rows = txs.map((t) => {
     const [y, m, d] = isoDate(new Date(t.occurredAt)).split('-')
     return [
       `${d}/${m}/${y}`,
       t.description,
       t.category,
-      t.type === 'income' ? 'Entrada' : 'Despesa',
-      csvAmount(t.type === 'income' ? t.amountCents : -t.amountCents),
-      (t.methodId && name.get(t.methodId)) || '',
+      typeLabel[t.type],
+      // movimentos: valor sem sinal (não são entrada nem saída do seu dinheiro total)
+      csvAmount(t.type === 'expense' ? -t.amountCents : t.amountCents),
+      [(t.methodId && name.get(t.methodId)) || '', (t.toMethodId && name.get(t.toMethodId)) || ''].filter(Boolean).join(' → '),
       t.installment ? `${t.installment.number}/${t.installment.count}` : '',
     ]
   })

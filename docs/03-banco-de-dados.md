@@ -153,3 +153,10 @@ do assistente, histórico de alterações).
 > A fatura de cada compra é calculada no app (`card-cycle.ts`): compras no dia do fechamento
 > ou depois vão para a fatura seguinte. `card_statements` e o pagamento de fatura entram na
 > Etapa 5.
+
+> ✅ **Pagamentos e transferências (Etapa 5, 2ª parte):** em vez de `card_statements`,
+> `transactions` ganhou `to_account_id` (transferência), `to_card_id` + `statement_month`
+> (pagamento de fatura: qual cartão e qual fatura, pelo mês do fechamento) e um check por
+> tipo. As faturas continuam calculadas no app a partir das compras e pagamentos, então
+> nunca ficam fora de sincronia. `monthly_reports` guarda o retrato de cada mês fechado
+> (`snapshot` jsonb, sem a lista de lançamentos), um por pessoa e mês.

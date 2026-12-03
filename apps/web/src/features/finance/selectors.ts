@@ -1,7 +1,8 @@
 import type { Transaction } from './transactions-store'
 
 /** Tudo em centavos inteiros (soma de inteiros não perde precisão). */
-const signed = (t: Transaction) => (t.type === 'income' ? t.amountCents : -t.amountCents)
+/** Transferências e pagamentos de fatura não mudam o total (o dinheiro só troca de lugar). */
+const signed = (t: Transaction) => (t.type === 'income' ? t.amountCents : t.type === 'expense' ? -t.amountCents : 0)
 
 /**
  * Saldo até `until` (padrão: agora). Parcelas futuras não entram no saldo de hoje.

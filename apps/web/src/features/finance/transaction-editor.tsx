@@ -11,7 +11,7 @@ import { categoryMemory } from './category-memory'
 import { centsToInput, parseMoneyInput } from './money-input'
 import { isoDate, type EntryType } from './parse-entry'
 import { closeTransactionEditor, useOpenTransactionId } from './transaction-editor-store'
-import { occurredAtFor, transactionsStore, useTransactions, type Transaction } from './transactions-store'
+import { isMovement, occurredAtFor, transactionsStore, useTransactions, type Transaction } from './transactions-store'
 
 /** Editor de lançamento (edição posterior, como pede a especificação). Fica no AppShell. */
 export function TransactionEditorHost() {
@@ -19,8 +19,9 @@ export function TransactionEditorHost() {
   const txs = useTransactions()
   const tx = id ? txs.find((t) => t.id === id) : undefined
   return (
-    <Sheet open={!!tx} onClose={() => closeTransactionEditor()} title="Editar lançamento">
-      {tx ? <EditorForm key={tx.id} tx={tx} siblings={tx.installment ? txs.filter((t) => t.installment?.group === tx.installment!.group) : []} onDone={() => closeTransactionEditor()} /> : null}
+    <Sheet open={!!tx} onClose={() => closeTransactionEditor()} title={tx?.type === 'transfer' ? 'Transferência' : tx?.type === 'payment' ? 'Pagamento de fatura' : 'Editar lançamento'}>
+      {tx && isMovement(tx) ? <MovementForm key={tx.id} tx={tx} onDone={() => closeTransactionEditor()} /> : null}
+      {tx && !isMovement(tx) ? <EditorForm key={tx.id} tx={tx} siblings={tx.installment ? txs.filter((t) => t.installment?.group === tx.installment!.group) : []} onDone={() => closeTransactionEditor()} /> : null}
     </Sheet>
   )
 }
@@ -28,7 +29,7 @@ export function TransactionEditorHost() {
 function EditorForm({ tx, siblings, onDone }: { tx: Transaction; siblings: Transaction[]; onDone: () => void }) {
   const [description, setDescription] = useState(tx.description)
   const [amount, setAmount] = useState(centsToInput(tx.amountCents))
-  const [type, setType] = useState<EntryType>(tx.type)
+  const [type, setType] = useState<EntryType>(tx.type as EntryType)
   const [category, setCategory] = useState(tx.category)
   const [date, setDate] = useState(isoDate(new Date(tx.occurredAt)))
   const methods = usePaymentMethods()
@@ -112,6 +113,41 @@ function EditorForm({ tx, siblings, onDone }: { tx: Transaction; siblings: Trans
             Excluir as {siblings.length} parcelas
           </LumeButton>
         ) : null}
+      </div>
+    </form>
+  )
+}
+
+/** Transferência ou pagamento de fatura: corrige valor e data, ou exclui. */
+function MovementForm({ tx, onDone }: { tx: Transaction; onDone: () => void }) {
+  const methods = usePaymentMethods()
+  const [amount, setAmount] = useState(centsToInput(tx.amountCents))
+  const [date, setDate] = useState(isoDate(new Date(tx.occurredAt)))
+  const parsed = parseMoneyInput(amount)
+  const cents = parsed && parsed > 0 ? parsed : null
+  const name = (id?: string) => methods.find((m) => m.id === id)?.name ?? 'não informado'
+  const save = (e: FormEvent) => {
+    e.preventDefault()
+    if (!cents || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return
+    const sameDay = date === isoDate(new Date(tx.occurredAt))
+    transactionsStore.update(tx.id, { amountCents: cents, ...(sameDay ? {} : { occurredAt: occurredAtFor(date) }) })
+    onDone()
+  }
+  return (
+    <form onSubmit={save} className="space-y-4 pb-2">
+      <p className="text-lume-body text-fg-2">
+        {tx.type === 'transfer' ? `De ${name(tx.methodId)} para ${name(tx.toMethodId)}.` : `${tx.description}, pago com ${name(tx.methodId)}.`} Não conta como entrada nem
+        despesa.
+      </p>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Valor (R$)" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required hint={cents ? undefined : 'Ex.: 500 ou 1.234,56'} />
+        <Field label="Data" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+      </div>
+      <LumeButton type="submit" className="w-full" disabled={!cents}>Salvar</LumeButton>
+      <div className="flex justify-center">
+        <LumeButton variant="link" onClick={() => { transactionsStore.remove(tx.id); onDone() }}>
+          <Trash2 className="size-4" aria-hidden /> Excluir
+        </LumeButton>
       </div>
     </form>
   )

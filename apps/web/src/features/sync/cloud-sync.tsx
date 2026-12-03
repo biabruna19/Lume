@@ -8,13 +8,15 @@ import { usePreferences } from '@/features/preferences/use-preferences'
 import { supabase } from '@/lib/supabase'
 
 import { supabaseCloudApi, type CloudApi } from './cloud-api'
-import { finishPaymentMethods, pushPaymentMethods, reconcilePreferences, syncCategoryRules, syncTransactions, toCloudPreferences } from './sync-engine'
+import { reportsSent } from './reports-sent'
+import { finishPaymentMethods, pushPaymentMethods, reconcilePreferences, syncCategoryRules, syncMonthlyReports, syncTransactions, toCloudPreferences } from './sync-engine'
 import { CloudSyncContext, type CloudSyncStatus } from './use-cloud-sync'
 
 /**
  * Liga os dados deste aparelho à conta:
  * 1. ao entrar, acerta as preferências (banco ↔ aparelho);
  * 2. envia contas, cartões e a fila de lançamentos e baixa os do banco;
+ *    depois guarda o retrato dos meses fechados (histórico);
  * 3. depois, a cada mudança (ou ao voltar a ter internet), sincroniza de novo.
  */
 export function CloudSync({ children }: { children: ReactNode }) {
@@ -45,6 +47,8 @@ export function CloudSync({ children }: { children: ReactNode }) {
           await syncTransactions(api, transactionsStore, accountsStore)
           await finishPaymentMethods(api, accountsStore)
           await syncCategoryRules(api, categoryMemory)
+          // histórico mensal: falhar aqui não atrapalha o resto
+          await syncMonthlyReports(api, transactionsStore.list(), accountsStore.list(), reportsSent).catch(() => {})
         } while (again.current)
         setStatus('synced')
         setLastSyncedAt(new Date())

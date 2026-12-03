@@ -8,7 +8,7 @@ import { expenseCategories, incomeCategories } from '@/features/finance/categori
 import { isoDate } from '@/features/finance/parse-entry'
 import { openTransactionEditor } from '@/features/finance/transaction-editor-store'
 import { TransactionRow } from '@/features/finance/transaction-row'
-import type { Transaction } from '@/features/finance/transactions-store'
+import { isMovement, type Transaction } from '@/features/finance/transactions-store'
 import { formatCents } from '@/lib/money'
 
 import { downloadText, statementCsv } from './export-csv'
@@ -25,14 +25,15 @@ export function StatementSection({ txs, methods, fileBase, onPdf }: { txs: Trans
   const [method, setMethod] = useState('')
   const [type, setType] = useState('')
   const list = txs.filter(
-    (t) => (!category || t.category === category) && (!method || (method === '-' ? !t.methodId : t.methodId === method)) && (!type || t.type === type),
+    (t) => (!category || t.category === category) && (!method || (method === '-' ? !t.methodId : t.methodId === method || t.toMethodId === method)) && (!type || (type === 'movement' ? isMovement(t) : t.type === type)),
   )
   const groups = new Map<string, Transaction[]>()
   for (const t of list) {
     const day = isoDate(new Date(t.occurredAt))
     groups.set(day, [...(groups.get(day) ?? []), t])
   }
-  const net = list.reduce((s, t) => s + (t.type === 'income' ? t.amountCents : -t.amountCents), 0)
+  // transferências e pagamentos de fatura não entram no resultado
+  const net = list.reduce((s, t) => s + (t.type === 'income' ? t.amountCents : t.type === 'expense' ? -t.amountCents : 0), 0)
 
   return (
     <section className="space-y-4" aria-labelledby="extrato">
@@ -52,7 +53,7 @@ export function StatementSection({ txs, methods, fileBase, onPdf }: { txs: Trans
       <div className="lume-no-print grid grid-cols-1 gap-3 sm:grid-cols-3">
         <SelectField label="Categoria" value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="">Todas</option>
-          {[...expenseCategories, ...incomeCategories].map((c) => (
+          {[...expenseCategories, ...incomeCategories, 'Transferência', 'Pagamento de fatura'].map((c) => (
             <option key={c}>{c}</option>
           ))}
         </SelectField>
@@ -67,6 +68,7 @@ export function StatementSection({ txs, methods, fileBase, onPdf }: { txs: Trans
           <option value="">Entradas e despesas</option>
           <option value="expense">Só despesas</option>
           <option value="income">Só entradas</option>
+          <option value="movement">Transferências e faturas pagas</option>
         </SelectField>
       </div>
       {list.length ? (

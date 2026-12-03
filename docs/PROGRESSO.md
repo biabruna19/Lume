@@ -1,5 +1,32 @@
 # Progresso do LUME
 
+## Etapa 5 (2ª parte): pagamento de fatura, transferências e histórico ✅ no código (03/12/2026)
+
+### Implementado
+- **Pagar fatura** (página do cartão → "Registrar pagamento"): valor (total ou parcial),
+  data e conta usada. A fatura fica "Paga" quando quitada; o limite é liberado e a conta
+  perde o valor. **Não conta como despesa** (as compras já foram contadas).
+- Faturas fechadas sem pagamento agora aparecem como **"Vencida"**, com aviso, e continuam
+  ocupando o limite (antes, faturas vencidas contavam como pagas).
+- **Transferir entre contas** (Finanças → "Transferir entre contas", com 2+ contas): muda o
+  saldo das duas contas e não muda o saldo total nem entradas/despesas.
+- Transferências e pagamentos aparecem no extrato (com filtro próprio), no CSV, na lista
+  de transações e no bloco "Transferências e faturas pagas" do fechamento. Podem ser
+  corrigidos (valor e data) ou excluídos.
+- **Histórico mensal**: com conta, o retrato de cada mês fechado (últimos 12) é guardado em
+  `monthly_reports`; só reenvia se algo daquele mês mudar.
+- Banco: `supabase/migrations/20261203030000_pagamentos_e_transferencias.sql` + 11 testes de
+  segurança novos.
+
+### Resultados
+`tsc -b` ok · `oxlint` 0 avisos · `vitest` 82/82 · `test:db` 42/42 · `vite build` ok.
+Fluxo conferido na tela: transferir, pagar fatura, fatura quitada, fechamento.
+
+### Limitações
+- Estorno (`refund`) e conciliação com transações importadas dos bancos ficam para a
+  Etapa 11 (importação bancária).
+- Ao ligar o Supabase: rodar as **4** migrações, na ordem do nome.
+
 ## Etapa 5 (1ª parte): fechamento do mês e faturas 🟡 (03/12/2026)
 
 ### Implementado
@@ -35,7 +62,7 @@ Nenhuma dependência nova e nenhuma variável de ambiente nova; nenhuma migraç�
 Verificação visual no celular e no computador; CSV e PDF gerados e conferidos.
 
 ### Limitações (2ª parte da Etapa 5)
-- Ainda não há registro de **pagamento de fatura**: faturas vencidas contam como pagas.
+- ~~Pagamento de fatura~~: feito na 2ª parte.
 - O fechamento é calculado na hora a partir dos lançamentos; guardar um retrato de cada
   mês no banco (`monthly_reports`) e a conciliação com transações importadas dos bancos
   (Etapa 11) ficam para depois.

@@ -13,8 +13,8 @@ sincronizados entre aparelhos.
 1. Crie um projeto em [supabase.com](https://supabase.com) (região **São Paulo**).
 2. **SQL Editor → New query**: cole o conteúdo de cada arquivo de
    [`supabase/migrations`](../supabase/migrations), **um de cada vez e na ordem do nome**
-   (`20261203000000_fundacao.sql`, `20261203010000_lancamento_rapido.sql` e
-   `20261203020000_contas_e_cartoes.sql`), clicando em
+   (`20261203000000_fundacao.sql`, `20261203010000_lancamento_rapido.sql`,
+   `20261203020000_contas_e_cartoes.sql` e `20261203030000_pagamentos_e_transferencias.sql`), clicando em
    **Run** a cada um. Isso cria as tabelas, as categorias padrão e as regras de segurança.
    (Quem usa a Supabase CLI pode rodar `supabase db push`.)
 3. **Authentication → URL Configuration**:

@@ -6,7 +6,8 @@ import type { Transaction } from '@/features/finance/transactions-store'
 /**
  * Fechamento mensal ("fatura inteligente"), calculado dos lançamentos.
  * Sempre em centavos inteiros. Mês = data do lançamento (data da compra);
- * as faturas de cartão pelo ciclo de faturamento ficam em card-statements.
+ * as faturas de cartão pelo ciclo de faturamento ficam em finance/card-cycle.
+ * Transferências e pagamentos de fatura não são receita nem despesa.
  */
 export type MonthKey = string // AAAA-MM
 
@@ -72,6 +73,9 @@ export type MonthlyReport = {
   installments: { tx: Transaction; remainingCents: number }[]
   /** Gastos dos últimos 6 meses (o último é este). */
   evolution: { month: MonthKey; cents: number }[]
+  /** Dinheiro que só trocou de lugar (fora de entradas e despesas). */
+  transfersCents: number
+  cardPaymentsCents: number
   /** Todos os lançamentos do mês, do mais recente ao mais antigo. */
   statement: Transaction[]
 }
@@ -118,6 +122,29 @@ export function buildMonthlyReport(txs: Transaction[], methods: PaymentMethod[],
       const m = shiftMonth(month, i - 5)
       return { month: m, cents: sum(expenses(inPeriod(txs, monthPeriod(monthStart(m))))) }
     }),
+    transfersCents: sum(inMonth.filter((t) => t.type === 'transfer')),
+    cardPaymentsCents: sum(inMonth.filter((t) => t.type === 'payment')),
     statement: inMonth,
+  }
+}
+
+/** Retrato compacto do mês para o histórico (`monthly_reports`): só números e nomes, sem a lista de lançamentos. */
+export function reportSnapshot(r: MonthlyReport) {
+  return {
+    version: 1,
+    month: r.month,
+    incomeCents: r.incomeCents,
+    expenseCents: r.expenseCents,
+    netCents: r.netCents,
+    savingsPct: r.savingsPct,
+    transfersCents: r.transfersCents,
+    cardPaymentsCents: r.cardPaymentsCents,
+    count: r.statement.length,
+    byCategory: r.byCategory.map(({ category, cents, pct }) => ({ category, cents, pct })),
+    byMerchant: r.byMerchant.map(({ label, cents, count }) => ({ label, cents, count })),
+    byMethod: r.byMethod.map(({ label, cents, count }) => ({ label, cents, count })),
+    subscriptionsCents: sum(r.subscriptions),
+    installmentsCents: sum(r.installments.map((i) => i.tx)),
+    recurring: r.recurring,
   }
 }

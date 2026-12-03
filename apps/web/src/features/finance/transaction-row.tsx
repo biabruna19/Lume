@@ -12,12 +12,15 @@ const shortDate = (iso: string) => {
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
-type RowTx = Pick<Transaction, 'id' | 'description' | 'amountCents' | 'type' | 'category' | 'occurredAt' | 'installment' | 'methodId'>
+type RowTx = Pick<Transaction, 'id' | 'description' | 'amountCents' | 'type' | 'category' | 'occurredAt' | 'installment' | 'methodId' | 'toMethodId'>
 
 /** Linha de transação (prancha): ícone da categoria, nome, valor • categoria e data. Tocar abre a edição. */
 export function TransactionRow({ tx, onOpen }: { tx: RowTx; onOpen?: (id: string) => void }) {
   const { icon: Icon, color } = categoryInfo(tx.category)
-  const method = usePaymentMethods().find((m) => m.id === tx.methodId)
+  const methods = usePaymentMethods()
+  const method = methods.find((m) => m.id === tx.methodId)
+  const target = methods.find((m) => m.id === tx.toMethodId)
+  const movement = tx.type === 'transfer' || tx.type === 'payment'
   const content = (
     <>
       <span className="grid size-10 shrink-0 place-items-center rounded-full" style={{ background: `color-mix(in oklab, ${color} 80%, #000)` }}>
@@ -33,12 +36,15 @@ export function TransactionRow({ tx, onOpen }: { tx: RowTx; onOpen?: (id: string
           ) : null}
         </span>
         <span className="block truncate text-lume-aux text-fg-3">
-          <span className={tx.type === 'income' ? 'text-[var(--lume-chart-income)]' : 'text-accent-2'}>
+          <span className={tx.type === 'income' ? 'text-[var(--lume-chart-income)]' : movement ? 'text-fg-2' : 'text-accent-2'}>
             {tx.type === 'income' ? '+' : ''}
             {formatCents(tx.amountCents)}
           </span>{' '}
-          • {tx.category}
-          {method ? ` • ${method.name}` : null}
+          {tx.type === 'transfer'
+            ? ` • ${method?.name ?? '?'} → ${target?.name ?? '?'}`
+            : tx.type === 'payment'
+              ? ` • fatura paga${method ? ` com ${method.name}` : ''}`
+              : ` • ${tx.category}${method ? ` • ${method.name}` : ''}`}
         </span>
       </span>
       <span className="text-lume-aux tabular-nums text-fg-3">{shortDate(tx.occurredAt)}</span>
