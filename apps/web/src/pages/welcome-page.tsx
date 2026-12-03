@@ -20,22 +20,22 @@ export function WelcomePage() {
     <div className="relative flex min-h-dvh select-none flex-col overflow-hidden bg-bg pt-safe">
       <BrandBackdrop />
 
-      <div className="relative flex flex-col items-center px-6 pt-[9dvh]">
+      <div className="relative flex flex-col items-center px-6 pt-[11dvh]">
         <div className="animate-rise" style={delay(0)}>
-          <InteractiveMark size={116} />
+          <InteractiveMark size={128} />
         </div>
         <div className="animate-rise mt-2" style={delay(160)}>
-          <LumeWordmark className="text-[3.8rem]" />
+          <LumeWordmark className="text-[4.5rem]" />
         </div>
-        <div className="animate-rise mt-3" style={delay(300)}>
-          <LumeTagline className="text-[1.3rem]" />
+        <div className="animate-rise mt-4" style={delay(300)}>
+          <LumeTagline className="text-[1.6rem]" />
         </div>
       </div>
 
       <div className="flex-1" />
 
       <div
-        className="animate-rise relative mx-auto flex w-full max-w-sm flex-col items-center gap-3 px-7 pb-[calc(1.75rem+env(safe-area-inset-bottom))]"
+        className="animate-rise relative mx-auto flex w-full max-w-sm flex-col items-center gap-3 px-[11%] pb-[calc(1.75rem+env(safe-area-inset-bottom))]"
         style={delay(480)}>
         <Button onClick={() => navigate('/configurar')}>Começar</Button>
         {/*

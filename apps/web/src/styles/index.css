@@ -46,34 +46,40 @@
 :root[data-accent='roxo'] {
   --accent: #8b5cf6;
   --accent-2: #a78bfa;
-  --accent-3: #ec4899; /* parceiro do gradiente: roxo → rosa, como na prancha */
+  --accent-3: #ef4293; /* parceiro do gradiente: violeta → pink, como na prancha */
+  --grad-from: #8925f6;
   --on-accent: #ffffff;
 }
 :root[data-accent='rosa'] {
+  --grad-from: var(--accent);
   --accent: #ec4882;
   --accent-2: #f472a6;
   --accent-3: #fb7c4c;
   --on-accent: #ffffff;
 }
 :root[data-accent='azul'] {
+  --grad-from: var(--accent);
   --accent: #3b6bff;
   --accent-2: #6b93ff;
   --accent-3: #8b5cf6;
   --on-accent: #ffffff;
 }
 :root[data-accent='verde'] {
+  --grad-from: var(--accent);
   --accent: #22b45e;
   --accent-2: #4ad07f;
   --accent-3: #14b8a6;
   --on-accent: #ffffff;
 }
 :root[data-accent='amarelo'] {
+  --grad-from: var(--accent);
   --accent: #f5b83d;
   --accent-2: #ffd36b;
   --accent-3: #fb7c3c;
   --on-accent: #17151f;
 }
 :root[data-accent='laranja'] {
+  --grad-from: var(--accent);
   --accent: #f26a2e;
   --accent-2: #ff9058;
   --accent-3: #ec4882;
@@ -81,12 +87,14 @@
 }
 /* Preto & Branco: destaque = contraste máximo do modo */
 :root[data-accent='pretoBranco'] {
+  --grad-from: var(--accent);
   --accent: #ffffff;
   --accent-2: #cfcdd8;
   --accent-3: #8e8a9c;
   --on-accent: #09090d;
 }
 :root[data-mode='light'][data-accent='pretoBranco'] {
+  --grad-from: var(--accent);
   --accent: #17151f;
   --accent-2: #3a3647;
   --accent-3: #5d576c;
@@ -149,7 +157,7 @@
 
 /* Gradiente do tema (ex.: roxo → rosa no tema Roxo). */
 @utility bg-accent-gradient {
-  background-image: linear-gradient(120deg, var(--accent) 0%, color-mix(in oklab, var(--accent) 50%, var(--accent-3)) 55%, var(--accent-3) 100%);
+  background-image: linear-gradient(90deg, var(--grad-from, var(--accent)) 0%, color-mix(in oklab, var(--grad-from, var(--accent)) 50%, var(--accent-3)) 55%, var(--accent-3) 100%);
 }
 @utility text-accent-gradient {
   background-image: linear-gradient(100deg, var(--accent-2), var(--accent-3));

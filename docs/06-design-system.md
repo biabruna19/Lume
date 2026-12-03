@@ -3,12 +3,15 @@
 Fonte: **prancha visual oficial do LUME** + paleta da especificação.
 
 ## Marca
-- **Símbolo** (`LumeMark`): estrela de 4 pontas alongada, inclinada 14° e partida por uma
-  barra "/" (62°). Metade superior/esquerda: pêssego `#FFC29A` → coral `#FF8A6B` → rosa
-  `#F2557A`. Metade inferior/direita: lilás `#D58BFF` → roxo `#9B4DFF` → `#6425D9`. Em SVG.
-- **Marca tipográfica** (`LumeWordmark`): "LUME" em Outfit Regular com espaçamento aberto e o
-  ponto final como um círculo em gradiente rosa → roxo com brilho.
-- **Slogan**: "Sua vida, em *harmonia*." ("harmonia" em gradiente rosa→laranja).
+- **Símbolo** (`LumeMark`): estrela de 4 pontas cheia e quase simétrica, inclinada 9° e
+  partida por uma barra "/" (54°). Metade superior/esquerda: rosa-pêssego `#F9B8AC` → coral
+  `#F38C98` → rosa `#E4587F`. Metade inferior/direita: violeta `#B64DF2` → `#9A2FEA` → `#7420D6`.
+  Em SVG. Na abertura ocupa ~1/3 da largura da tela.
+- **Marca tipográfica** (`LumeWordmark`): "LUME" em Outfit Regular, lilás-acinzentado claro
+  (`#F1ECF7` → `#C9BCDA`), com o ponto final violeta-magenta (`#C45AE6` → `#A43BD9`).
+- **Slogan**: "Sua vida, em *harmonia.*" ("harmonia." em coral-salmão `#F08A86` → `#E9707F`).
+- **Botão principal (tema Roxo)**: gradiente violeta `#8925F6` → pink `#EF4293`
+  (variável `--grad-from` → `--accent-3`; nos outros temas `--grad-from` = `--accent`).
 - As cores da marca **não mudam** com o tema escolhido.
 
 ## Cores (variáveis CSS em `apps/web/src/styles/index.css`)

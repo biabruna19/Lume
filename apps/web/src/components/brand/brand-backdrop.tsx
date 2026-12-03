@@ -8,12 +8,20 @@ import { SilkWaves } from './silk-waves'
 export function BrandBackdrop() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* arco roxo bem sutil no topo, como na prancha */}
+      <div
+        className="absolute inset-x-[-30%] top-[-46%] h-[62%] rounded-[50%]"
+        style={{
+          background: 'radial-gradient(closest-side, transparent 78%, rgba(88,28,160,0.1) 94%, transparent 100%)',
+          opacity: 'var(--glow-strength)',
+        }}
+      />
       {/* brilho difuso atrás da onda */}
       <div
         className="animate-drift absolute -left-1/4 bottom-[8%] h-[45%] w-[150%] rounded-full blur-3xl"
         style={{
           background:
-            'radial-gradient(closest-side, color-mix(in oklab, var(--accent) 30%, transparent), transparent)',
+            'radial-gradient(closest-side, color-mix(in oklab, var(--accent) 16%, transparent), transparent)',
           opacity: 'var(--glow-strength)',
         }}
       />
@@ -21,7 +29,7 @@ export function BrandBackdrop() {
         className="animate-drift absolute -right-1/3 bottom-[18%] h-[35%] w-[90%] rounded-full blur-3xl [animation-delay:-6s]"
         style={{
           background:
-            'radial-gradient(closest-side, color-mix(in oklab, var(--accent-3) 32%, transparent), transparent)',
+            'radial-gradient(closest-side, color-mix(in oklab, var(--accent-3) 18%, transparent), transparent)',
           opacity: 'var(--glow-strength)',
         }}
       />

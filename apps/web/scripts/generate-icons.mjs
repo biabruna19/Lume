@@ -16,10 +16,10 @@ const BG = '#09090D'
 
 // [arquivo, tamanho, fração do ícone ocupada pelo símbolo]
 const targets = [
-  ['pwa-192.png', 192, 0.7],
-  ['pwa-512.png', 512, 0.7],
+  ['pwa-192.png', 192, 0.66],
+  ['pwa-512.png', 512, 0.66],
   ['pwa-maskable-512.png', 512, 0.5], // zona segura do maskable: 80% central
-  ["apple-touch-icon.png", 180, 0.68],
+  ["apple-touch-icon.png", 180, 0.64],
 ]
 
 const browser = await chromium.launch()

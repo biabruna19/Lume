@@ -1,5 +1,18 @@
 # Progresso do LUME
 
+## Etapa 1.3: ajuste fino de cores e ícone da abertura ✅ (03/12/2026)
+
+Pedido: comparar a abertura feita com a imagem de referência e ajustar cores e tamanho do ícone.
+Cores e proporções **medidas na imagem de referência** (`docs/conversa/referencias/`).
+- **Ícone** maior (~1/3 da largura) e com estrela cheia e quase simétrica; metade de cima
+  rosa-coral, de baixo violeta; halo bem discreto. Favicon e ícones do PWA regenerados.
+- **LUME.** maior, lilás-acinzentado, ponto violeta-magenta. **Slogan** maior, "harmonia." coral.
+- **Onda** suave (sem linha marcada): camada de trás roxa mais alta à esquerda, superfície da
+  frente subindo para a crista coral-rosa à direita.
+- **Botão**: violeta `#8925F6` → pink `#EF4293`, mais estreito.
+- Arco roxo quase imperceptível no topo.
+- Correção: a cor inicial do gradiente do tema Roxo não vaza mais para os outros temas.
+
 ## Etapa 1.2: abertura idêntica à prancha ✅ (03/12/2026)
 
 Pedido: "faça exatamente assim" (imagem da tela de abertura).

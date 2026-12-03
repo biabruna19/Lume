@@ -53,14 +53,14 @@ export function InteractiveMark({ size = 132 }: { size?: number }) {
         className="animate-pulse-glow absolute inset-[-30%] rounded-full blur-2xl"
         style={{
           background:
-            'radial-gradient(circle at 42% 40%, rgba(255,138,107,0.55), transparent 45%), radial-gradient(circle at 60% 62%, rgba(155,77,255,0.6), transparent 50%)',
+            'radial-gradient(circle at 42% 40%, rgba(243,140,152,0.22), transparent 45%), radial-gradient(circle at 60% 62%, rgba(154,47,234,0.26), transparent 50%)',
         }}
       />
       <span className="animate-float block">
         <span
           className="block transition-transform duration-500 ease-out [transform-style:preserve-3d]"
           style={{ transform: `rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(${spin}deg)` }}>
-          <LumeMark size={size} className="drop-shadow-[0_0_18px_rgba(242,85,122,0.45)]" />
+          <LumeMark size={size} className="drop-shadow-[0_0_14px_rgba(228,88,127,0.28)]" />
         </span>
       </span>
       {bursts.map((id) => (

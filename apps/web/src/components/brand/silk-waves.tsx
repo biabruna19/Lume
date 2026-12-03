@@ -35,8 +35,10 @@ type Ribbon = {
 const presets = {
   /** Abertura da prancha: superfície de onda na metade de baixo + onda mais fraca na base. */
   welcome: [
-    { x: -0.12, y: 0.75, angle: -9, length: 1.24, amp: 0.05, spread: 0.06, waves: 0.85, speed: 0.45, lines: 30, alpha: 0.5, phase: 3.6, fill: 1, spanWidth: true },
-    { x: -0.12, y: 0.89, angle: -3, length: 1.24, amp: 0.03, spread: 0.04, waves: 1.2, speed: -0.35, lines: 16, alpha: 0.3, phase: 1.2, fill: 0.35, spanWidth: true },
+    // camada de trás: mais alta à esquerda, afunda no meio
+    { x: -0.1, y: 0.655, angle: 2, length: 1.2, amp: 0.03, spread: 0.035, waves: 0.95, speed: -0.3, lines: 10, alpha: 0.12, phase: 1.0, fill: 0.85, spanWidth: true },
+    // superfície da frente: roxo apagado à esquerda subindo para a crista coral-rosa à direita
+    { x: -0.1, y: 0.78, angle: -11, length: 1.2, amp: 0.032, spread: 0.04, waves: 0.75, speed: 0.4, lines: 22, alpha: 0.16, phase: 3.4, fill: 1, spanWidth: true },
   ],
   /** Faixa descendo da esquerda + faixas na base. */
   hero: [
@@ -176,7 +178,7 @@ export function SilkWaves({
         ctx.rotate(rad)
 
         const mid = mix(colors.a, colors.b, 0.5)
-        const warm = mix(colors.b, [255, 138, 76], 0.45) // crista rosa → coral, como na prancha
+        const warm = mix(colors.b, [240, 110, 100], 0.55) // crista coral-rosa, como na prancha
         const grad = ctx.createLinearGradient(0, 0, L, 0)
         grad.addColorStop(0, rgba(colors.a, 0))
         grad.addColorStop(0.14, rgba(colors.a, 1))
@@ -227,16 +229,17 @@ export function SilkWaves({
           layerCtx.lineTo(0, D)
           layerCtx.closePath()
           const hgrad = layerCtx.createLinearGradient(0, 0, L, 0)
-          hgrad.addColorStop(0, rgba(colors.a, 0.35))
-          hgrad.addColorStop(0.35, rgba(colors.a, 0.85))
-          hgrad.addColorStop(0.7, rgba(colors.b, 1))
-          hgrad.addColorStop(1, rgba(warm, 0.9))
+          hgrad.addColorStop(0, rgba(mix(colors.a, [20, 6, 40], 0.45), 0.7))
+          hgrad.addColorStop(0.45, rgba(mix(colors.a, colors.b, 0.55), 0.85))
+          hgrad.addColorStop(0.75, rgba(mix(colors.b, warm, 0.5), 0.95))
+          hgrad.addColorStop(1, rgba(warm, 1))
           layerCtx.fillStyle = hgrad
           layerCtx.fill()
           const crest = yAt(L * 0.5, -0.5)
-          const fade = layerCtx.createLinearGradient(0, crest - A, 0, crest + D * 0.2)
-          fade.addColorStop(0, 'rgba(0,0,0,0.95)')
-          fade.addColorStop(0.3, 'rgba(0,0,0,0.5)')
+          const fade = layerCtx.createLinearGradient(0, crest - A * 1.5, 0, crest + D * 0.16)
+          fade.addColorStop(0, 'rgba(0,0,0,0.9)')
+          fade.addColorStop(0.25, 'rgba(0,0,0,0.55)')
+          fade.addColorStop(0.6, 'rgba(0,0,0,0.18)')
           fade.addColorStop(1, 'rgba(0,0,0,0)')
           layerCtx.globalCompositeOperation = 'destination-in'
           layerCtx.fillStyle = fade
@@ -248,16 +251,13 @@ export function SilkWaves({
           ctx.drawImage(layer, 0, 0)
           ctx.restore()
 
-          // crista luminosa
+          // crista suave (brilho difuso, sem linha marcada)
           ctx.lineCap = 'round'
-          ctx.globalAlpha = 0.16 * r.fill * modeAlpha
-          ctx.lineWidth = 12
+          ctx.globalAlpha = 0.1 * r.fill * modeAlpha
+          ctx.lineWidth = 14
           trace(-0.5)
-          ctx.globalAlpha = 0.45 * r.fill * modeAlpha
-          ctx.lineWidth = 3
-          trace(-0.5)
-          ctx.globalAlpha = 0.95 * r.fill * modeAlpha
-          ctx.lineWidth = 1.3
+          ctx.globalAlpha = 0.22 * r.fill * modeAlpha
+          ctx.lineWidth = 2
           trace(-0.5)
         }
 

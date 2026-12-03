@@ -1,16 +1,16 @@
 import { useId } from 'react'
 
 /**
- * Símbolo do LUME: estrela de quatro pontas, alongada e levemente inclinada,
+ * Símbolo do LUME: estrela de quatro pontas cheia e levemente inclinada,
  * partida por uma barra "/" (como na prancha). A metade de cima/esquerda vai de
- * pêssego → coral → rosa, a de baixo/direita de lilás → roxo. Cores fixas da marca.
+ * rosa-pêssego → coral → rosa, a de baixo/direita é violeta. Cores fixas da marca.
  */
 
-// Pontas verticais mais longas que as horizontais; laterais côncavas.
-const STAR = 'M50 0 C52.5 31 58 44 86 50 C58 56 52.5 69 50 100 C47.5 69 42 56 14 50 C42 44 47.5 31 50 0 Z'
-const TILT = 14 // inclinação da estrela, em graus
-const CUT = 62 // inclinação da barra que divide o símbolo, em graus
-const GAP = 5
+// Quatro pontas quase simétricas, laterais bem côncavas (como na prancha).
+const STAR = 'M50 2 C53 35 63 46 97 50 C63 54 53 65 50 98 C47 65 37 54 3 50 C37 46 47 35 50 2 Z'
+const TILT = 9 // inclinação da estrela, em graus
+const CUT = 54 // inclinação da barra que divide o símbolo, em graus
+const GAP = 6
 
 // Polígonos de recorte de cada lado da barra, calculados uma vez.
 const cut = (() => {
@@ -33,14 +33,14 @@ export function LumeMark({ size = 64, className }: { size?: number; className?: 
     <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="LUME" className={className}>
       <defs>
         <linearGradient id={`w${uid}`} x1="0.3" y1="0" x2="0.5" y2="0.7">
-          <stop offset="0" stopColor="#FFC29A" />
-          <stop offset="0.5" stopColor="#FF8A6B" />
-          <stop offset="1" stopColor="#F2557A" />
+          <stop offset="0" stopColor="#F9B8AC" />
+          <stop offset="0.5" stopColor="#F38C98" />
+          <stop offset="1" stopColor="#E4587F" />
         </linearGradient>
         <linearGradient id={`c${uid}`} x1="0.5" y1="0.35" x2="0.6" y2="1">
-          <stop offset="0" stopColor="#D58BFF" />
-          <stop offset="0.5" stopColor="#9B4DFF" />
-          <stop offset="1" stopColor="#6425D9" />
+          <stop offset="0" stopColor="#B64DF2" />
+          <stop offset="0.5" stopColor="#9A2FEA" />
+          <stop offset="1" stopColor="#7420D6" />
         </linearGradient>
         <clipPath id={`a${uid}`}>
           <polygon points={cut.warm} />
