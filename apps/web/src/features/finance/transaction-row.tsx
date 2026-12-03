@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { formatCents } from '@/lib/money'
@@ -11,31 +11,47 @@ const shortDate = (iso: string) => {
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
-/** Linha de transação (prancha): ícone da categoria, nome, valor • categoria e data. */
-export function TransactionRow({ tx, onDelete }: { tx: Pick<Transaction, 'id' | 'description' | 'amountCents' | 'type' | 'category' | 'occurredAt'>; onDelete?: (id: string) => void }) {
+type RowTx = Pick<Transaction, 'id' | 'description' | 'amountCents' | 'type' | 'category' | 'occurredAt' | 'installment'>
+
+/** Linha de transação (prancha): ícone da categoria, nome, valor • categoria e data. Tocar abre a edição. */
+export function TransactionRow({ tx, onOpen }: { tx: RowTx; onOpen?: (id: string) => void }) {
   const { icon: Icon, color } = categoryInfo(tx.category)
-  return (
-    <LumeSurface radius="md" className="group flex items-center gap-3.5 px-4 py-3">
+  const content = (
+    <>
       <span className="grid size-10 shrink-0 place-items-center rounded-full" style={{ background: `color-mix(in oklab, ${color} 80%, #000)` }}>
         <Icon className="size-[1.1rem] text-white" aria-hidden />
       </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-lume-card font-medium">{tx.description}</p>
-        <p className="text-lume-aux text-fg-3">
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2">
+          <span className="truncate text-lume-card font-medium">{tx.description}</span>
+          {tx.installment ? (
+            <span className="shrink-0 rounded-full bg-accent-soft px-1.5 py-px text-[0.6875rem] font-semibold tabular-nums text-accent-2">
+              {tx.installment.number}/{tx.installment.count}
+            </span>
+          ) : null}
+        </span>
+        <span className="block text-lume-aux text-fg-3">
           <span className={tx.type === 'income' ? 'text-[var(--lume-chart-income)]' : 'text-accent-2'}>
             {tx.type === 'income' ? '+' : ''}
             {formatCents(tx.amountCents)}
           </span>{' '}
           • {tx.category}
-        </p>
-      </div>
+        </span>
+      </span>
       <span className="text-lume-aux tabular-nums text-fg-3">{shortDate(tx.occurredAt)}</span>
-      {onDelete ? (
-        <button type="button" onClick={() => onDelete(tx.id)} aria-label={`Excluir ${tx.description}`}
-          className="-mr-2 grid size-9 place-items-center rounded-full text-fg-3 transition hover:bg-surface-2 hover:text-fg">
-          <Trash2 className="size-4" aria-hidden />
+      {onOpen ? <ChevronRight className="-mr-1 size-4 text-fg-3" aria-hidden /> : null}
+    </>
+  )
+  return (
+    <LumeSurface radius="md" className="transition hover:border-line-strong">
+      {onOpen ? (
+        <button type="button" onClick={() => onOpen(tx.id)} aria-label={`Editar ${tx.description}, ${formatCents(tx.amountCents)}`}
+          className="flex w-full items-center gap-3.5 px-4 py-3 text-left">
+          {content}
         </button>
-      ) : null}
+      ) : (
+        <div className="flex items-center gap-3.5 px-4 py-3">{content}</div>
+      )}
     </LumeSurface>
   )
 }

@@ -4,6 +4,12 @@ import type { Preferences } from '@/features/preferences/preferences-storage'
 import type { CloudApi, CloudPreferences, CloudTransaction } from './cloud-api'
 
 /** Parte do transactionsStore que a sincronização usa (facilita os testes). */
+export type RulesStore = {
+  pending(): Record<string, string>
+  markSent(keys: string[]): void
+  replaceFromServer(rules: Record<string, string>): void
+}
+
 export type TxStore = {
   pending(): Transaction[]
   pendingDeletes(): string[]
@@ -27,7 +33,7 @@ export async function syncTransactions(api: CloudApi, store: TxStore) {
   const nameById = new Map(cats.map((c) => [c.id, c.name]))
 
   const pending = store.pending()
-  await api.insertTransactions(
+  await api.upsertTransactions(
     pending.map(
       (t): CloudTransaction => ({
         client_id: t.id,
@@ -39,6 +45,9 @@ export async function syncTransactions(api: CloudApi, store: TxStore) {
         occurred_at: t.occurredAt,
         created_at: t.createdAt,
         source: 'quick_entry',
+        installment_group_id: t.installment?.group ?? null,
+        installment_number: t.installment?.number ?? null,
+        installment_count: t.installment?.count ?? null,
       }),
     ),
   )
@@ -57,8 +66,23 @@ export async function syncTransactions(api: CloudApi, store: TxStore) {
       category: (r.category_id && nameById.get(r.category_id)) || 'Outros',
       occurredAt: new Date(r.occurred_at).toISOString(),
       createdAt: new Date(r.created_at).toISOString(),
+      ...(r.installment_group_id && r.installment_number && r.installment_count
+        ? { installment: { group: r.installment_group_id, number: r.installment_number, count: r.installment_count } }
+        : {}),
     })),
   )
+}
+
+/** Sobe as categorias corrigidas aqui e baixa as aprendidas em outros aparelhos. */
+export async function syncCategoryRules(api: CloudApi, rules: RulesStore) {
+  const cats = await api.categories()
+  const idByName = new Map(cats.map((c) => [c.name, c.id]))
+  const nameById = new Map(cats.map((c) => [c.id, c.name]))
+  const pending = Object.entries(rules.pending()).filter(([, name]) => idByName.has(name))
+  await api.upsertRules(pending.map(([pattern, name]) => ({ pattern, category_id: idByName.get(name)! })))
+  rules.markSent(Object.keys(rules.pending()))
+  const server = await api.listRules()
+  rules.replaceFromServer(Object.fromEntries(server.flatMap((r) => (nameById.has(r.category_id) ? [[r.pattern, nameById.get(r.category_id)!]] : []))))
 }
 
 export const toCloudPreferences = (p: Preferences): CloudPreferences => ({

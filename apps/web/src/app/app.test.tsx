@@ -82,6 +82,25 @@ describe('app configurado', () => {
     expect(await screen.findByText(/-R\$\s*80,00/)).toBeInTheDocument()
   })
 
+  it('editar um lançamento corrige a categoria e o LUME aprende', async () => {
+    setup()
+    renderAt('/financas')
+    const input = (await screen.findAllByPlaceholderText(/Mc Donalds/))[0]
+    fireEvent.change(input, { target: { value: 'Padaria Sol 15' } })
+    fireEvent.submit(input.closest('form')!)
+
+    fireEvent.click(await screen.findByRole('button', { name: /Editar Padaria Sol/ }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Lazer' }))
+    fireEvent.change(screen.getByLabelText('Valor (R$)'), { target: { value: '17,50' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    expect(JSON.parse(localStorage.getItem(TX_STORAGE_KEY)!)[0]).toMatchObject({ amountCents: 1750, category: 'Lazer' })
+    expect(JSON.parse(localStorage.getItem('lume.category-rules.v1')!)).toEqual({ 'padaria sol': 'Lazer' })
+
+    fireEvent.change(input, { target: { value: 'padaria sol 9' } })
+    expect(await screen.findByRole('combobox', { name: 'Categoria' })).toHaveValue('Lazer')
+  })
+
   it('não volta para a abertura depois do onboarding', async () => {
     setup()
     const memory = renderAt('/bem-vindo')

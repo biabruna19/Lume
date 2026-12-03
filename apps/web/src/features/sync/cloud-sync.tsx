@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { useAuth } from '@/features/auth/use-auth'
+import { categoryMemory } from '@/features/finance/category-memory'
 import { transactionsStore } from '@/features/finance/transactions-store'
 import { usePreferences } from '@/features/preferences/use-preferences'
 import { supabase } from '@/lib/supabase'
 
 import { supabaseCloudApi, type CloudApi } from './cloud-api'
-import { reconcilePreferences, syncTransactions, toCloudPreferences } from './sync-engine'
+import { reconcilePreferences, syncCategoryRules, syncTransactions, toCloudPreferences } from './sync-engine'
 import { CloudSyncContext, type CloudSyncStatus } from './use-cloud-sync'
 
 /**
@@ -40,6 +41,7 @@ export function CloudSync({ children }: { children: ReactNode }) {
         do {
           again.current = false
           await syncTransactions(api, transactionsStore)
+          await syncCategoryRules(api, categoryMemory)
         } while (again.current)
         setStatus('synced')
         setLastSyncedAt(new Date())
@@ -89,11 +91,18 @@ export function CloudSync({ children }: { children: ReactNode }) {
       timer = setTimeout(() => void runSync(), 600)
     }
     const unsubscribe = transactionsStore.subscribe(onChange)
+    const onLearn = () => {
+      if (!Object.keys(categoryMemory.pending()).length) return
+      clearTimeout(timer)
+      timer = setTimeout(() => void runSync(), 600)
+    }
+    const unsubscribeRules = categoryMemory.subscribe(onLearn)
     const onOnline = () => void runSync()
     window.addEventListener('online', onOnline)
     return () => {
       clearTimeout(timer)
       unsubscribe()
+      unsubscribeRules()
       window.removeEventListener('online', onOnline)
     }
   }, [api, runSync])

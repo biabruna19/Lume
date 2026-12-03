@@ -1,5 +1,38 @@
 # Progresso do LUME
 
+## Etapa 4 (1ª parte): lançamento rápido completo 🟡 (03/12/2026)
+
+### O que mudou
+- **Interpretador** (`features/finance/parse-entry.ts`), sem IA, cobre todos os exemplos da
+  especificação: "Mc Donalds - 80 reais" (vira **McDonald's**, Alimentação), "Uber 32,50",
+  "Mercado 245 reais", "Recebi 1800 salário", "Netflix 39,90" (Assinaturas), "Farmácia 56,90",
+  "Cinema 65 reais", "Restaurante 120 ontem" (data de ontem) e "Notebook 3x de 200 reais"
+  (3 parcelas de R$ 200).
+  - **Datas**: hoje, ontem, anteontem, "28/11", "dia 5".
+  - **Parcelas**: "3x de 200" (valor da parcela) e "1000 em 3x" (total dividido sem perder
+    centavos: 333,34 + 333,33 + 333,33).
+  - **Só pergunta quando há dúvida de verdade**: "Pizza 2 sabores 60" mostra "Qual é o valor?
+    R$ 2,00 / R$ 60,00". Com "reais" ou "R$", não pergunta.
+- **Categorias da especificação**: entram Assinaturas, Viagens e Contas (13 no total).
+- **Parcelas**: cada parcela cai no seu mês (31/01 → 28/02 → 31/03). O saldo de hoje não
+  conta parcelas futuras. A lista mostra "1/3", "2/3"…
+- **Editar depois**: tocar num lançamento abre a edição (descrição, valor, tipo, categoria,
+  data) e permite excluir a parcela ou todas.
+- **Desfazer e Editar** logo após lançar.
+- **Aprende com as correções**: se você troca a categoria (no lançamento ou na edição), o
+  mesmo estabelecimento já vem com a categoria certa nas próximas vezes. Com conta, isso
+  vai para `category_rules` e vale em todos os aparelhos.
+- **Banco** (`supabase/migrations/20261203010000_lancamento_rapido.sql`): parcelas,
+  `category_rules` com RLS e as 3 categorias novas. Edições sobem para o banco sem duplicar.
+
+### Resultados
+- `tsc -b`: sem erros · `oxlint`: 0 avisos · `vitest`: 58/58 · `npm run test:db`: 23/23 · build ok.
+- Capturas em 390×844: parcelas, pergunta de valor e tela de edição.
+
+### Falta nesta etapa
+- **Contas e cartões** (limite, fechamento, vencimento) e escolher o meio de pagamento no
+  lançamento. Próxima rodada.
+
 ## Etapa 2: contas e banco 🟡 código pronto, falta ligar Supabase e Vercel (03/12/2026)
 
 ### O que foi feito

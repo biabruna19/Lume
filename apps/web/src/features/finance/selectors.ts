@@ -3,8 +3,9 @@ import type { Transaction } from './transactions-store'
 /** Tudo em centavos inteiros (soma de inteiros não perde precisão). */
 const signed = (t: Transaction) => (t.type === 'income' ? t.amountCents : -t.amountCents)
 
-export function balanceCents(txs: Transaction[], until?: Date): number {
-  return txs.filter((t) => !until || new Date(t.occurredAt) < until).reduce((s, t) => s + signed(t), 0)
+/** Saldo até `until` (padrão: agora). Parcelas futuras não entram no saldo de hoje. */
+export function balanceCents(txs: Transaction[], until: Date = new Date()): number {
+  return txs.filter((t) => new Date(t.occurredAt) <= until).reduce((s, t) => s + signed(t), 0)
 }
 
 export type Period = { from: Date; to: Date } // [from, to)
@@ -57,8 +58,20 @@ export function monthlyExpenses(txs: Transaction[], ref: Date, n = 8): number[] 
  * em pontos percentuais inteiros. `null` quando não há base de comparação.
  */
 export function balanceTrendPct(txs: Transaction[], ref: Date): number | null {
-  const base = balanceCents(txs, monthPeriod(ref).from)
+  const base = balanceCents(txs, new Date(monthPeriod(ref).from.getTime() - 1))
   if (base <= 0) return null
-  const now = balanceCents(txs)
+  const now = balanceCents(txs, ref)
   return Math.round(((now - base) * 100) / base)
+}
+
+const byDateDesc = (a: Transaction, b: Transaction) => b.occurredAt.localeCompare(a.occurredAt) || b.createdAt.localeCompare(a.createdAt)
+
+/** Os mais recentes que já aconteceram (parcelas futuras ficam de fora). */
+export function recentTransactions(txs: Transaction[], now: Date, n = 3): Transaction[] {
+  return txs.filter((t) => new Date(t.occurredAt) <= now).sort(byDateDesc).slice(0, n)
+}
+
+/** Lançamentos do período, do mais recente para o mais antigo. */
+export function periodTransactions(txs: Transaction[], p: Period): Transaction[] {
+  return inPeriod(txs, p).sort(byDateDesc)
 }

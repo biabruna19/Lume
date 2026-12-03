@@ -27,7 +27,7 @@ set role authenticated;
 
 select pg_temp.check((select count(*) from public.profiles) = 1, 'A só vê o próprio perfil');
 select pg_temp.check((select count(*) from public.user_preferences) = 1, 'A só vê as próprias preferências');
-select pg_temp.check((select count(*) from public.categories) = 10, 'A vê as categorias padrão');
+select pg_temp.check((select count(*) from public.categories) = 13, 'A vê as categorias padrão');
 update public.user_preferences set accent = 'rosa', color_mode = 'light';
 select pg_temp.check((select accent from public.user_preferences) = 'rosa', 'A altera as próprias preferências');
 
@@ -99,3 +99,30 @@ reset role;
 -- excluir a conta apaga tudo da pessoa
 delete from auth.users where id = '00000000-0000-0000-0000-00000000000a';
 select pg_temp.check((select count(*) from public.transactions) = 0 and (select count(*) from public.profiles) = 1, 'excluir usuário apaga os dados dele');
+
+-- ── Etapa 4: parcelas e regras aprendidas ──
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000c', 'c@teste.local');
+select pg_temp.check((select count(*) from public.categories where user_id is null) = 13, 'categorias da especificação (13 padrão)');
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+insert into public.transactions (user_id, client_id, type, amount_cents, description, purchase_on, installment_group_id, installment_number, installment_count)
+select auth.uid(), gen_random_uuid(), 'expense', 20000, 'Notebook', current_date + (n - 1) * interval '1 month', '22222222-2222-2222-2222-222222222222', n, 3
+from generate_series(1, 3) n;
+select pg_temp.check((select sum(amount_cents) from public.transactions) = 60000, 'parcelas gravadas');
+do $$ begin
+  insert into public.transactions (user_id, client_id, type, amount_cents, description, purchase_on, installment_group_id, installment_number, installment_count)
+  values (auth.uid(), gen_random_uuid(), 'expense', 100, 'x', current_date, gen_random_uuid(), 4, 3);
+  raise exception 'FALHOU: aceitou parcela 4 de 3';
+exception when check_violation then raise notice 'ok: parcela inválida recusada';
+end $$;
+
+insert into public.category_rules (user_id, pattern, category_id)
+values (auth.uid(), 'padaria do joao', (select id from public.categories where name = 'Lazer' and user_id is null));
+select pg_temp.check((select count(*) from public.category_rules) = 1, 'C salva regra aprendida');
+reset role;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+set role authenticated;
+select pg_temp.check((select count(*) from public.category_rules) = 0, 'B não vê regras de C');
+reset role;

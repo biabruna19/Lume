@@ -155,6 +155,16 @@ Sem as chaves do Supabase ainda, o código das contas foi feito e testado sem de
 banco com RLS testado num PostgreSQL local, telas de login e sincronização. Falta criar o
 projeto no Supabase e na Vercel ([guia](../07-contas-e-deploy.md)).
 
+## 15. "Coloque entrar com o Google", "o entrar com link no e-mail não precisa ter"
+
+Botão "Continuar com o Google" (funciona quando for ativado no Supabase; até lá, avisa).
+Link de acesso por e-mail removido.
+
+## 16. "Vamos para os próximos passos" (Etapa 4, 1ª parte)
+
+Lançamento rápido completo: todos os exemplos da especificação, datas, parcelas, editar,
+desfazer e aprender com as correções. Contas e cartões ficam para a próxima rodada.
+
 ---
 
 ## Pendências para a próxima sessão (Etapa 2: autenticação e banco)

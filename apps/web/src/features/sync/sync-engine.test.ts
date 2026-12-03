@@ -1,14 +1,17 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { categoryMemory } from '@/features/finance/category-memory'
+import { parseEntry } from '@/features/finance/parse-entry'
 import { transactionsStore } from '@/features/finance/transactions-store'
 import { defaultPreferences } from '@/features/preferences/preferences-storage'
 
 import type { CloudApi, CloudPreferences, CloudTransaction } from './cloud-api'
-import { localDay, reconcilePreferences, syncTransactions } from './sync-engine'
+import { localDay, reconcilePreferences, syncCategoryRules, syncTransactions } from './sync-engine'
 
 /** Servidor em memória com as mesmas regras do banco: client_id único e exclusão lógica. */
 function fakeCloud() {
   const rows = new Map<string, CloudTransaction & { deleted?: boolean }>()
+  const rules = new Map<string, string>()
   let prefs: CloudPreferences = { accent: 'roxo', color_mode: 'dark', hide_balance: false, onboarding_completed: false, display_name: '' }
   const calls = { insert: 0, savePrefs: 0 }
   let failInsert = false
@@ -18,10 +21,10 @@ function fakeCloud() {
       { id: 'cat-outros', name: 'Outros' },
       { id: 'cat-sal', name: 'Salário' },
     ],
-    insertTransactions: async (list) => {
+    upsertTransactions: async (list) => {
       calls.insert++
       if (failInsert) throw new Error('offline')
-      for (const r of list) if (!rows.has(r.client_id)) rows.set(r.client_id, { ...r })
+      for (const r of list) rows.set(r.client_id, { ...rows.get(r.client_id), ...r })
     },
     deleteTransactions: async (ids) => {
       for (const id of ids) {
@@ -35,10 +38,15 @@ function fakeCloud() {
       calls.savePrefs++
       prefs = p
     },
+    listRules: async () => [...rules.entries()].map(([pattern, category_id]) => ({ pattern, category_id })),
+    upsertRules: async (list) => {
+      for (const r of list) rules.set(r.pattern, r.category_id)
+    },
   }
   return {
     api,
     rows,
+    rules,
     calls,
     setPrefs: (p: Partial<CloudPreferences>) => (prefs = { ...prefs, ...p }),
     getPrefs: () => prefs,
@@ -46,7 +54,10 @@ function fakeCloud() {
   }
 }
 
-beforeEach(() => transactionsStore.reset())
+beforeEach(() => {
+  transactionsStore.reset()
+  categoryMemory.reset()
+})
 
 describe('sincronização de lançamentos', () => {
   it('envia a fila do aparelho e marca como salvo', async () => {
@@ -101,11 +112,44 @@ describe('sincronização de lançamentos', () => {
     cloud.rows.set('outro-aparelho', {
       client_id: 'outro-aparelho', type: 'income', amount_cents: 350000, description: 'Salário', category_id: 'cat-sal',
       purchase_on: '2026-12-01', occurred_at: '2026-12-01T12:00:00Z', created_at: '2026-12-01T12:00:00Z', source: 'quick_entry',
+      installment_group_id: null, installment_number: null, installment_count: null,
     })
     await syncTransactions(cloud.api, transactionsStore)
     expect(transactionsStore.list()).toEqual([
       expect.objectContaining({ id: 'outro-aparelho', amountCents: 350000, type: 'income', category: 'Salário', synced: true }),
     ])
+  })
+})
+
+describe('edição, parcelas e regras', () => {
+  it('edição feita aqui atualiza o banco (sem duplicar)', async () => {
+    const cloud = fakeCloud()
+    const tx = transactionsStore.add({ description: 'Uber', amountCents: 2000, type: 'expense', category: 'Outros' })
+    await syncTransactions(cloud.api, transactionsStore)
+    transactionsStore.update(tx.id, { amountCents: 2550, category: 'Alimentação' })
+    await syncTransactions(cloud.api, transactionsStore)
+    expect(cloud.rows.size).toBe(1)
+    expect(cloud.rows.get(tx.id)).toMatchObject({ amount_cents: 2550, category_id: 'cat-alim' })
+  })
+
+  it('parcelas vão e voltam do banco ligadas pelo grupo', async () => {
+    const cloud = fakeCloud()
+    transactionsStore.addEntry(parseEntry('Notebook 3x de 200 reais')!)
+    await syncTransactions(cloud.api, transactionsStore)
+    const groups = new Set([...cloud.rows.values()].map((r) => r.installment_group_id))
+    expect(groups.size).toBe(1)
+    expect([...cloud.rows.values()].map((r) => r.installment_number).sort()).toEqual([1, 2, 3])
+    expect(transactionsStore.list().every((t) => t.installment?.count === 3 && t.synced)).toBe(true)
+  })
+
+  it('regras aprendidas sobem e as de outro aparelho descem', async () => {
+    const cloud = fakeCloud()
+    cloud.rules.set('cafe da esquina', 'cat-alim')
+    categoryMemory.learn('Feira do bairro', 'Outros')
+    await syncCategoryRules(cloud.api, categoryMemory)
+    expect(cloud.rules.get('feira do bairro')).toBe('cat-outros')
+    expect(categoryMemory.rules()).toMatchObject({ 'feira do bairro': 'Outros', 'cafe da esquina': 'Alimentação' })
+    expect(categoryMemory.pending()).toEqual({})
   })
 })
 

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-import type { EntryType } from './parse-entry'
+import { isoDate, type EntryType, type ParsedEntry } from './parse-entry'
 
 /**
  * Lançamentos financeiros.
@@ -22,6 +22,22 @@ export type Transaction = {
   createdAt: string
   /** Já está no banco. Ausente/false = ainda na fila deste aparelho. */
   synced?: boolean
+  /** Compra parcelada: cada parcela é um lançamento no seu mês. */
+  installment?: { group: string; number: number; count: number }
+}
+
+/** Data do lançamento: hoje usa a hora atual; outro dia, meio-dia (evita trocar de dia por fuso). */
+export function occurredAtFor(date: string, now = new Date()): string {
+  if (date === isoDate(now)) return now.toISOString()
+  const [y, m, d] = date.split('-').map(Number)
+  return new Date(y, m - 1, d, 12).toISOString()
+}
+
+/** Mesmo dia N meses depois (31/01 + 1 mês = 28 ou 29/02). */
+function addMonthsClamped(date: string, n: number): string {
+  const [y, m, d] = date.split('-').map(Number)
+  const last = new Date(y, m - 1 + n + 1, 0).getDate()
+  return isoDate(new Date(y, m - 1 + n, Math.min(d, last)))
 }
 
 export const TX_STORAGE_KEY = 'lume.transactions.v1'
@@ -40,6 +56,8 @@ function sanitize(raw: unknown): Transaction[] {
       (t.type === 'expense' || t.type === 'income') &&
       typeof t.category === 'string' &&
       (t.synced === undefined || typeof t.synced === 'boolean') &&
+      (t.installment === undefined ||
+        (typeof t.installment?.group === 'string' && Number.isInteger(t.installment.number) && Number.isInteger(t.installment.count))) &&
       !Number.isNaN(Date.parse(t.occurredAt)),
   )
 }
@@ -115,6 +133,36 @@ export const transactionsStore = {
     const tx: Transaction = { ...input, id: newId(), occurredAt: input.occurredAt ?? now, createdAt: now }
     write([tx, ...getSnapshot()])
     return tx
+  },
+  /** Salva o que o lançamento rápido entendeu; parcelas viram um lançamento por mês. */
+  addEntry(entry: ParsedEntry, now = new Date()): Transaction[] {
+    const base = { description: entry.description, type: entry.type, category: entry.category }
+    if (!entry.installments || entry.installments.length < 2) {
+      return [transactionsStore.add({ ...base, amountCents: entry.amountCents, occurredAt: occurredAtFor(entry.date, now) })]
+    }
+    const group = newId()
+    const count = entry.installments.length
+    const created = entry.installments.map((cents, i): Transaction => ({
+      ...base,
+      id: newId(),
+      amountCents: cents,
+      occurredAt: occurredAtFor(addMonthsClamped(entry.date, i), now),
+      createdAt: now.toISOString(),
+      installment: { group, number: i + 1, count },
+    }))
+    write([...created, ...getSnapshot()])
+    return created
+  },
+  /** Edição posterior: volta para a fila para subir de novo. */
+  update(id: string, patch: Partial<Pick<Transaction, 'description' | 'amountCents' | 'type' | 'category' | 'occurredAt'>>) {
+    if (patch.amountCents !== undefined && (!Number.isSafeInteger(patch.amountCents) || patch.amountCents <= 0)) throw new TypeError('Valor inválido')
+    write(getSnapshot().map((t) => (t.id === id ? { ...t, ...patch, synced: false } : t)))
+  },
+  removeMany(ids: string[]) {
+    const set = new Set(ids)
+    const syncedIds = getSnapshot().filter((t) => set.has(t.id) && t.synced).map((t) => t.id)
+    if (syncedIds.length) writeDeleted([...readDeleted(), ...syncedIds])
+    write(getSnapshot().filter((t) => !set.has(t.id)))
   },
   remove(id: string) {
     const tx = getSnapshot().find((t) => t.id === id)

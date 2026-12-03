@@ -1,7 +1,8 @@
-import { ArrowDownCircle, ArrowUpCircle, CalendarPlus, ChevronLeft, FolderPlus, ListPlus, StickyNote, Target, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ArrowDownCircle, ArrowUpCircle, CalendarPlus, ChevronLeft, FolderPlus, ListPlus, StickyNote, Target, type LucideIcon } from 'lucide-react'
+import { useState } from 'react'
 
 import { IconBadge } from '@/components/ui/icon-badge'
+import { Sheet } from '@/components/ui/sheet'
 import type { EntryType } from '@/features/finance/parse-entry'
 import { QuickEntry } from '@/features/finance/quick-entry'
 
@@ -23,7 +24,6 @@ const actions: Action[] = [
 ]
 
 export function QuickAddSheet({ open, initialMode, onClose }: { open: boolean; initialMode?: EntryType; onClose: () => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const [mode, setMode] = useState<EntryType | undefined>(initialMode)
   const [lastOpen, setLastOpen] = useState(open)
   // ao abrir, começa no modo pedido (ou na lista de ações)
@@ -32,43 +32,22 @@ export function QuickAddSheet({ open, initialMode, onClose }: { open: boolean; i
     if (open) setMode(initialMode)
   }
 
-  // <dialog> nativo: foco preso, Esc fecha e o fundo fica inerte.
-  useEffect(() => {
-    const d = dialogRef.current
-    if (!d) return
-    if (open && !d.open) d.showModal()
-    if (!open && d.open) d.close()
-  }, [open])
-
   return (
-    <dialog
-      ref={dialogRef}
+    <Sheet
+      open={open}
       onClose={onClose}
-      onClick={(e) => e.target === dialogRef.current && onClose()}
-      aria-labelledby="quick-add-title"
-      className="m-0 mt-auto max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-fg backdrop:bg-black/65 backdrop:animate-fade-in sm:m-auto sm:max-w-md">
-      <div className="animate-sheet-in max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[1.75rem] border border-line bg-surface px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 sm:rounded-[1.75rem]">
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-strong sm:hidden" aria-hidden />
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1">
-            {mode ? (
-              <button type="button" onClick={() => setMode(undefined)} aria-label="Voltar às ações" className="-ml-2 grid size-10 place-items-center rounded-full text-fg-2 hover:bg-surface-2">
-                <ChevronLeft className="size-5" aria-hidden />
-              </button>
-            ) : null}
-            <h2 id="quick-add-title" className="text-lume-section font-semibold">
-              {mode === 'expense' ? 'Registrar despesa' : mode === 'income' ? 'Registrar entrada' : 'Ação rápida'}
-            </h2>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="grid size-10 place-items-center rounded-full bg-surface-2 text-fg-2">
-            <X className="size-5" aria-hidden />
+      title={mode === 'expense' ? 'Registrar despesa' : mode === 'income' ? 'Registrar entrada' : 'Ação rápida'}
+      leading={
+        mode ? (
+          <button type="button" onClick={() => setMode(undefined)} aria-label="Voltar às ações" className="-ml-2 grid size-10 place-items-center rounded-full text-fg-2 hover:bg-surface-2">
+            <ChevronLeft className="size-5" aria-hidden />
           </button>
-        </div>
-
+        ) : null
+      }>
         {mode ? (
           <div className="pb-2">
             <QuickEntry key={mode} defaultType={mode} autoFocus />
-            <p className="mt-3 text-lume-aux text-fg-3">Salvo neste aparelho. Com a conta (Etapa 2), seus lançamentos passam a sincronizar.</p>
+
           </div>
         ) : (
           <ul className="space-y-2 pb-2">
@@ -91,7 +70,6 @@ export function QuickAddSheet({ open, initialMode, onClose }: { open: boolean; i
             ))}
           </ul>
         )}
-      </div>
-    </dialog>
+    </Sheet>
   )
 }

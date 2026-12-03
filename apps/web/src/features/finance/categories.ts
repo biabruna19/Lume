@@ -3,6 +3,9 @@ import {
   Bus,
   CircleDollarSign,
   Clapperboard,
+  Plane,
+  ReceiptText,
+  Repeat,
   HeartPulse,
   House,
   ShoppingBag,
@@ -24,10 +27,16 @@ export const categories: Record<string, { icon: LucideIcon; color: string }> = {
   Saúde: { icon: HeartPulse, color: 'var(--lume-chart-6)' },
   Educação: { icon: BookOpen, color: 'var(--lume-chart-7)' },
   Compras: { icon: ShoppingBag, color: 'var(--lume-chart-8)' },
+  Assinaturas: { icon: Repeat, color: 'var(--lume-chart-9)' },
+  Viagens: { icon: Plane, color: 'var(--lume-chart-10)' },
+  Contas: { icon: ReceiptText, color: 'var(--lume-chart-11)' },
   Salário: { icon: Wallet, color: 'var(--lume-chart-income)' },
   Receitas: { icon: CircleDollarSign, color: 'var(--lume-chart-income)' },
   Outros: { icon: Sparkles, color: 'var(--lume-chart-5)' },
 }
+
+export const expenseCategories = ['Alimentação', 'Transporte', 'Moradia', 'Contas', 'Saúde', 'Educação', 'Lazer', 'Compras', 'Assinaturas', 'Viagens', 'Outros']
+export const incomeCategories = ['Salário', 'Receitas']
 
 export function categoryInfo(name: string) {
   return categories[name] ?? categories.Outros

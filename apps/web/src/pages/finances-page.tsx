@@ -8,10 +8,11 @@ import { categoryInfo } from '@/features/finance/categories'
 import { PeriodTabs } from '@/features/finance/period-tabs'
 import type { PeriodName } from '@/features/finance/periods'
 import { QuickEntry } from '@/features/finance/quick-entry'
-import { inPeriod, monthPeriod, spendingByCategory, yearPeriod, type Period } from '@/features/finance/selectors'
+import { monthPeriod, periodTransactions, spendingByCategory, yearPeriod, type Period } from '@/features/finance/selectors'
 import { SpendingDonut } from '@/features/finance/spending-donut'
+import { openTransactionEditor } from '@/features/finance/transaction-editor-store'
 import { TransactionRow } from '@/features/finance/transaction-row'
-import { transactionsStore, useTransactions } from '@/features/finance/transactions-store'
+import { useTransactions } from '@/features/finance/transactions-store'
 import { formatCents } from '@/lib/money'
 
 const caption: Record<PeriodName, string> = { Mensal: 'Gastos no mês', Anual: 'Gastos no ano', Personalizado: 'Gastos no período' }
@@ -40,7 +41,7 @@ export function FinancesPage() {
   }, [name, from, to, today])
 
   const spending = spendingByCategory(txs, period)
-  const list = inPeriod(txs, period)
+  const list = periodTransactions(txs, period)
   const incomeCents = list.reduce((s, t) => s + (t.type === 'income' ? t.amountCents : 0), 0)
 
   return (
@@ -81,7 +82,7 @@ export function FinancesPage() {
             {list.length ? (
               <div className="space-y-2">
                 {list.map((t) => (
-                  <TransactionRow key={t.id} tx={t} onDelete={transactionsStore.remove} />
+                  <TransactionRow key={t.id} tx={t} onOpen={openTransactionEditor} />
                 ))}
               </div>
             ) : (

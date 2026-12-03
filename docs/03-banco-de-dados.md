@@ -1,7 +1,7 @@
 # 03 · Modelo de dados (Supabase / PostgreSQL)
 
 _Etapa 2: a fundação (`profiles`, `user_preferences`, `categories`, `accounts`, `transactions`)
-está em [`supabase/migrations`](../supabase/migrations) e é testada com
+está em [`supabase/migrations`](../supabase/migrations) (mais parcelas e `category_rules` na Etapa 4) e é testada com
 `npm run test:db` (RLS: a pessoa A não lê nem altera dados da B). As demais tabelas entram nas
 etapas de cada módulo._
 
@@ -72,7 +72,7 @@ auth.users 1─1 profiles
 | `categories` | `user_id?` (null = padrão do sistema), `name`, `icon`, `color`, `kind` (`expense`/`income`), `parent_id?` |
 | `category_rules` ➕ | `user_id`, `pattern` (estabelecimento normalizado), `category_id`, `hits`. Guarda as correções do usuário para melhorar a classificação. |
 | `transactions` | ver abaixo |
-| `installment_plans` | `description`, `total_cents`, `installments_count`, `first_due_on`, `card_id?`. Gera N `transactions` com `installment_number`. A tabela `installments` da especificação vira estas parcelas. |
+| `installment_plans` ⚠️ | `description`, `total_cents`, `installments_count`, `first_due_on`, `card_id?`. Gera N `transactions` com `installment_number`. A tabela `installments` da especificação vira estas parcelas. |
 | `bills` | `description`, `amount_cents`, `due_on`, `recurrence_rule?`, `category_id`, `paid_transaction_id?`, `status` |
 | `budgets` | `category_id?` (null = geral), `period` (`month`), `limit_cents`, `starts_on` |
 | `monthly_reports` | `month date` (1º dia), `snapshot jsonb` (totais, por categoria/estabelecimento/meio, comparativos), `generated_at`, `version`. **Único por (`user_id`, `month`).** |
@@ -143,3 +143,7 @@ são copiadas para `calendar_events`. A agenda é uma *view* (`agenda_items`) qu
 ➕ = tabelas além da lista da especificação, necessárias para requisitos que ela mesma descreve
 (fatura por ciclo, aprender com correções, aportes em metas, Web Push, confirmação de ações
 do assistente, histórico de alterações).
+
+> ⚠️ **Parcelas (Etapa 4):** por enquanto cada parcela é um lançamento com
+> `installment_group_id`, `installment_number` e `installment_count`. A tabela
+> `installment_plans` só será criada se os cartões/faturas (próxima rodada) precisarem dela.

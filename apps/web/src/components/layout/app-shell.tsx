@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 
 import { LumeBackground } from '@/components/visual/LumeBackground'
+import { TransactionEditorHost } from '@/features/finance/transaction-editor'
 
 import { BottomNav } from './bottom-nav'
 import { QuickAddSheet } from './quick-add-sheet'
@@ -27,6 +28,7 @@ export function AppShell() {
       </main>
       <BottomNav onQuickAdd={() => openQuickAdd()} />
       <QuickAddSheet open={quickAdd.open} initialMode={quickAdd.mode} onClose={() => setQuickAdd({ open: false })} />
+      <TransactionEditorHost />
     </div>
   )
 }

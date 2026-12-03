@@ -13,6 +13,9 @@ export type CloudTransaction = {
   occurred_at: string
   created_at: string
   source: 'manual' | 'quick_entry'
+  installment_group_id: string | null
+  installment_number: number | null
+  installment_count: number | null
 }
 export type CloudPreferences = {
   accent: AccentName
@@ -25,11 +28,15 @@ export type CloudPreferences = {
 /** Tudo que a sincronização precisa do servidor. Os testes usam uma versão em memória. */
 export interface CloudApi {
   categories(): Promise<{ id: string; name: string }[]>
-  insertTransactions(rows: CloudTransaction[]): Promise<void>
+  /** Cria ou atualiza (edição) pelo client_id: reenviar não duplica. */
+  upsertTransactions(rows: CloudTransaction[]): Promise<void>
   deleteTransactions(clientIds: string[]): Promise<void>
   listTransactions(): Promise<CloudTransaction[]>
   loadPreferences(): Promise<CloudPreferences | null>
   savePreferences(p: CloudPreferences): Promise<void>
+  /** Regras aprendidas: padrão do estabelecimento → id da categoria. */
+  listRules(): Promise<{ pattern: string; category_id: string }[]>
+  upsertRules(rules: { pattern: string; category_id: string }[]): Promise<void>
 }
 
 const fail = (error: { message: string } | null) => {
@@ -43,11 +50,9 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
       fail(error)
       return data ?? []
     },
-    async insertTransactions(rows) {
+    async upsertTransactions(rows) {
       if (!rows.length) return
-      const { error } = await sb
-        .from('transactions')
-        .upsert(rows.map((r) => ({ ...r, user_id: userId })), { onConflict: 'user_id,client_id', ignoreDuplicates: true })
+      const { error } = await sb.from('transactions').upsert(rows.map((r) => ({ ...r, user_id: userId })), { onConflict: 'user_id,client_id' })
       fail(error)
     },
     async deleteTransactions(clientIds) {
@@ -61,7 +66,7 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
       for (let from = 0; ; from += 1000) {
         const { data, error } = await sb
           .from('transactions')
-          .select('client_id, type, amount_cents, description, category_id, purchase_on, occurred_at, created_at, source')
+          .select('client_id, type, amount_cents, description, category_id, purchase_on, occurred_at, created_at, source, installment_group_id, installment_number, installment_count')
           .is('deleted_at', null)
           .in('type', ['expense', 'income'])
           .order('occurred_at', { ascending: false })
@@ -88,6 +93,16 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
       ])
       fail(a.error)
       fail(b.error)
+    },
+    async listRules() {
+      const { data, error } = await sb.from('category_rules').select('pattern, category_id')
+      fail(error)
+      return data ?? []
+    },
+    async upsertRules(rules) {
+      if (!rules.length) return
+      const { error } = await sb.from('category_rules').upsert(rules.map((r) => ({ ...r, user_id: userId })), { onConflict: 'user_id,pattern' })
+      fail(error)
     },
   }
 }

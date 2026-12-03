@@ -9,9 +9,10 @@ import { SectionTitle, SeeAll } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { BalanceCard } from '@/features/finance/balance-card'
 import { QuickEntry } from '@/features/finance/quick-entry'
-import { balanceCents, balanceTrendPct, monthlyExpenses, monthPeriod, spendingByCategory } from '@/features/finance/selectors'
+import { balanceCents, balanceTrendPct, monthlyExpenses, monthPeriod, recentTransactions, spendingByCategory } from '@/features/finance/selectors'
+import { openTransactionEditor } from '@/features/finance/transaction-editor-store'
 import { TransactionRow } from '@/features/finance/transaction-row'
-import { transactionsStore, useTransactions } from '@/features/finance/transactions-store'
+import { useTransactions } from '@/features/finance/transactions-store'
 import { Shortcuts } from '@/features/home/shortcuts'
 import { usePreferences } from '@/features/preferences/use-preferences'
 import { formatCents } from '@/lib/money'
@@ -71,8 +72,8 @@ export function HomePage() {
             <section className="animate-rise space-y-3" style={delay(240)}>
               <SectionTitle action={<SeeAll to="/financas" label="Ver todas" />}>Últimas transações</SectionTitle>
               <div className="space-y-2">
-                {txs.slice(0, 3).map((t) => (
-                  <TransactionRow key={t.id} tx={t} onDelete={transactionsStore.remove} />
+                {recentTransactions(txs, new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999)).map((t) => (
+                  <TransactionRow key={t.id} tx={t} onOpen={openTransactionEditor} />
                 ))}
               </div>
             </section>

@@ -11,9 +11,10 @@ sincronizados entre aparelhos.
 ## 1. Supabase (banco e contas)
 
 1. Crie um projeto em [supabase.com](https://supabase.com) (região **São Paulo**).
-2. **SQL Editor → New query**: cole todo o conteúdo de
-   [`supabase/migrations/20261203000000_fundacao.sql`](../supabase/migrations/20261203000000_fundacao.sql)
-   e clique em **Run**. Isso cria as tabelas, as categorias padrão e as regras de segurança.
+2. **SQL Editor → New query**: cole o conteúdo de cada arquivo de
+   [`supabase/migrations`](../supabase/migrations), **um de cada vez e na ordem do nome**
+   (`20261203000000_fundacao.sql`, depois `20261203010000_lancamento_rapido.sql`), clicando em
+   **Run** a cada um. Isso cria as tabelas, as categorias padrão e as regras de segurança.
    (Quem usa a Supabase CLI pode rodar `supabase db push`.)
 3. **Authentication → URL Configuration**:
    - *Site URL*: o endereço do app na Vercel (ex.: `https://lume.vercel.app`).
