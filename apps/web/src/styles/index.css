@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/outfit';
 @import '@fontsource-variable/inter';
+@import './theme.css';
+@import './gradients.css';
+@import './animations.css';
 
 /*
  * LUME — Design system.

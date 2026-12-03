@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router'
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 
 import { AppShell } from '@/components/layout/app-shell'
 import { AgendaPage } from '@/pages/agenda-page'
@@ -12,7 +12,17 @@ import { WelcomePage } from '@/pages/welcome-page'
 
 import { OnlyBeforeSetup, RequireSetup } from './route-guards'
 
+/**
+ * Tela de demonstração da identidade (/demo): só em desenvolvimento ou quando
+ * VITE_DESIGN_PREVIEW=true. Usa valores de exemplo, então não vai para produção.
+ */
+const designPreview: RouteObject[] =
+  import.meta.env.DEV || import.meta.env.VITE_DESIGN_PREVIEW === 'true'
+    ? [{ path: '/demo', lazy: async () => ({ Component: (await import('@/pages/demo-page')).DemoPage }) }]
+    : []
+
 export const router = createBrowserRouter([
+  ...designPreview,
   {
     element: <OnlyBeforeSetup />,
     children: [

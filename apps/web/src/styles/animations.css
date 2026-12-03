@@ -1,0 +1,41 @@
+/*
+ * Animações da identidade. Tudo lento e suave; desligado com
+ * prefers-reduced-motion (regra global em index.css + checagem nos SVGs).
+ */
+@keyframes lume-glow-breathe {
+  0%, 100% {
+    opacity: var(--glow-min, 0.55);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: var(--glow-max, 0.85);
+    transform: translate3d(var(--glow-dx, 2%), var(--glow-dy, -2%), 0) scale(1.06);
+  }
+}
+@utility lume-anim-glow {
+  animation: lume-glow-breathe 14s ease-in-out infinite;
+}
+
+/* Brilho que atravessa o botão principal de tempos em tempos */
+@keyframes lume-sheen {
+  0%, 70% {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+@utility lume-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 35%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.22), transparent);
+    animation: lume-sheen 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+}

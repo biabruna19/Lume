@@ -71,3 +71,31 @@ Outfit para títulos e marca; Inter para texto. Título de tela ~26px semibold. 
 - Com "reduzir movimento" ativo no sistema, os fios são desenhados uma única vez (estáticos)
   e as animações CSS ficam desativadas.
 - Todos os elementos decorativos usam `aria-hidden` e `pointer-events: none`.
+
+## Nova identidade (em aprovação, Etapa 1.5)
+
+- Tokens: `apps/web/src/styles/theme.css`, `gradients.css` e `animations.css`.
+- Componentes: `apps/web/src/components/visual/`.
+- Demonstração na rota `/demo` (só em desenvolvimento ou com `VITE_DESIGN_PREVIEW=true`).
+- Paleta:
+
+| Uso | Cor |
+| --- | --- |
+| Preto | `#09090D` |
+| Preto secundário | `#100D18` |
+| Grafite | `#17151F` / `#24202E` |
+| Roxo | `#8B2CF5` |
+| Violeta | `#A855F7` |
+| Violeta claro | `#C9A7FF` |
+| Magenta | `#E83EAA` |
+| Coral | `#FF795F` |
+| Texto secundário | `#AAA4B5` |
+
+- Gradiente principal: roxo → violeta → magenta → coral. Magenta e coral só nas pontas e nas
+  ondas; o preto domina.
+- Escala de tipos (Inter):
+  - título 26–32px;
+  - seção 18–20px;
+  - título de cartão 15px;
+  - texto 14px;
+  - auxiliar 12px.

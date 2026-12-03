@@ -1,0 +1,61 @@
+/*
+ * Gradientes da identidade. Principal: roxo → violeta → magenta → coral.
+ * Transições longas e suaves (sem faixas duras); magenta e coral só nas pontas.
+ */
+:root {
+  --lume-grad-main: linear-gradient(
+    90deg,
+    var(--lume-purple) 0%,
+    var(--lume-violet) 38%,
+    color-mix(in oklab, var(--lume-violet) 40%, var(--lume-magenta)) 62%,
+    var(--lume-magenta) 82%,
+    var(--lume-coral) 100%
+  );
+  /* botão principal: roxo dominante, chegando ao magenta-coral só no fim */
+  --lume-grad-button: linear-gradient(
+    90deg,
+    var(--lume-purple) 0%,
+    color-mix(in oklab, var(--lume-purple) 55%, var(--lume-violet)) 40%,
+    color-mix(in oklab, var(--lume-violet) 30%, var(--lume-magenta)) 75%,
+    color-mix(in oklab, var(--lume-magenta) 80%, var(--lume-coral)) 100%
+  );
+  /* cartão de destaque (saldo): violeta profundo com luz coral no canto */
+  --lume-grad-feature:
+    radial-gradient(80% 120% at 100% 0%, color-mix(in oklab, var(--lume-coral) 55%, transparent) 0%, transparent 60%),
+    radial-gradient(60% 90% at 70% 10%, color-mix(in oklab, var(--lume-magenta) 35%, transparent) 0%, transparent 70%),
+    radial-gradient(90% 140% at 0% 0%, color-mix(in oklab, var(--lume-purple) 75%, #000) 0%, transparent 70%),
+    linear-gradient(160deg, #24104a 0%, #170a2c 60%, #1d0b2a 100%);
+  /* cartão de evento: violeta sem coral */
+  --lume-grad-event: radial-gradient(90% 160% at 0% 50%, color-mix(in oklab, var(--lume-purple) 70%, transparent) 0%, transparent 75%),
+    linear-gradient(100deg, #3a1580 0%, #2a0f5c 100%);
+  /* texto: "harmonia." e destaques */
+  --lume-grad-text-warm: linear-gradient(90deg, #f28c8a, #e9707f);
+  --lume-grad-text-mark: linear-gradient(180deg, #f6f2fa, #cfc3de);
+  /* barras de gráfico */
+  --lume-grad-bar: linear-gradient(to top, var(--lume-purple), color-mix(in oklab, var(--lume-violet) 40%, var(--lume-magenta)));
+}
+
+@utility lume-grad-main {
+  background-image: var(--lume-grad-main);
+}
+@utility lume-grad-button {
+  background-image: var(--lume-grad-button);
+}
+@utility lume-grad-feature {
+  background: var(--lume-grad-feature);
+}
+@utility lume-grad-event {
+  background: var(--lume-grad-event);
+}
+@utility lume-text-warm {
+  background-image: var(--lume-grad-text-warm);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility lume-text-mark {
+  background-image: var(--lume-grad-text-mark);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

@@ -1,0 +1,67 @@
+/*
+ * LUME — tokens da identidade (paleta oficial, tipografia, raios, sombras, espaço).
+ * Fonte única de verdade: componentes usam estas variáveis, nunca cores soltas.
+ * Nesta fase os tokens alimentam a tela de demonstração (/demo); depois de
+ * aprovados, substituem os tokens antigos do app inteiro.
+ */
+:root {
+  /* Paleta */
+  --lume-black: #09090d;
+  --lume-black-2: #100d18;
+  --lume-graphite: #17151f;
+  --lume-graphite-2: #24202e;
+  --lume-purple: #8b2cf5;
+  --lume-violet: #a855f7;
+  --lume-violet-light: #c9a7ff;
+  --lume-magenta: #e83eaa;
+  --lume-coral: #ff795f;
+  --lume-white: #ffffff;
+  --lume-text-2: #aaa4b5;
+  --lume-text-3: #6f6a7b;
+
+  /* Superfícies (o preto domina; cartões só um tom acima) */
+  --lume-surface: color-mix(in oklab, var(--lume-black-2) 88%, var(--lume-graphite));
+  --lume-surface-raised: var(--lume-graphite);
+  --lume-border: rgb(255 255 255 / 0.06);
+  --lume-border-strong: rgb(255 255 255 / 0.11);
+
+  /* Raios (escala 4px) */
+  --lume-radius-sm: 0.75rem; /* 12px: chips, checkboxes grandes */
+  --lume-radius-md: 1rem; /* 16px: linhas de lista, atalhos */
+  --lume-radius-lg: 1.25rem; /* 20px: cartões */
+  --lume-radius-pill: 999px;
+
+  /* Sombras e brilhos (só onde há destaque) */
+  --lume-shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -18px rgb(0 0 0 / 0.9);
+  --lume-shadow-glow: 0 10px 30px -10px color-mix(in oklab, var(--lume-purple) 70%, transparent);
+  --lume-shadow-glow-strong: 0 12px 36px -8px color-mix(in oklab, var(--lume-purple) 80%, transparent),
+    0 6px 24px -8px color-mix(in oklab, var(--lume-magenta) 50%, transparent);
+}
+
+/* Escala tipográfica (Inter como família única; a marca tem logotipo próprio). */
+@theme {
+  --font-logo: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+  --text-lume-hero: clamp(3.75rem, 2.6rem + 5vw, 7.5rem);
+  --text-lume-hero--line-height: 1;
+  --text-lume-title: clamp(1.625rem, 1.35rem + 0.9vw, 2rem); /* 26–32px */
+  --text-lume-title--line-height: 1.15;
+  --text-lume-section: clamp(1.125rem, 1.05rem + 0.25vw, 1.25rem); /* 18–20px */
+  --text-lume-section--line-height: 1.3;
+  --text-lume-card: 0.9375rem; /* 15px */
+  --text-lume-card--line-height: 1.35;
+  --text-lume-body: 0.875rem; /* 14px */
+  --text-lume-body--line-height: 1.45;
+  --text-lume-aux: 0.75rem; /* 12px */
+  --text-lume-aux--line-height: 1.35;
+  --text-lume-amount: clamp(1.75rem, 1.6rem + 0.6vw, 2rem);
+  --text-lume-amount--line-height: 1.1;
+}
+
+/* Cores de categorias nos gráficos (da prancha). Só em gráficos e legendas. */
+:root {
+  --lume-chart-1: var(--lume-magenta); /* Moradia */
+  --lume-chart-2: var(--lume-coral); /* Alimentação */
+  --lume-chart-3: #f2b48c; /* Transporte */
+  --lume-chart-4: #5b7cff; /* Lazer */
+  --lume-chart-5: #c04cf0; /* Outros */
+}

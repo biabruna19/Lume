@@ -1,5 +1,45 @@
 # Progresso do LUME
 
+## Etapa 1.5: tela de demonstração da nova identidade ⏳ aguardando aprovação (03/12/2026)
+
+Pedido: reproduzir fielmente a linguagem visual da prancha
+([`07-prancha-identidade.webp`](conversa/referencias/07-prancha-identidade.webp)). O primeiro passo
+é **uma única tela de demonstração**; a identidade só vai para o resto do app depois de aprovada.
+
+- **Rota `/demo`.** Existe só em desenvolvimento ou com `VITE_DESIGN_PREVIEW=true`, porque usa
+  valores de exemplo e não pode ir para produção. O build normal não a inclui.
+- **Componentes visuais** (`src/components/visual/`):
+  - `LumeBackground`: preto, brilhos, ondas e parallax com o ponteiro.
+  - `LumeWaves`: ondas em SVG.
+  - `LumeGlow`: brilho difuso que respira.
+  - `LumeLogo`: símbolo + "LUME." + slogan, empilhado ou em linha.
+  - `LumeSurface`: cartões plain, raised, feature e event.
+  - `LumeButton`.
+- **Ondas** em SVG com curvas Bézier (Catmull-Rom → cúbicas). Cada camada tem:
+  - gradiente próprio de múltiplos pontos;
+  - máscara de transparência e `feGaussianBlur` localizado;
+  - borda iluminada (traço em gradiente + cópia desfocada);
+  - respiração lenta (morph SMIL entre poses) e parallax por profundidade.
+- **Cenas das ondas:**
+  - retrato: celular e tablet em pé;
+  - paisagem: a faixa desce pela lateral e corre pela base, como no fundo da prancha;
+  - ambiente: dobra discreta na base, para telas com conteúdo.
+- Tudo para com `prefers-reduced-motion`.
+- **Tokens** em `src/styles/theme.css` (paleta oficial, tipografia, raios, sombras, cores de
+  gráfico), `gradients.css` e `animations.css`. Inter é a família única da interface; Outfit
+  fica só no logotipo.
+- **Lançamento rápido:** `features/finance/parse-entry.ts` entende "Mc Donalds - 80 reais" (valor
+  em centavos inteiros, tipo e categoria). Tem 6 testes. Na prévia nada é salvo.
+- **Validação visual** em 390×844, 768×1024 e 1440×900, comparando com a prancha. Corrigido:
+  - onda do computador saturada e grande demais (refeita escura, só a borda brilha);
+  - onda de fundo atrás do gráfico no celular (altura fixa);
+  - roxo forte sob a crista no celular e no tablet;
+  - botão sobre a borda da onda;
+  - legenda esticada no tablet.
+- O app (abertura, Início etc.) **ainda não foi alterado**: aguarda aprovação da demonstração.
+- Resultados: `tsc` ok · `oxlint` ok · `vitest` 20/20 · build ok · sem rolagem horizontal e sem
+  erros no console nas três resoluções.
+
 ## Etapa 1.4: layout do Início aplicado ao app inteiro ✅ (03/12/2026)
 
 Pedido: retirar a onda roxa suave de cima da abertura e seguir o layout da tela Início

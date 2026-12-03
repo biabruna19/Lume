@@ -102,6 +102,21 @@ siga com esse layout para o app inteiro" ([`06-inicio-alvo.png`](referencias/06-
   (detalhes em [`../PROGRESSO.md`](../PROGRESSO.md), Etapa 1.4).
 - Valores sem dados aparecem como R$ 0,00 reais, nunca números de exemplo.
 
+## 10. "Não acho que esteja igual ainda" + reprodução fiel da identidade
+
+**Pedido:**
+- Prancha completa como referência principal
+  ([`07-prancha-identidade.webp`](referencias/07-prancha-identidade.webp)).
+- Briefing detalhado: ondas orgânicas em SVG, paleta oficial, gradientes, proporções, tipografia,
+  responsividade e validação visual em três resoluções.
+- Depois, a orientação: **fazer primeiro uma única tela de demonstração** e só replicar no app
+  após aprovação. Estrutura sugerida: `components/visual/` e `styles/theme|gradients|animations.css`.
+
+**Feito:** tela `/demo` com fundo, ondas SVG, logo e componentes principais (ver
+[`../PROGRESSO.md`](../PROGRESSO.md), Etapa 1.5). As mudanças que estavam em andamento no Início
+foram desfeitas para não espalhar um design não aprovado. O link do ChatGPT enviado não pôde ser
+aberto: a rede deste ambiente bloqueia o chatgpt.com.
+
 ---
 
 ## Pendências para a próxima sessão (Etapa 2: autenticação e banco)
