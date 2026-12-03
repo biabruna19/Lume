@@ -56,6 +56,6 @@ Crie `apps/web/.env.local` (ele não vai para o Git) a partir de `apps/web/.env.
 | Sem internet | Lançamentos ficam na fila do aparelho e sobem quando a conexão volta. |
 | Sair | Os dados da conta são apagados deste aparelho (bom para aparelho compartilhado). |
 
-Formas de entrar: **e-mail e senha**, **link de acesso por e-mail** (sem senha) e **Google**
+Formas de entrar: **e-mail e senha** e **Google**
 (depois de ativado, ver acima).
 Recuperar senha: link por e-mail que abre a tela **Nova senha**.

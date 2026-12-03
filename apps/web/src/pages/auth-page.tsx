@@ -13,22 +13,21 @@ import { useAuth } from '@/features/auth/use-auth'
 import { usePreferences } from '@/features/preferences/use-preferences'
 import { supabase } from '@/lib/supabase'
 
-type Mode = 'entrar' | 'criar' | 'recuperar' | 'link'
+type Mode = 'entrar' | 'criar' | 'recuperar'
 const titles: Record<Mode, string> = {
   entrar: 'Entrar',
   criar: 'Criar conta',
   recuperar: 'Recuperar senha',
-  link: 'Entrar com link',
 }
 const MIN_PASSWORD = 8
 
-/** Entrar, criar conta, recuperar senha e link de acesso por e-mail (Supabase Auth). */
+/** Entrar, criar conta e recuperar senha (Supabase Auth). O Google fica no GoogleButton. */
 export function AuthPage() {
   const { enabled, session } = useAuth()
   const { preferences } = usePreferences()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const mode: Mode = (['entrar', 'criar', 'recuperar', 'link'] as const).find((m) => m === params.get('modo')) ?? 'entrar'
+  const mode: Mode = (['entrar', 'criar', 'recuperar'] as const).find((m) => m === params.get('modo')) ?? 'entrar'
   const setMode = (m: Mode) => {
     setParams({ modo: m }, { replace: true })
     setError(null)
@@ -67,14 +66,10 @@ export function AuthPage() {
         if (error) return setError(authErrorMessage(error))
         if (data.session) navigate('/', { replace: true })
         else setSent(`Enviamos um link de confirmação para ${mail}. Abra-o para ativar sua conta.`)
-      } else if (mode === 'recuperar') {
+      } else {
         const { error } = await supabase.auth.resetPasswordForEmail(mail, { redirectTo: redirect('/nova-senha') })
         if (error) return setError(authErrorMessage(error))
         setSent(`Se houver uma conta com ${mail}, você vai receber um link para criar uma nova senha.`)
-      } else {
-        const { error } = await supabase.auth.signInWithOtp({ email: mail, options: { shouldCreateUser: false, emailRedirectTo: redirect('/') } })
-        if (error && error.code !== 'otp_disabled' && error.code !== 'user_not_found') return setError(authErrorMessage(error))
-        setSent(`Se houver uma conta com ${mail}, você vai receber um link de acesso.`)
       }
     } catch (err) {
       setError(authErrorMessage(err as { message?: string }))
@@ -105,9 +100,7 @@ export function AuthPage() {
             ? 'Seus dados ficam guardados com segurança e aparecem em todos os seus aparelhos.'
             : mode === 'recuperar'
               ? 'Informe seu e-mail para receber o link de nova senha.'
-              : mode === 'link'
-                ? 'Receba no e-mail um link que entra sem senha.'
-                : 'Que bom ter você de volta.'}
+              : 'Que bom ter você de volta.'}
         </p>
 
         {mode === 'entrar' || mode === 'criar' ? (
@@ -162,10 +155,7 @@ export function AuthPage() {
 
         <div className="mt-6 flex flex-col items-center gap-1">
           {mode === 'entrar' ? (
-            <>
-              <LumeButton variant="link" onClick={() => setMode('recuperar')}>Esqueci minha senha</LumeButton>
-              <LumeButton variant="link" onClick={() => setMode('link')}>Entrar com link no e-mail</LumeButton>
-            </>
+            <LumeButton variant="link" onClick={() => setMode('recuperar')}>Esqueci minha senha</LumeButton>
           ) : mode !== 'criar' ? (
             <LumeButton variant="link" onClick={() => setMode('entrar')}>Voltar para entrar</LumeButton>
           ) : null}

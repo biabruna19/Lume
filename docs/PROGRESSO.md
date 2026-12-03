@@ -9,7 +9,7 @@
   Ao criar a conta, o banco cria perfil, preferências e a conta "Carteira".
 - **Segurança (RLS)**: cada pessoa só lê e altera o que é dela; quem não entrou não lê nada;
   um lançamento não pode apontar para a conta/categoria de outra pessoa.
-- **Telas**: Entrar, Criar conta, Esqueci minha senha, Entrar com link no e-mail e Nova senha.
+- **Telas**: Entrar, Criar conta, Esqueci minha senha e Nova senha.
   Mensagens de erro em português. A abertura passa a levar ao cadastro/login.
 - **Sincronização**: tema, modo e nome vêm da conta; lançamentos sobem e descem entre aparelhos.
   Sem internet, ficam numa fila e sobem depois, sem duplicar. Ao sair, os dados saem do aparelho.
