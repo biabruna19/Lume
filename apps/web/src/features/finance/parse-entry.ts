@@ -241,6 +241,7 @@ export function parseEntry(input: string, { today = new Date(), learnedRules = {
     .replace(/[.!]+$/, '')
     .replace(/\s+/g, ' ')
     .trim()
+  const described = description
   const merchant = MERCHANTS.find(([re]) => re.test(description))
   if (merchant) description = merchant[1]
   else if (description) description = description[0].toUpperCase() + description.slice(1)
@@ -248,7 +249,8 @@ export function parseEntry(input: string, { today = new Date(), learnedRules = {
 
   const key = merchantKey(description)
   const learned = key ? learnedRules[key] : undefined
-  const rule = CATEGORY_RULES.find(([, re]) => re.test(text))
+  // a categoria olha só a descrição (sem valor, data e forma de pagamento): "Academia 99" não é o app 99
+  const rule = CATEGORY_RULES.find(([, re]) => re.test(described))
   const category = learned ?? (rule ? rule[0] : type === 'income' ? 'Receitas' : 'Outros')
 
   return {

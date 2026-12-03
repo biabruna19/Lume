@@ -1,5 +1,46 @@
 # Progresso do LUME
 
+## Etapa 5 (1ª parte): fechamento do mês e faturas 🟡 (03/12/2026)
+
+### Implementado
+- **Fechamento do mês** (`/financas/fechamento`, atalho "Relatórios" do Início e link em
+  Finanças), navegável mês a mês, com:
+  - saldo do mês, entradas, despesas e economia alcançada (% das entradas);
+  - comparativo com o mês anterior; evolução dos gastos (6 meses);
+  - gastos por categoria, por estabelecimento e por forma de pagamento;
+  - maiores despesas, assinaturas, despesas recorrentes (mesmo estabelecimento em 3 dos
+    últimos 4 meses) e compras parceladas (quanto falta);
+  - metas financeiras: aviso honesto de que chegam na Etapa 8.
+  - O mês atual aparece como **parcial**; nos 7 primeiros dias do mês, o Início avisa
+    "O fechamento de novembro está pronto".
+- **Extrato** por data, com filtros por categoria, conta/cartão e tipo.
+- **Exportação**: CSV para Excel/Planilhas (";", vírgula decimal, acentos, proteção contra
+  fórmulas) e PDF pela impressão do navegador ("Salvar como PDF"), sempre em fundo branco.
+- **Faturas do cartão pelo ciclo** (`/financas/cartao/:id`): fatura aberta, fechadas a
+  vencer, vencidas e próximas; total, fechamento, vencimento, compras (com a data da compra)
+  e limite disponível. Cada fatura leva o nome do mês do vencimento, como fazem os bancos.
+- Correções: "Academia 99" caía em Transporte (o 99 era lido como o app 99); a categoria
+  agora é decidida só pela descrição. Ao trocar de tela, a página começa do topo.
+
+### Arquivos
+Novos: `features/report/` (`monthly-report.ts`, `card-statements.ts`, `export-csv.ts`,
+`print.ts`, `report-blocks.tsx`, `statement-section.tsx`, `report.test.ts`),
+`pages/report-page.tsx`, `pages/card-page.tsx`. Alterados: `app/router.tsx`,
+`app-shell.tsx`, `home-page.tsx`, `finances-page.tsx`, `shortcuts.tsx`,
+`payment-methods-section.tsx`, `parse-entry.ts`, `styles/index.css` (impressão).
+Nenhuma dependência nova e nenhuma variável de ambiente nova; nenhuma migração nova.
+
+### Resultados
+`tsc -b` ok · `oxlint` 0 avisos · `vitest` 78/78 · `test:db` 31/31 · `vite build` ok.
+Verificação visual no celular e no computador; CSV e PDF gerados e conferidos.
+
+### Limitações (2ª parte da Etapa 5)
+- Ainda não há registro de **pagamento de fatura**: faturas vencidas contam como pagas.
+- O fechamento é calculado na hora a partir dos lançamentos; guardar um retrato de cada
+  mês no banco (`monthly_reports`) e a conciliação com transações importadas dos bancos
+  (Etapa 11) ficam para depois.
+- Transferências entre contas ainda não existem (por isso não aparecem como receita/despesa).
+
 ## Etapa 4 (2ª parte): contas e cartões 🟡 (03/12/2026)
 
 ### Implementado

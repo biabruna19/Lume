@@ -84,3 +84,10 @@ describe('outros casos', () => {
     expect(p('')).toBeNull()
   })
 })
+
+describe('categoria pela descrição', () => {
+  it('"Academia 99" é Saúde (o valor 99 não é o app 99)', () => {
+    expect(parseEntry('Academia 99')).toMatchObject({ description: 'Academia', amountCents: 9900, category: 'Saúde' })
+    expect(parseEntry('99 pop 18,50 reais')?.category).toBe('Transporte')
+  })
+})

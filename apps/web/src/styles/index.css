@@ -346,3 +346,23 @@
     transform: translateX(-50%);
   }
 }
+
+/* Impressão / "Salvar como PDF" do fechamento: só o conteúdo, fundo branco. */
+@media print {
+  aside,
+  nav[aria-label='Navegação principal'],
+  .lume-no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .lume-print-avoid {
+    break-inside: avoid;
+  }
+}

@@ -171,6 +171,11 @@ Contas (corrente, poupança, carteira, dinheiro) e cartões de crédito com limi
 vencimento. Forma de pagamento no lançamento ("no crédito", "no Nubank", "em dinheiro"),
 fatura atual e limite disponível de cada cartão, saldo de cada conta.
 
+## 18. "Vamos para os próximos passos" (Etapa 5, 1ª parte)
+
+Fechamento do mês (fatura inteligente) com todos os itens da especificação, extrato com
+filtros, exportação CSV e PDF, e faturas de cada cartão pelo ciclo de faturamento.
+
 ---
 
 ## Pendências para a próxima sessão (Etapa 2: autenticação e banco)

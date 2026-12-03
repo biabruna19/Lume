@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 
 import { LumeBackground } from '@/components/visual/LumeBackground'
 import { TransactionEditorHost } from '@/features/finance/transaction-editor'
@@ -29,6 +29,8 @@ export function AppShell() {
       <BottomNav onQuickAdd={() => openQuickAdd()} />
       <QuickAddSheet open={quickAdd.open} initialMode={quickAdd.mode} onClose={() => setQuickAdd({ open: false })} />
       <TransactionEditorHost />
+      {/* nova tela começa do topo; voltar devolve a posição anterior */}
+      <ScrollRestoration />
     </div>
   )
 }

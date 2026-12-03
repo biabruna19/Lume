@@ -8,7 +8,7 @@ export function Shortcuts({ onAdd }: { onAdd: () => void }) {
       <Shortcut label="Adicionar" onClick={onAdd} primary icon={Plus} />
       <Shortcut label="Agenda" to="/agenda" icon={CalendarDays} />
       <Shortcut label="Metas" to="/metas" icon={Target} />
-      <Shortcut label="Relatórios" to="/financas" icon={ChartNoAxesColumnIncreasing} />
+      <Shortcut label="Relatórios" to="/financas/fechamento" icon={ChartNoAxesColumnIncreasing} />
     </nav>
   )
 }
