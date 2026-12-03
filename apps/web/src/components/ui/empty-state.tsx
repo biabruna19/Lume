@@ -18,12 +18,14 @@ export function EmptyState({
   stage?: string
 }) {
   return (
-    <div className="flex items-start gap-4 rounded-card border border-dashed border-line-strong p-4">
+    <div className="border-glow flex items-start gap-4 rounded-card p-4">
       <IconBadge icon={icon} size="sm" />
       <div className="min-w-0 space-y-1">
         <p className="font-display font-medium">{title}</p>
         <p className="text-sm text-fg-2">{description}</p>
-        {stage ? <p className="pt-1 text-[11px] font-semibold uppercase tracking-wider text-accent">{stage}</p> : null}
+        {stage ? (
+          <p className="text-accent-gradient pt-1 text-[11px] font-semibold uppercase tracking-wider">{stage}</p>
+        ) : null}
       </div>
     </div>
   )

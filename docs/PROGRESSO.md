@@ -1,5 +1,32 @@
 # Progresso do LUME
 
+## Etapa 1.1: identidade com mais vida ✅ (03/12/2026)
+
+Pedido: a identidade estava "padrão, sem vida". Refeita seguindo mais de perto a prancha.
+
+### O que mudou
+- **Logo** redesenhado: estrela alongada e inclinada, barra "/", gradientes pêssego→rosa e
+  lilás→roxo; favicon e ícones do PWA regenerados.
+- **Fios de seda animados** em canvas na abertura e no topo das telas, reagindo ao toque.
+- **Logo interativo**: flutua, respira, inclina com o ponteiro e solta faíscas ao toque.
+- **Gradientes** em todos os temas (novo `--accent-3`): botões, "+", cartão de saldo, aba ativa,
+  bordas dos cards e textos de destaque.
+- **Início** no estilo da prancha: cartão de saldo em gradiente profundo com fios deslizando,
+  atalhos circulares com halo, coração em destaque.
+- Entradas em cascata, brilho nos botões, transição suave entre abas.
+- Texto da abertura não é mais selecionado ao arrastar o dedo.
+
+### Arquivos
+Novos: `components/brand/silk-waves.tsx`, `interactive-mark.tsx`, `flowing-lines.tsx`.
+Alterados: `lume-mark.tsx`, `lume-wordmark.tsx`, `brand-backdrop.tsx`, `styles/index.css`,
+`components/ui/{button,card,empty-state,icon-badge}.tsx`, `components/layout/{app-shell,bottom-nav}.tsx`,
+`pages/{welcome,home}-page.tsx`, `public/*` (ícones), `scripts/generate-icons.mjs`.
+
+### Resultados
+`tsc` ok · `oxlint` 0 avisos · `vitest` 12/12 · build ok · verificação visual em iPhone 13 e
+desktop (abertura em dois momentos da animação, toque nos fios, faíscas do logo, Início nos
+temas Roxo, Azul e Rosa + Claro), sem erros no console.
+
 ## Etapa 1 — Fundação e identidade visual ✅ (03/12/2026)
 
 ### Implementado

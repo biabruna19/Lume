@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from 'react'
 
+/** Card com borda em gradiente sutil do tema (dá "vida" sem pesar). */
 export function Card({ className = '', ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={`rounded-card border border-line bg-surface p-4 ${className}`} {...rest} />
+  return <div className={`border-glow rounded-card p-4 ${className}`} {...rest} />
 }

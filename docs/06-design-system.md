@@ -3,10 +3,11 @@
 Fonte: **prancha visual oficial do LUME** + paleta da especificação.
 
 ## Marca
-- **Símbolo** (`LumeMark`): estrela de 4 pontas cortada na diagonal. A metade superior vai
-  do laranja `#FF8A4C` ao rosa `#F2557A`, e a inferior é roxa (`#C084FC`→`#6D28D9`). Em SVG.
-- **Marca tipográfica** (`LumeWordmark`): "LUME" em Outfit Light com espaçamento amplo e o
-  ponto final no rosa da marca.
+- **Símbolo** (`LumeMark`): estrela de 4 pontas alongada, inclinada 14° e partida por uma
+  barra "/" (62°). Metade superior/esquerda: pêssego `#FFC29A` → coral `#FF8A6B` → rosa
+  `#F2557A`. Metade inferior/direita: lilás `#D58BFF` → roxo `#9B4DFF` → `#6425D9`. Em SVG.
+- **Marca tipográfica** (`LumeWordmark`): "LUME" em Outfit Regular com espaçamento aberto e o
+  ponto final como um círculo em gradiente rosa → roxo com brilho.
 - **Slogan**: "Sua vida, em *harmonia*." ("harmonia" em gradiente rosa→laranja).
 - As cores da marca **não mudam** com o tema escolhido.
 
@@ -19,7 +20,8 @@ Fonte: **prancha visual oficial do LUME** + paleta da especificação.
 | `surface-2` / `surface-3` | `#201D2B` / `#2A2638` | `#F1EFF6` / `#E7E4EF` |
 | `fg` / `fg-2` / `fg-3` | `#FFFFFF` / `#B4AEC2` / `#77718A` | `#17151F` / `#5D576C` / `#938DA3` |
 
-**Temas de destaque** (`accent` / `accent-2`):
+**Temas de destaque** (`accent` / `accent-2` / `accent-3`). O `accent-3` é o parceiro do
+gradiente, ex.: no Roxo, o gradiente vai de roxo `#8B5CF6` a rosa `#EC4899`, como na prancha:
 Roxo (Foco) `#8B5CF6`/`#A78BFA` · Rosa (Energia) `#EC4882` · Azul (Equilíbrio) `#3B6BFF` ·
 Verde (Bem-estar) `#22B45E` · Amarelo (Otimismo) `#F5B83D` (texto escuro) ·
 Laranja (Dinamismo) `#F26A2E` · Preto & Branco (Simplicidade): branco no escuro, grafite no claro.
@@ -40,3 +42,22 @@ Outfit para títulos e marca; Inter para texto. Título de tela ~26px semibold. 
 - Área de toque ≥ 44px, foco visível, `prefers-reduced-motion` respeitado, `<dialog>`
   nativo para folhas modais.
 - Layout em coluna única (máx. ~576px), centralizado no computador, como na prancha.
+
+## Movimento e interação
+
+| Elemento | Comportamento |
+|---|---|
+| **Fios de seda** (`SilkWaves`, canvas) | Feixes de linhas finas que ondulam e se torcem. Na abertura há 3 faixas (descida pela esquerda e base, como na prancha); nas telas do app, um véu discreto no topo. As cores vêm do tema (`--accent` → `--accent-3`). As linhas são atraídas pelo dedo/mouse e "vibram" ao toque. |
+| **Logo vivo** (`InteractiveMark`) | Flutua, o halo respira, inclina em 3D seguindo o ponteiro e solta faíscas ao ser tocado. |
+| **Entrada das telas** | Conteúdo sobe em cascata (`animate-rise` com `--d`), inclusive na troca de aba. |
+| **Botões em gradiente** | Halo do tema e um brilho que atravessa o botão (`shine`). |
+| **Botão +** | Gradiente, halo pulsante, ícone gira ao passar o mouse e encolhe ao tocar. |
+| **Cartão de saldo** | Gradiente profundo do tema com fios brancos deslizando em loop (`FlowingLines`). |
+| **Aba ativa** | Ícone na cor do tema com brilho atrás e rótulo em gradiente. |
+
+**Desempenho e acessibilidade**
+- Canvas a 60 fps na abertura e 30 fps no véu do app, com resolução limitada a 2× e pausa
+  quando a aba fica oculta.
+- Com "reduzir movimento" ativo no sistema, os fios são desenhados uma única vez (estáticos)
+  e as animações CSS ficam desativadas.
+- Todos os elementos decorativos usam `aria-hidden` e `pointer-events: none`.

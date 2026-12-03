@@ -13,8 +13,8 @@
 :root,
 :root[data-mode='dark'] {
   color-scheme: dark;
-  --bg: #09090d;
-  --surface: #17151f;
+  --bg: #060509;
+  --surface: #14121c;
   --surface-2: #201d2b;
   --surface-3: #2a2638;
   --line: rgb(255 255 255 / 0.07);
@@ -46,42 +46,50 @@
 :root[data-accent='roxo'] {
   --accent: #8b5cf6;
   --accent-2: #a78bfa;
+  --accent-3: #ec4899; /* parceiro do gradiente: roxo → rosa, como na prancha */
   --on-accent: #ffffff;
 }
 :root[data-accent='rosa'] {
   --accent: #ec4882;
   --accent-2: #f472a6;
+  --accent-3: #fb7c4c;
   --on-accent: #ffffff;
 }
 :root[data-accent='azul'] {
   --accent: #3b6bff;
   --accent-2: #6b93ff;
+  --accent-3: #8b5cf6;
   --on-accent: #ffffff;
 }
 :root[data-accent='verde'] {
   --accent: #22b45e;
   --accent-2: #4ad07f;
+  --accent-3: #14b8a6;
   --on-accent: #ffffff;
 }
 :root[data-accent='amarelo'] {
   --accent: #f5b83d;
   --accent-2: #ffd36b;
+  --accent-3: #fb7c3c;
   --on-accent: #17151f;
 }
 :root[data-accent='laranja'] {
   --accent: #f26a2e;
   --accent-2: #ff9058;
+  --accent-3: #ec4882;
   --on-accent: #ffffff;
 }
 /* Preto & Branco: destaque = contraste máximo do modo */
 :root[data-accent='pretoBranco'] {
   --accent: #ffffff;
   --accent-2: #cfcdd8;
+  --accent-3: #8e8a9c;
   --on-accent: #09090d;
 }
 :root[data-mode='light'][data-accent='pretoBranco'] {
   --accent: #17151f;
   --accent-2: #3a3647;
+  --accent-3: #5d576c;
   --on-accent: #ffffff;
 }
 
@@ -97,6 +105,8 @@
   --color-fg-3: var(--fg-3);
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
+  --color-accent-3: var(--accent-3);
+  --color-accent-glow: color-mix(in oklab, var(--accent) 55%, transparent);
   --color-on-accent: var(--on-accent);
   --color-accent-soft: color-mix(in oklab, var(--accent) 16%, transparent);
   --color-accent-line: color-mix(in oklab, var(--accent) 40%, transparent);
@@ -137,8 +147,28 @@
   }
 }
 
+/* Gradiente do tema (ex.: roxo → rosa no tema Roxo). */
 @utility bg-accent-gradient {
-  background-image: linear-gradient(135deg, var(--accent-2), var(--accent));
+  background-image: linear-gradient(120deg, var(--accent) 0%, color-mix(in oklab, var(--accent) 50%, var(--accent-3)) 55%, var(--accent-3) 100%);
+}
+@utility text-accent-gradient {
+  background-image: linear-gradient(100deg, var(--accent-2), var(--accent-3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Borda em gradiente sutil (cards com "vida") */
+@utility border-glow {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(140deg, color-mix(in oklab, var(--accent) 45%, transparent), var(--line) 40%, var(--line) 70%, color-mix(in oklab, var(--accent-3) 35%, transparent)) border-box;
+}
+@utility glow-accent {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent),
+    0 10px 30px -6px color-mix(in oklab, var(--accent) 60%, transparent),
+    0 4px 24px -4px color-mix(in oklab, var(--accent-3) 45%, transparent);
 }
 
 @utility pt-safe {
@@ -169,4 +199,110 @@
 }
 @utility animate-fade-in {
   animation: lume-fade-in 200ms ease-out;
+}
+
+/* Entrada em cascata: use style={{ '--d': '120ms' }} para atrasar */
+@keyframes lume-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@utility animate-rise {
+  animation: lume-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Brilho que atravessa botões em gradiente */
+@keyframes lume-shine {
+  0%, 60% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+@utility shine {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28), transparent);
+    animation: lume-shine 4.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+}
+
+/* Halo pulsante (botão +, logo) */
+@keyframes lume-pulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.12);
+  }
+}
+@utility animate-pulse-glow {
+  animation: lume-pulse 3.2s ease-in-out infinite;
+}
+
+@keyframes lume-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@utility animate-float {
+  animation: lume-float 6s ease-in-out infinite;
+}
+
+/* Brilhos que "explodem" do logo ao toque */
+@keyframes lume-spark {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--r)) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--r)) translateY(calc(var(--dist) * -1)) scale(0.2);
+  }
+}
+
+/* Auroras de fundo que derivam devagar */
+@keyframes lume-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(6%, -4%, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-5%, 3%, 0) scale(0.95);
+  }
+}
+@utility animate-drift {
+  animation: lume-drift 18s ease-in-out infinite;
+}
+
+/* Fios que deslizam em loop dentro do cartão de saldo */
+@keyframes lume-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
