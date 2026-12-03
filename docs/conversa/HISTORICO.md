@@ -165,6 +165,12 @@ Link de acesso por e-mail removido.
 Lançamento rápido completo: todos os exemplos da especificação, datas, parcelas, editar,
 desfazer e aprender com as correções. Contas e cartões ficam para a próxima rodada.
 
+## 17. "Vamos para os próximos passos" (Etapa 4, 2ª parte)
+
+Contas (corrente, poupança, carteira, dinheiro) e cartões de crédito com limite, fechamento e
+vencimento. Forma de pagamento no lançamento ("no crédito", "no Nubank", "em dinheiro"),
+fatura atual e limite disponível de cada cartão, saldo de cada conta.
+
 ---
 
 ## Pendências para a próxima sessão (Etapa 2: autenticação e banco)

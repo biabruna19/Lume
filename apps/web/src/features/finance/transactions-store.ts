@@ -24,6 +24,8 @@ export type Transaction = {
   synced?: boolean
   /** Compra parcelada: cada parcela é um lançamento no seu mês. */
   installment?: { group: string; number: number; count: number }
+  /** Conta ou cartão usado (ver accounts-store). Ausente = não informado. */
+  methodId?: string
 }
 
 /** Data do lançamento: hoje usa a hora atual; outro dia, meio-dia (evita trocar de dia por fuso). */
@@ -56,6 +58,7 @@ function sanitize(raw: unknown): Transaction[] {
       (t.type === 'expense' || t.type === 'income') &&
       typeof t.category === 'string' &&
       (t.synced === undefined || typeof t.synced === 'boolean') &&
+      (t.methodId === undefined || typeof t.methodId === 'string') &&
       (t.installment === undefined ||
         (typeof t.installment?.group === 'string' && Number.isInteger(t.installment.number) && Number.isInteger(t.installment.count))) &&
       !Number.isNaN(Date.parse(t.occurredAt)),
@@ -136,7 +139,7 @@ export const transactionsStore = {
   },
   /** Salva o que o lançamento rápido entendeu; parcelas viram um lançamento por mês. */
   addEntry(entry: ParsedEntry, now = new Date()): Transaction[] {
-    const base = { description: entry.description, type: entry.type, category: entry.category }
+    const base = { description: entry.description, type: entry.type, category: entry.category, ...(entry.methodId ? { methodId: entry.methodId } : {}) }
     if (!entry.installments || entry.installments.length < 2) {
       return [transactionsStore.add({ ...base, amountCents: entry.amountCents, occurredAt: occurredAtFor(entry.date, now) })]
     }
@@ -154,9 +157,28 @@ export const transactionsStore = {
     return created
   },
   /** Edição posterior: volta para a fila para subir de novo. */
-  update(id: string, patch: Partial<Pick<Transaction, 'description' | 'amountCents' | 'type' | 'category' | 'occurredAt'>>) {
+  update(id: string, patch: Partial<Pick<Transaction, 'description' | 'amountCents' | 'type' | 'category' | 'occurredAt' | 'methodId'>>) {
     if (patch.amountCents !== undefined && (!Number.isSafeInteger(patch.amountCents) || patch.amountCents <= 0)) throw new TypeError('Valor inválido')
-    write(getSnapshot().map((t) => (t.id === id ? { ...t, ...patch, synced: false } : t)))
+    write(
+      getSnapshot().map((t) => {
+        if (t.id !== id) return t
+        const next: Transaction = { ...t, ...patch, synced: false }
+        if (!next.methodId) delete next.methodId
+        return next
+      }),
+    )
+  },
+  /** Conta/cartão excluído: os lançamentos continuam, só deixam de estar ligados a ele. */
+  detachMethod(methodId: string) {
+    if (!getSnapshot().some((t) => t.methodId === methodId)) return
+    write(
+      getSnapshot().map((t) => {
+        if (t.methodId !== methodId) return t
+        const { methodId: _drop, ...rest } = t
+        void _drop
+        return { ...rest, synced: false }
+      }),
+    )
   },
   removeMany(ids: string[]) {
     const set = new Set(ids)

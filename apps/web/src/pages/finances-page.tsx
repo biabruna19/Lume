@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { categoryInfo } from '@/features/finance/categories'
+import { PaymentMethodsSection } from '@/features/finance/payment-methods-section'
 import { PeriodTabs } from '@/features/finance/period-tabs'
 import type { PeriodName } from '@/features/finance/periods'
 import { QuickEntry } from '@/features/finance/quick-entry'
@@ -46,10 +47,10 @@ export function FinancesPage() {
 
   return (
     <div className="space-y-6 pt-5 lg:pt-2">
-      <PageHeader title="Finanças" subtitle="Seus gastos, organizados por categoria." />
+      <PageHeader title="Finanças" subtitle="Seus gastos, contas e cartões em um só lugar." />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <PeriodTabs value={name} onChange={setName} />
           {name === 'Personalizado' ? (
             <div className="grid grid-cols-2 gap-3">
@@ -70,9 +71,10 @@ export function FinancesPage() {
               </p>
             ) : null}
           </LumeSurface>
+          <PaymentMethodsSection today={today} />
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <section className="space-y-3">
             <SectionTitle>Novo lançamento</SectionTitle>
             <QuickEntry />

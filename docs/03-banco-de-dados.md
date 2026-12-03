@@ -147,3 +147,9 @@ do assistente, histórico de alterações).
 > ⚠️ **Parcelas (Etapa 4):** por enquanto cada parcela é um lançamento com
 > `installment_group_id`, `installment_number` e `installment_count`. A tabela
 > `installment_plans` só será criada se os cartões/faturas (próxima rodada) precisarem dela.
+
+> ✅ **Cartões (Etapa 4, 2ª parte):** `cards` criada com `account_id` (conta que paga),
+> `limit_cents`, `closing_day`, `due_day`. `transactions.card_id` + check "conta OU cartão".
+> A fatura de cada compra é calculada no app (`card-cycle.ts`): compras no dia do fechamento
+> ou depois vão para a fatura seguinte. `card_statements` e o pagamento de fatura entram na
+> Etapa 5.

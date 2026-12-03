@@ -1,18 +1,17 @@
 import { ArrowDownRight, ArrowUpRight, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
-import { Field } from '@/components/ui/field'
+import { Field, SelectField } from '@/components/ui/field'
 import { Sheet } from '@/components/ui/sheet'
 import { LumeButton } from '@/components/visual/LumeButton'
-import { formatCents } from '@/lib/money'
 
+import { usePaymentMethods } from './accounts-store'
 import { categoryInfo, expenseCategories, incomeCategories } from './categories'
 import { categoryMemory } from './category-memory'
-import { isoDate, toCents, type EntryType } from './parse-entry'
+import { centsToInput, parseMoneyInput } from './money-input'
+import { isoDate, type EntryType } from './parse-entry'
 import { closeTransactionEditor, useOpenTransactionId } from './transaction-editor-store'
 import { occurredAtFor, transactionsStore, useTransactions, type Transaction } from './transactions-store'
-
-const centsToInput = (c: number) => formatCents(c).replace(/^-?R\$\s?/, '').trim()
 
 /** Editor de lançamento (edição posterior, como pede a especificação). Fica no AppShell. */
 export function TransactionEditorHost() {
@@ -32,7 +31,10 @@ function EditorForm({ tx, siblings, onDone }: { tx: Transaction; siblings: Trans
   const [type, setType] = useState<EntryType>(tx.type)
   const [category, setCategory] = useState(tx.category)
   const [date, setDate] = useState(isoDate(new Date(tx.occurredAt)))
-  const cents = toCents(amount.replace(/^R\$\s*/i, '').trim())
+  const methods = usePaymentMethods()
+  const [methodId, setMethodId] = useState(tx.methodId && methods.some((m) => m.id === tx.methodId) ? tx.methodId : '')
+  const parsedCents = parseMoneyInput(amount)
+  const cents = parsedCents && parsedCents > 0 ? parsedCents : null
   const options = type === 'income' ? incomeCategories : expenseCategories
   const valid = !!cents && description.trim().length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(date)
 
@@ -46,6 +48,7 @@ function EditorForm({ tx, siblings, onDone }: { tx: Transaction; siblings: Trans
       amountCents: cents!,
       type,
       category,
+      methodId: methodId || undefined,
       ...(sameDay ? {} : { occurredAt: occurredAtFor(date) }),
     })
     // aprende: na próxima vez, este estabelecimento já cai nesta categoria
@@ -75,6 +78,14 @@ function EditorForm({ tx, siblings, onDone }: { tx: Transaction; siblings: Trans
           hint={cents ? undefined : 'Ex.: 80 ou 23,50'} />
         <Field label="Data" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
       </div>
+      {methods.length ? (
+        <SelectField label={type === 'income' ? 'Recebido em' : 'Pago com'} value={methodId} onChange={(e) => setMethodId(e.target.value)}>
+          <option value="">Não informado</option>
+          {methods.map((m) => (
+            <option key={m.id} value={m.id}>{m.kind === 'card' ? `Cartão ${m.name}` : m.name}</option>
+          ))}
+        </SelectField>
+      ) : null}
       <fieldset>
         <legend className="mb-2 text-lume-body font-medium">Categoria</legend>
         <div className="flex flex-wrap gap-2">

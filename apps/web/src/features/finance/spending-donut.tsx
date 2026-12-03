@@ -8,7 +8,7 @@ export function SpendingDonut({ totalCents, caption, slices }: { totalCents: num
   const L = 2 * Math.PI * R
   const offsets = slices.map((_, i) => slices.slice(0, i).reduce((sum, s) => sum + (s.pct / 100) * L, 0))
   return (
-    <div className="flex flex-col items-center gap-5 md:flex-row md:justify-center md:gap-12">
+    <div className="flex flex-col items-center gap-5 md:flex-row md:justify-center md:gap-10 lg:flex-col 2xl:flex-row">
       <div className="relative grid size-44 shrink-0 place-items-center">
         <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden>
           <circle cx="50" cy="50" r={R} fill="none" stroke="var(--surface-2)" strokeWidth="11" />
@@ -23,13 +23,13 @@ export function SpendingDonut({ totalCents, caption, slices }: { totalCents: num
         </div>
       </div>
       {slices.length ? (
-        <ul className="w-full max-w-sm space-y-2.5 px-2" aria-label="Gastos por categoria">
+        <ul className="w-full min-w-0 max-w-sm flex-1 space-y-2.5 px-2" aria-label="Gastos por categoria">
           {slices.map((s) => (
             <li key={s.label} className="flex items-center gap-3 text-lume-body">
-              <span className="size-2.5 rounded-full" style={{ background: s.color }} aria-hidden />
-              <span className="flex-1 text-fg">{s.label}</span>
-              <span className={`tabular-nums ${s.cents === undefined ? 'text-fg' : 'text-fg-2'}`}>{s.pct}%</span>
-              {s.cents !== undefined ? <span className="w-24 text-right font-medium tabular-nums">{formatCents(s.cents)}</span> : null}
+              <span className="size-2.5 shrink-0 rounded-full" style={{ background: s.color }} aria-hidden />
+              <span className="min-w-0 flex-1 truncate text-fg">{s.label}</span>
+              <span className={`shrink-0 tabular-nums ${s.cents === undefined ? 'text-fg' : 'text-fg-2'}`}>{s.pct}%</span>
+              {s.cents !== undefined ? <span className="shrink-0 whitespace-nowrap text-right font-medium tabular-nums md:min-w-20">{formatCents(s.cents)}</span> : null}
             </li>
           ))}
         </ul>

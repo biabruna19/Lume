@@ -1,7 +1,8 @@
+import type { PaymentMethod } from '@/features/finance/accounts-store'
 import type { Transaction } from '@/features/finance/transactions-store'
 import type { Preferences } from '@/features/preferences/preferences-storage'
 
-import type { CloudApi, CloudPreferences, CloudTransaction } from './cloud-api'
+import type { CloudAccount, CloudApi, CloudCard, CloudPreferences, CloudTransaction } from './cloud-api'
 
 /** Parte do transactionsStore que a sincronização usa (facilita os testes). */
 export type RulesStore = {
@@ -17,6 +18,15 @@ export type TxStore = {
   replaceFromServer(txs: Omit<Transaction, 'synced'>[]): void
 }
 
+/** Parte do accountsStore que a sincronização usa. */
+export type MethodsStore = {
+  get(id: string): PaymentMethod | undefined
+  pending(): PaymentMethod[]
+  pendingDeletes(): { id: string; kind: PaymentMethod['kind'] }[]
+  markDeletesSent(ids: string[]): void
+  replaceFromServer(list: Omit<PaymentMethod, 'synced'>[]): void
+}
+
 /** Data de calendário local (AAAA-MM-DD) do lançamento. */
 export function localDay(iso: string) {
   const d = new Date(iso)
@@ -27,7 +37,7 @@ export function localDay(iso: string) {
  * Sincroniza os lançamentos: envia a fila (sem duplicar, pelo client_id), envia
  * as exclusões e depois baixa a lista do banco, que passa a ser a referência.
  */
-export async function syncTransactions(api: CloudApi, store: TxStore) {
+export async function syncTransactions(api: CloudApi, store: TxStore, methods?: Pick<MethodsStore, 'get'>) {
   const cats = await api.categories()
   const idByName = new Map(cats.map((c) => [c.name, c.id]))
   const nameById = new Map(cats.map((c) => [c.id, c.name]))
@@ -48,6 +58,8 @@ export async function syncTransactions(api: CloudApi, store: TxStore) {
         installment_group_id: t.installment?.group ?? null,
         installment_number: t.installment?.number ?? null,
         installment_count: t.installment?.count ?? null,
+        account_id: t.methodId && methods?.get(t.methodId)?.kind === 'account' ? t.methodId : null,
+        card_id: t.methodId && methods?.get(t.methodId)?.kind === 'card' ? t.methodId : null,
       }),
     ),
   )
@@ -69,8 +81,59 @@ export async function syncTransactions(api: CloudApi, store: TxStore) {
       ...(r.installment_group_id && r.installment_number && r.installment_count
         ? { installment: { group: r.installment_group_id, number: r.installment_number, count: r.installment_count } }
         : {}),
+      ...(r.card_id || r.account_id ? { methodId: (r.card_id ?? r.account_id)! } : {}),
     })),
   )
+}
+
+/**
+ * Contas e cartões, 1ª parte (antes dos lançamentos, que apontam para eles):
+ * envia os criados/editados aqui e baixa os do banco.
+ */
+export async function pushPaymentMethods(api: CloudApi, store: MethodsStore) {
+  const pending = store.pending()
+  // contas antes dos cartões: o cartão pode apontar para a conta que paga a fatura
+  await api.upsertAccounts(
+    pending.flatMap((m): CloudAccount[] =>
+      m.kind === 'account' ? [{ id: m.id, name: m.name, kind: m.accountKind, opening_balance_cents: m.openingBalanceCents, created_at: m.createdAt }] : [],
+    ),
+  )
+  await api.upsertCards(
+    pending.flatMap((m): CloudCard[] =>
+      m.kind === 'card'
+        ? [{ id: m.id, name: m.name, account_id: m.payAccountId, limit_cents: m.limitCents, closing_day: m.closingDay, due_day: m.dueDay, created_at: m.createdAt }]
+        : [],
+    ),
+  )
+  const [accounts, cards] = await Promise.all([api.listAccounts(), api.listCards()])
+  store.replaceFromServer([
+    ...accounts.map((a) => ({
+      kind: 'account' as const,
+      id: a.id,
+      name: a.name,
+      accountKind: a.kind,
+      openingBalanceCents: Number(a.opening_balance_cents),
+      createdAt: new Date(a.created_at).toISOString(),
+    })),
+    ...cards.map((c) => ({
+      kind: 'card' as const,
+      id: c.id,
+      name: c.name,
+      limitCents: c.limit_cents === null ? null : Number(c.limit_cents),
+      closingDay: c.closing_day,
+      dueDay: c.due_day,
+      payAccountId: c.account_id,
+      createdAt: new Date(c.created_at).toISOString(),
+    })),
+  ])
+}
+
+/** Contas e cartões, 2ª parte (depois dos lançamentos): envia as exclusões. */
+export async function finishPaymentMethods(api: CloudApi, store: MethodsStore) {
+  const deletes = store.pendingDeletes()
+  await api.deleteCards(deletes.filter((d) => d.kind === 'card').map((d) => d.id))
+  await api.deleteAccounts(deletes.filter((d) => d.kind === 'account').map((d) => d.id))
+  store.markDeletesSent(deletes.map((d) => d.id))
 }
 
 /** Sobe as categorias corrigidas aqui e baixa as aprendidas em outros aparelhos. */

@@ -1,5 +1,57 @@
 # Progresso do LUME
 
+## Etapa 4 (2ª parte): contas e cartões 🟡 (03/12/2026)
+
+### Implementado
+- **Contas**: conta corrente, poupança, carteira e dinheiro, com saldo atual (aceita
+  negativo, cheque especial). O saldo de cada conta = saldo informado + entradas − saídas
+  registradas nela. O "Saldo disponível" do Início passa a somar os saldos das contas.
+- **Cartões de crédito**: limite (opcional), dia de fechamento, dia de vencimento e conta que
+  paga a fatura (opcional).
+  - Fatura atual com datas de fechamento e vencimento, fatura fechada a vencer, parcelas das
+    próximas faturas e **limite disponível** com barra.
+  - Regra: compras no dia do fechamento ou depois entram na fatura seguinte; dia 31 em mês
+    curto vira o último dia; vencimento antes do fechamento cai no mês seguinte.
+- **Forma de pagamento no lançamento**:
+  - o texto é entendido: "Uber 32,50 no crédito", "Mercado 120 no débito", "Feira 30 em
+    dinheiro", "Padaria 12 no pix", "Geladeira 3000 em 10x no Nubank" (pelo nome cadastrado,
+    sem acento);
+  - com vários cartões, "no crédito" usa o último cartão usado;
+  - chip para trocar; o LUME lembra a última forma usada (despesas);
+  - o chip do cartão mostra quando vence a fatura daquela compra.
+- Edição do lançamento ganhou "Pago com" / "Recebido em"; a lista mostra a conta/cartão.
+- Excluir conta/cartão pede confirmação; os lançamentos continuam, só sem o vínculo.
+- **Banco**: `supabase/migrations/20261203020000_contas_e_cartoes.sql` (tabela `cards`, RLS,
+  `transactions.card_id`, check "conta OU cartão", gatilhos que impedem usar conta/cartão de
+  outra pessoa). Sincronização de contas e cartões (o id nasce no aparelho; reenviar não
+  duplica).
+- Correções: a tela de Finanças não estoura mais a largura no celular; a legenda da rosca
+  fica legível no computador; "geladeira", "fogão", "TV", "sofá" etc. caem em Compras.
+
+### Arquivos
+Novos: `features/finance/accounts-store.ts`, `card-cycle.ts`, `money-input.ts`,
+`payment-methods.ts`, `payment-method-editor.tsx`, `payment-methods-section.tsx`,
+`accounts.test.ts`, `supabase/migrations/20261203020000_contas_e_cartoes.sql`.
+Alterados: `parse-entry.ts`, `quick-entry.tsx`, `transaction-editor.tsx`,
+`transaction-row.tsx`, `transactions-store.ts`, `selectors.ts`, `spending-donut.tsx`,
+`components/ui/field.tsx`, `pages/finances-page.tsx`, `pages/home-page.tsx`,
+`features/sync/*`, `supabase/tests/rls.test.sql`, docs.
+
+### Como testar
+Finanças → "Contas e cartões" → Adicionar. Depois lance "Uber 32,50 no crédito".
+`npm test` (app) e `npm run test:db` (segurança do banco, precisa de PostgreSQL).
+
+### Resultados
+`tsc -b` ok · `oxlint` 0 avisos · `vitest` 73/73 · `test:db` 31/31 · `vite build` ok.
+Verificação visual no celular (390 px) e no computador (1280 px), sem erros no console.
+
+### Limitações
+- Pagamento de fatura ainda não existe (Etapa 5): faturas já vencidas contam como pagas no
+  limite disponível.
+- Quem usar o app sem conta e depois entrar pode ficar com duas "Carteira" (a do aparelho e a
+  criada automaticamente na conta); basta excluir uma.
+- Ao ligar o Supabase: rodar as **3** migrações, na ordem do nome.
+
 ## Etapa 4 (1ª parte): lançamento rápido completo 🟡 (03/12/2026)
 
 ### O que mudou

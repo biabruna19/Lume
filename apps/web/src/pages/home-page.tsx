@@ -9,7 +9,8 @@ import { SectionTitle, SeeAll } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { BalanceCard } from '@/features/finance/balance-card'
 import { QuickEntry } from '@/features/finance/quick-entry'
-import { balanceCents, balanceTrendPct, monthlyExpenses, monthPeriod, recentTransactions, spendingByCategory } from '@/features/finance/selectors'
+import { usePaymentMethods } from '@/features/finance/accounts-store'
+import { balanceCents, balanceTrendPct, monthlyExpenses, monthPeriod, openingTotalCents, recentTransactions, spendingByCategory } from '@/features/finance/selectors'
 import { openTransactionEditor } from '@/features/finance/transaction-editor-store'
 import { TransactionRow } from '@/features/finance/transaction-row'
 import { useTransactions } from '@/features/finance/transactions-store'
@@ -28,6 +29,7 @@ export function HomePage() {
   const { preferences, update } = usePreferences()
   const { openQuickAdd } = useOutletContext<ShellContext>()
   const txs = useTransactions()
+  const opening = openingTotalCents(usePaymentMethods())
   const [today] = useState(() => new Date())
   const entryRef = useRef<HTMLInputElement>(null)
   const firstName = preferences.displayName.split(' ')[0]
@@ -54,9 +56,9 @@ export function HomePage() {
         <div className="space-y-7">
           <div className="animate-rise" style={delay(90)}>
             <BalanceCard
-              cents={balanceCents(txs)}
+              cents={balanceCents(txs, undefined, opening)}
               monthly={monthlyExpenses(txs, today)}
-              trendPct={balanceTrendPct(txs, today)}
+              trendPct={balanceTrendPct(txs, today, opening)}
               hidden={preferences.hideBalance}
               onToggleHidden={() => update({ hideBalance: !preferences.hideBalance })}
               footer={txs.length ? 'Ver finanças' : 'Nenhuma movimentação ainda'}

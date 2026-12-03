@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { formatCents } from '@/lib/money'
 
+import { usePaymentMethods } from './accounts-store'
 import { categoryInfo } from './categories'
 import type { Transaction } from './transactions-store'
 
@@ -11,11 +12,12 @@ const shortDate = (iso: string) => {
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
-type RowTx = Pick<Transaction, 'id' | 'description' | 'amountCents' | 'type' | 'category' | 'occurredAt' | 'installment'>
+type RowTx = Pick<Transaction, 'id' | 'description' | 'amountCents' | 'type' | 'category' | 'occurredAt' | 'installment' | 'methodId'>
 
 /** Linha de transação (prancha): ícone da categoria, nome, valor • categoria e data. Tocar abre a edição. */
 export function TransactionRow({ tx, onOpen }: { tx: RowTx; onOpen?: (id: string) => void }) {
   const { icon: Icon, color } = categoryInfo(tx.category)
+  const method = usePaymentMethods().find((m) => m.id === tx.methodId)
   const content = (
     <>
       <span className="grid size-10 shrink-0 place-items-center rounded-full" style={{ background: `color-mix(in oklab, ${color} 80%, #000)` }}>
@@ -30,12 +32,13 @@ export function TransactionRow({ tx, onOpen }: { tx: RowTx; onOpen?: (id: string
             </span>
           ) : null}
         </span>
-        <span className="block text-lume-aux text-fg-3">
+        <span className="block truncate text-lume-aux text-fg-3">
           <span className={tx.type === 'income' ? 'text-[var(--lume-chart-income)]' : 'text-accent-2'}>
             {tx.type === 'income' ? '+' : ''}
             {formatCents(tx.amountCents)}
           </span>{' '}
           • {tx.category}
+          {method ? ` • ${method.name}` : null}
         </span>
       </span>
       <span className="text-lume-aux tabular-nums text-fg-3">{shortDate(tx.occurredAt)}</span>

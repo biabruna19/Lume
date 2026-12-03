@@ -16,6 +16,24 @@ export type CloudTransaction = {
   installment_group_id: string | null
   installment_number: number | null
   installment_count: number | null
+  account_id: string | null
+  card_id: string | null
+}
+export type CloudAccount = {
+  id: string
+  name: string
+  kind: 'checking' | 'savings' | 'wallet' | 'cash' | 'investment'
+  opening_balance_cents: number
+  created_at: string
+}
+export type CloudCard = {
+  id: string
+  name: string
+  account_id: string | null
+  limit_cents: number | null
+  closing_day: number
+  due_day: number
+  created_at: string
 }
 export type CloudPreferences = {
   accent: AccentName
@@ -37,6 +55,13 @@ export interface CloudApi {
   /** Regras aprendidas: padrão do estabelecimento → id da categoria. */
   listRules(): Promise<{ pattern: string; category_id: string }[]>
   upsertRules(rules: { pattern: string; category_id: string }[]): Promise<void>
+  /** Contas e cartões: o id nasce no aparelho e é o mesmo no banco. */
+  listAccounts(): Promise<CloudAccount[]>
+  upsertAccounts(rows: CloudAccount[]): Promise<void>
+  deleteAccounts(ids: string[]): Promise<void>
+  listCards(): Promise<CloudCard[]>
+  upsertCards(rows: CloudCard[]): Promise<void>
+  deleteCards(ids: string[]): Promise<void>
 }
 
 const fail = (error: { message: string } | null) => {
@@ -66,7 +91,7 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
       for (let from = 0; ; from += 1000) {
         const { data, error } = await sb
           .from('transactions')
-          .select('client_id, type, amount_cents, description, category_id, purchase_on, occurred_at, created_at, source, installment_group_id, installment_number, installment_count')
+          .select('client_id, type, amount_cents, description, category_id, purchase_on, occurred_at, created_at, source, installment_group_id, installment_number, installment_count, account_id, card_id')
           .is('deleted_at', null)
           .in('type', ['expense', 'income'])
           .order('occurred_at', { ascending: false })
@@ -102,6 +127,36 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
     async upsertRules(rules) {
       if (!rules.length) return
       const { error } = await sb.from('category_rules').upsert(rules.map((r) => ({ ...r, user_id: userId })), { onConflict: 'user_id,pattern' })
+      fail(error)
+    },
+    async listAccounts() {
+      const { data, error } = await sb.from('accounts').select('id, name, kind, opening_balance_cents, created_at').is('deleted_at', null).is('archived_at', null)
+      fail(error)
+      return (data ?? []) as CloudAccount[]
+    },
+    async upsertAccounts(rows) {
+      if (!rows.length) return
+      const { error } = await sb.from('accounts').upsert(rows.map((r) => ({ ...r, user_id: userId })), { onConflict: 'id' })
+      fail(error)
+    },
+    async deleteAccounts(ids) {
+      if (!ids.length) return
+      const { error } = await sb.from('accounts').update({ deleted_at: new Date().toISOString() }).in('id', ids)
+      fail(error)
+    },
+    async listCards() {
+      const { data, error } = await sb.from('cards').select('id, name, account_id, limit_cents, closing_day, due_day, created_at').is('deleted_at', null).is('archived_at', null)
+      fail(error)
+      return (data ?? []) as CloudCard[]
+    },
+    async upsertCards(rows) {
+      if (!rows.length) return
+      const { error } = await sb.from('cards').upsert(rows.map((r) => ({ ...r, user_id: userId })), { onConflict: 'id' })
+      fail(error)
+    },
+    async deleteCards(ids) {
+      if (!ids.length) return
+      const { error } = await sb.from('cards').update({ deleted_at: new Date().toISOString() }).in('id', ids)
       fail(error)
     },
   }

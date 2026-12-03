@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { useAuth } from '@/features/auth/use-auth'
+import { accountsStore } from '@/features/finance/accounts-store'
 import { categoryMemory } from '@/features/finance/category-memory'
 import { transactionsStore } from '@/features/finance/transactions-store'
 import { usePreferences } from '@/features/preferences/use-preferences'
 import { supabase } from '@/lib/supabase'
 
 import { supabaseCloudApi, type CloudApi } from './cloud-api'
-import { reconcilePreferences, syncCategoryRules, syncTransactions, toCloudPreferences } from './sync-engine'
+import { finishPaymentMethods, pushPaymentMethods, reconcilePreferences, syncCategoryRules, syncTransactions, toCloudPreferences } from './sync-engine'
 import { CloudSyncContext, type CloudSyncStatus } from './use-cloud-sync'
 
 /**
  * Liga os dados deste aparelho à conta:
  * 1. ao entrar, acerta as preferências (banco ↔ aparelho);
- * 2. envia a fila de lançamentos e baixa os do banco;
+ * 2. envia contas, cartões e a fila de lançamentos e baixa os do banco;
  * 3. depois, a cada mudança (ou ao voltar a ter internet), sincroniza de novo.
  */
 export function CloudSync({ children }: { children: ReactNode }) {
@@ -40,7 +41,9 @@ export function CloudSync({ children }: { children: ReactNode }) {
       try {
         do {
           again.current = false
-          await syncTransactions(api, transactionsStore)
+          await pushPaymentMethods(api, accountsStore)
+          await syncTransactions(api, transactionsStore, accountsStore)
+          await finishPaymentMethods(api, accountsStore)
           await syncCategoryRules(api, categoryMemory)
         } while (again.current)
         setStatus('synced')
@@ -97,12 +100,19 @@ export function CloudSync({ children }: { children: ReactNode }) {
       timer = setTimeout(() => void runSync(), 600)
     }
     const unsubscribeRules = categoryMemory.subscribe(onLearn)
+    const onMethods = () => {
+      if (!accountsStore.pending().length && !accountsStore.pendingDeletes().length) return
+      clearTimeout(timer)
+      timer = setTimeout(() => void runSync(), 600)
+    }
+    const unsubscribeMethods = accountsStore.subscribe(onMethods)
     const onOnline = () => void runSync()
     window.addEventListener('online', onOnline)
     return () => {
       clearTimeout(timer)
       unsubscribe()
       unsubscribeRules()
+      unsubscribeMethods()
       window.removeEventListener('online', onOnline)
     }
   }, [api, runSync])

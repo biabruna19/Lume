@@ -1,8 +1,10 @@
-import { ArrowDownRight, ArrowUpRight, CalendarDays, Check, Pencil, SendHorizontal, Undo2 } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, CalendarDays, Check, CreditCard as CardIcon, Pencil, SendHorizontal, Undo2, Wallet } from 'lucide-react'
 import { forwardRef, useState, type FormEvent, type ReactNode } from 'react'
 
 import { formatCents } from '@/lib/money'
 
+import { accountsStore, usePaymentMethods } from './accounts-store'
+import { statementFor } from './card-cycle'
 import { expenseCategories, incomeCategories } from './categories'
 import { categoryMemory, useCategoryRules } from './category-memory'
 import { isoDate, parseEntry, type EntryType, type ParsedEntry } from './parse-entry'
@@ -27,6 +29,8 @@ const dayLabel = (date: string, today: Date) => {
 export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; initialText?: string; defaultType?: EntryType; autoFocus?: boolean; onSaved?: (t: Transaction[]) => void }>(
   function QuickEntry({ preview = false, initialText = '', defaultType, autoFocus, onSaved }, ref) {
     const rules = useCategoryRules()
+    const methods = usePaymentMethods()
+    const [methodOverride, setMethodOverride] = useState<string | undefined>()
     const [text, setText] = useState(initialText)
     const [typeOverride, setTypeOverride] = useState<EntryType | undefined>(defaultType)
     const [categoryOverride, setCategoryOverride] = useState<string | undefined>()
@@ -35,12 +39,22 @@ export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; init
     const [error, setError] = useState('')
     const [today] = useState(() => new Date())
 
-    const parsed = parseEntry(text, { today, learnedRules: rules })
+    const lastMethodId = accountsStore.lastUsed()
+    const parsed = parseEntry(text, { today, learnedRules: rules, methods, lastMethodId })
     let entry: ParsedEntry | null = parsed
     if (entry && typeOverride && typeOverride !== entry.type)
       entry = { ...entry, type: typeOverride, category: typeOverride === 'income' ? 'Receitas' : 'Outros' }
     if (entry && categoryOverride) entry = { ...entry, category: categoryOverride }
     if (entry && amountPick !== undefined) entry = { ...entry, amountCents: amountPick }
+    if (entry) {
+      // forma de pagamento: a escolhida aqui > a citada no texto > a última usada (só em despesas)
+      const fallback = entry.type === 'expense' ? lastMethodId : undefined
+      const methodId = methodOverride !== undefined ? methodOverride || undefined : (entry.methodId ?? fallback)
+      const { methodId: _parsed, ...rest } = entry
+      void _parsed
+      entry = methodId ? { ...rest, methodId } : rest
+    }
+    const method = methods.find((m) => m.id === entry?.methodId)
     const mustAsk = !!entry?.amountOptions && amountPick === undefined
 
     const reset = () => {
@@ -48,6 +62,7 @@ export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; init
       setTypeOverride(defaultType)
       setCategoryOverride(undefined)
       setAmountPick(undefined)
+      setMethodOverride(undefined)
     }
 
     const submit = (e: FormEvent) => {
@@ -58,6 +73,7 @@ export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; init
       // a pessoa corrigiu a categoria sugerida: aprende para a próxima vez
       if (categoryOverride && parsed && categoryOverride !== parsed.category) categoryMemory.learn(entry.description, categoryOverride)
       const created = transactionsStore.addEntry(entry)
+      if (entry.methodId) accountsStore.setLastUsed(entry.methodId)
       setSaved(created)
       reset()
       setError('')
@@ -142,6 +158,20 @@ export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; init
                   ))}
                 </select>
               </span>
+              {methods.length ? (
+                <span className="relative inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 py-1 pl-2.5 pr-6 text-fg-2 focus-within:border-accent-mid hover:border-accent-mid">
+                  {method?.kind === 'card' ? <CardIcon className="size-3.5" aria-hidden /> : <Wallet className="size-3.5" aria-hidden />}
+                  {method ? method.name : 'Sem conta'}
+                  {method?.kind === 'card' ? <span className="text-fg-3">· vence {shortDay(statementFor(method, entry.date).dueOn)}</span> : null}
+                  <span aria-hidden className="pointer-events-none absolute right-2 text-[0.6rem]">▾</span>
+                  <select aria-label="Forma de pagamento" value={method?.id ?? ''} onChange={(e) => setMethodOverride(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0">
+                    <option value="">Sem conta ou cartão</option>
+                    {methods.map((m) => (
+                      <option key={m.id} value={m.id}>{m.kind === 'card' ? `Cartão ${m.name}` : m.name}</option>
+                    ))}
+                  </select>
+                </span>
+              ) : null}
               {when ? (
                 <Chip>
                   <CalendarDays className="mr-1 size-3.5" aria-hidden />
@@ -169,6 +199,8 @@ export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; init
     )
   },
 )
+
+const shortDay = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
 
 function Chip({ children, strong }: { children: ReactNode; strong?: boolean }) {
   return <span className={`inline-flex items-center rounded-full border border-line bg-surface-2 px-2.5 py-1 ${strong ? 'font-semibold text-fg' : 'text-fg-2'}`}>{children}</span>

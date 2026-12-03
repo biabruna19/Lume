@@ -23,12 +23,21 @@ export type ParsedEntry = {
   amountOptions?: number[]
   /** A categoria veio do que a pessoa já corrigiu antes. */
   learned?: boolean
+  /** Conta ou cartão citado no texto ("no crédito", "no Nubank", "em dinheiro"). */
+  methodId?: string
 }
+
+/** O mínimo de uma conta/cartão que o interpretador precisa. */
+export type MethodRef = { id: string; name: string; kind: 'account' | 'card'; accountKind?: string }
 
 export type ParseOptions = {
   today?: Date
   /** Regras aprendidas: chave do estabelecimento → categoria. */
   learnedRules?: Record<string, string>
+  /** Contas e cartões cadastrados. */
+  methods?: MethodRef[]
+  /** Último usado: desempata quando o texto diz só "no crédito" e há vários cartões. */
+  lastMethodId?: string
 }
 
 const INCOME = /\b(recebi|recebido|receb[ie]mento|sal[aá]rio|entrada|ganhei|rendimento|reembolso|freela|pix recebido)\b/i
@@ -45,7 +54,7 @@ const CATEGORY_RULES: [string, RegExp][] = [
   ['Saúde', /\b(farm[aá]cia|drogaria|rem[eé]dio|m[eé]dico|consulta|exame|academia|dentista|plano de sa[uú]de|psic[oó]log[oa]|terapia)\b/i],
   ['Lazer', /\b(cinema|show|bar|balada|passeio|jogo|teatro|ingresso|parque)\b/i],
   ['Educação', /\b(curso|faculdade|escola|livro|mensalidade|apostila)\b/i],
-  ['Compras', /\b(roupa|loja|shopping|presente|amazon|shopee|mercado livre|magalu|shein|notebook|celular novo|eletr[oô]nico)\b/i],
+  ['Compras', /\b(roupa|loja|shopping|presente|amazon|shopee|mercado livre|magalu|shein|notebook|celular novo|eletr[oô]nico|eletrodom[eé]stico|geladeira|fog[aã]o|m[aá]quina de lavar|televis[aã]o|tv|m[oó]vel|m[oó]veis|sof[aá])\b/i],
 ]
 
 /** Nomes de estabelecimentos escritos do jeito certo. */
@@ -137,14 +146,50 @@ function extractDate(text: string, today: Date): { date: string; span?: Span } {
 const cut = (text: string, spans: Span[]) =>
   [...spans].sort((a, b) => b.start - a.start).reduce((s, sp) => s.slice(0, sp.start) + ' ' + s.slice(sp.end), text)
 
-export function parseEntry(input: string, { today = new Date(), learnedRules = {} }: ParseOptions = {}): ParsedEntry | null {
+/** Minúsculas e sem acento, com o mesmo tamanho (as posições continuam valendo). */
+const fold = (s: string) =>
+  s
+    .split('')
+    .map((c) => c.normalize('NFD')[0].toLowerCase())
+    .join('')
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** Palavras genéricas de forma de pagamento → tipo de conta/cartão procurado. */
+const METHOD_WORDS: [RegExp, (m: MethodRef) => boolean][] = [
+  [/\b(?:(?:no|com|pelo|via)\s+(?:o\s+)?)?(?:cartao\s+de\s+credito|credito|cartao)\b/, (m) => m.kind === 'card'],
+  [/\b(?:(?:no|com|pelo|via|em)\s+)?(?:debito|pix|transferencia)\b/, (m) => m.accountKind === 'checking' || m.accountKind === 'savings'],
+  [/\b(?:(?:em|no|com)\s+)?(?:dinheiro|especie)\b/, (m) => m.accountKind === 'cash' || m.accountKind === 'wallet'],
+]
+
+function extractMethod(text: string, methods: MethodRef[], lastId?: string): { id?: string; span?: Span } {
+  const folded = fold(text)
+  // 1. nome cadastrado ("no Nubank", "pelo Itaú"): o mais longo primeiro
+  for (const m of [...methods].sort((a, b) => b.name.length - a.name.length)) {
+    const name = fold(m.name).trim()
+    if (!name) continue
+    const re = new RegExp(String.raw`(?:\b(?:no|na|com o|com a|com|pelo|pela|via)\s+)?(?<![a-z0-9])${escapeRe(name).replace(/\s+/g, '\\s+')}(?![a-z0-9])`)
+    const hit = re.exec(folded)
+    if (hit) return { id: m.id, span: { start: hit.index, end: hit.index + hit[0].length } }
+  }
+  // 2. "no crédito", "no débito", "no pix", "em dinheiro"
+  for (const [re, fits] of METHOD_WORDS) {
+    const hit = re.exec(folded)
+    if (!hit) continue
+    const options = methods.filter(fits)
+    const id = options.find((m) => m.id === lastId)?.id ?? options[0]?.id
+    return { id, span: { start: hit.index, end: hit.index + hit[0].length } }
+  }
+  return {}
+}
+
+export function parseEntry(input: string, { today = new Date(), learnedRules = {}, methods = [], lastMethodId }: ParseOptions = {}): ParsedEntry | null {
   const text = input.trim()
   if (!text) return null
-  const spans: Span[] = []
 
-  const { date, span: dateSpan } = extractDate(text, today)
-  if (dateSpan) spans.push(dateSpan)
-  const rest = dateSpan ? cut(text, [dateSpan]) : text
+  const { id: methodId, span: methodSpan } = extractMethod(text, methods, lastMethodId)
+  const noMethod = methodSpan ? cut(text, [methodSpan]) : text
+  const { date, span: dateSpan } = extractDate(noMethod, today)
+  const rest = dateSpan ? cut(noMethod, [dateSpan]) : noMethod
 
   let amountCents: number | null = null
   let installments: number[] | undefined
@@ -189,7 +234,7 @@ export function parseEntry(input: string, { today = new Date(), learnedRules = {
   let description = work
     .replace(/\b(reais|real|conto|pila|r\$)\b/gi, ' ')
     .replace(/^\s*(gastei|paguei|comprei|recebi|registre|registrar|lan[cç]ar|lance)\b/i, ' ')
-    .replace(/\b(no cr[eé]dito|no d[eé]bito|no pix|parcelad[oa])\b/gi, ' ')
+    .replace(/\b(parcelad[oa])\b/gi, ' ')
     .replace(/[-–—:|]+/g, ' ')
     .replace(/\s+(de|com|no|na|em|do|da)\s*$/i, ' ')
     .replace(/^\s*(de|com|no|na|em|do|da)\s+/i, ' ')
@@ -215,5 +260,6 @@ export function parseEntry(input: string, { today = new Date(), learnedRules = {
     ...(installments ? { installments } : {}),
     ...(amountOptions ? { amountOptions } : {}),
     ...(learned ? { learned: true } : {}),
+    ...(methodId ? { methodId } : {}),
   }
 }

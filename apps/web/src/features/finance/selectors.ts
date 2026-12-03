@@ -3,9 +3,12 @@ import type { Transaction } from './transactions-store'
 /** Tudo em centavos inteiros (soma de inteiros não perde precisão). */
 const signed = (t: Transaction) => (t.type === 'income' ? t.amountCents : -t.amountCents)
 
-/** Saldo até `until` (padrão: agora). Parcelas futuras não entram no saldo de hoje. */
-export function balanceCents(txs: Transaction[], until: Date = new Date()): number {
-  return txs.filter((t) => new Date(t.occurredAt) <= until).reduce((s, t) => s + signed(t), 0)
+/**
+ * Saldo até `until` (padrão: agora). Parcelas futuras não entram no saldo de hoje.
+ * `openingCents`: soma dos saldos iniciais das contas cadastradas.
+ */
+export function balanceCents(txs: Transaction[], until: Date = new Date(), openingCents = 0): number {
+  return txs.filter((t) => new Date(t.occurredAt) <= until).reduce((s, t) => s + signed(t), openingCents)
 }
 
 export type Period = { from: Date; to: Date } // [from, to)
@@ -57,10 +60,10 @@ export function monthlyExpenses(txs: Transaction[], ref: Date, n = 8): number[] 
  * Variação do saldo neste mês em relação ao saldo no fim do mês passado,
  * em pontos percentuais inteiros. `null` quando não há base de comparação.
  */
-export function balanceTrendPct(txs: Transaction[], ref: Date): number | null {
-  const base = balanceCents(txs, new Date(monthPeriod(ref).from.getTime() - 1))
+export function balanceTrendPct(txs: Transaction[], ref: Date, openingCents = 0): number | null {
+  const base = balanceCents(txs, new Date(monthPeriod(ref).from.getTime() - 1), openingCents)
   if (base <= 0) return null
-  const now = balanceCents(txs, ref)
+  const now = balanceCents(txs, ref, openingCents)
   return Math.round(((now - base) * 100) / base)
 }
 
@@ -74,4 +77,9 @@ export function recentTransactions(txs: Transaction[], now: Date, n = 3): Transa
 /** Lançamentos do período, do mais recente para o mais antigo. */
 export function periodTransactions(txs: Transaction[], p: Period): Transaction[] {
   return inPeriod(txs, p).sort(byDateDesc)
+}
+
+/** Soma dos saldos iniciais das contas (cartões não têm saldo). */
+export function openingTotalCents(methods: { kind: string; openingBalanceCents?: number }[]): number {
+  return methods.reduce((s, m) => s + (m.kind === 'account' ? (m.openingBalanceCents ?? 0) : 0), 0)
 }

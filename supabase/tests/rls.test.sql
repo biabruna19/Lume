@@ -126,3 +126,55 @@ select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
 set role authenticated;
 select pg_temp.check((select count(*) from public.category_rules) = 0, 'B não vê regras de C');
 reset role;
+
+-- ── Etapa 4: contas e cartões ──
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000d', 'd@teste.local');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+insert into public.accounts (id, user_id, name, kind, opening_balance_cents)
+values ('33333333-3333-3333-3333-333333333333', auth.uid(), 'Banco', 'checking', 150000);
+insert into public.cards (id, user_id, account_id, name, limit_cents, closing_day, due_day)
+values ('44444444-4444-4444-4444-444444444444', auth.uid(), '33333333-3333-3333-3333-333333333333', 'Roxinho', 500000, 3, 10);
+insert into public.transactions (user_id, client_id, type, amount_cents, description, card_id, purchase_on)
+values (auth.uid(), gen_random_uuid(), 'expense', 3250, 'Uber', '44444444-4444-4444-4444-444444444444', current_date);
+select pg_temp.check((select count(*) from public.transactions where card_id is not null) = 1, 'C lança compra no próprio cartão');
+do $$ begin
+  insert into public.transactions (user_id, client_id, type, amount_cents, description, account_id, card_id, purchase_on)
+  values (auth.uid(), gen_random_uuid(), 'expense', 100, 'x', '33333333-3333-3333-3333-333333333333', '44444444-4444-4444-4444-444444444444', current_date);
+  raise exception 'FALHOU: aceitou conta e cartão juntos';
+exception when check_violation then raise notice 'ok: conta OU cartão, nunca os dois';
+end $$;
+do $$ begin
+  insert into public.cards (user_id, name, closing_day, due_day) values (auth.uid(), 'x', 32, 10);
+  raise exception 'FALHOU: aceitou fechamento no dia 32';
+exception when check_violation then raise notice 'ok: dia de fechamento inválido recusado';
+end $$;
+reset role;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+set role authenticated;
+select pg_temp.check((select count(*) from public.cards) = 0, 'D não vê cartões de C');
+update public.cards set limit_cents = 0;
+do $$ begin
+  insert into public.transactions (user_id, client_id, type, amount_cents, description, card_id, purchase_on)
+  values (auth.uid(), gen_random_uuid(), 'expense', 100, 'x', '44444444-4444-4444-4444-444444444444', current_date);
+  raise exception 'FALHOU: D usou cartão de C';
+exception when insufficient_privilege then raise notice 'ok: D não usa o cartão de C';
+end $$;
+do $$ begin
+  insert into public.cards (user_id, account_id, name, closing_day, due_day)
+  values (auth.uid(), '33333333-3333-3333-3333-333333333333', 'x', 1, 10);
+  raise exception 'FALHOU: cartão de D pago pela conta de C';
+exception when insufficient_privilege then raise notice 'ok: D não liga cartão à conta de C';
+end $$;
+reset role;
+select pg_temp.check((select limit_cents from public.cards where id = '44444444-4444-4444-4444-444444444444') = 500000, 'D não alterou o cartão de C');
+
+select pg_temp.as_user('');
+set role anon;
+do $$ begin
+  perform 1 from public.cards;
+  raise exception 'FALHOU: anon leu cartões';
+exception when insufficient_privilege then raise notice 'ok: sem login não lê cartões';
+end $$;
+reset role;
