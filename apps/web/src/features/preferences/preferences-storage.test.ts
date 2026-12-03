@@ -20,7 +20,7 @@ describe('preferências', () => {
   })
 
   it('salva e recarrega', () => {
-    const prefs = { accent: 'verde', colorMode: 'light', displayName: 'Bia', onboardingCompleted: true } as const
+    const prefs = { accent: 'verde', colorMode: 'light', displayName: 'Bia', onboardingCompleted: true, hideBalance: true } as const
     savePreferences(prefs)
     expect(loadPreferences()).toEqual(prefs)
   })

@@ -1,5 +1,28 @@
 # Progresso do LUME
 
+## Etapa 1.4: layout do Início aplicado ao app inteiro ✅ (03/12/2026)
+
+Pedido: retirar a onda roxa suave de cima da abertura e seguir o layout da tela Início
+([`06-inicio-alvo.png`](conversa/referencias/06-inicio-alvo.png)) em todo o app.
+
+- **Abertura:** removidos o arco roxo do topo e a onda de trás; fica só a onda da frente.
+- **App:** fundo preto liso (sem véu de fios no topo), cards grafite lisos, ícones lilás em
+  quadrados escuros, sino no cabeçalho de todas as telas.
+- **Sino:** abre o painel "Nenhuma notificação". É o estado real, porque os alertas chegam na Etapa 9.
+- **Início:**
+  - Cartão de saldo violeta → magenta → coral com **R$ 0,00 real** e botão de ocultar/mostrar
+    saldo (salvo como `hideBalance`).
+  - Barras dos últimos 6 meses (vazias até haver lançamentos).
+  - Atalhos em quadrados escuros e "Meu Dia" em linhas.
+- **Barra inferior:** aba ativa com ícone preenchido na cor do tema; "+" em gradiente violeta.
+- **Agenda:** mês em pílula com setas, dia selecionado em quadrado preenchido e cartão
+  "Próximos eventos" (vazio).
+- **Finanças:** seletor Mensal/Anual/Personalizado, rosca vazia com "R$ 0,00" e "Últimas
+  transações" vazia.
+- Novo `lib/money.ts` (`formatCents`): só centavos inteiros, nunca float.
+- Resultados: `tsc` ok · `oxlint` ok · `vitest` 14/14 · build ok · capturas no iPhone 13 sem
+  erros no console.
+
 ## Etapa 1.3: ajuste fino de cores e ícone da abertura ✅ (03/12/2026)
 
 Pedido: comparar a abertura feita com a imagem de referência e ajustar cores e tamanho do ícone.

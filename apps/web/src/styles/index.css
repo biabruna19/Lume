@@ -13,16 +13,17 @@
 :root,
 :root[data-mode='dark'] {
   color-scheme: dark;
-  --bg: #060509;
-  --surface: #14121c;
-  --surface-2: #201d2b;
-  --surface-3: #2a2638;
-  --line: rgb(255 255 255 / 0.07);
+  /* preto e grafites com leve tom violeta, medidos na prancha */
+  --bg: #060309;
+  --surface: #100c14;
+  --surface-2: #17121d;
+  --surface-3: #221b2b;
+  --line: rgb(255 255 255 / 0.06);
   --line-strong: rgb(255 255 255 / 0.14);
   --fg: #ffffff;
   --fg-2: #b4aec2;
   --fg-3: #77718a;
-  --nav: rgb(9 9 13 / 0.92);
+  --nav: rgb(14 10 16 / 0.96);
   --glow-strength: 1;
 }
 

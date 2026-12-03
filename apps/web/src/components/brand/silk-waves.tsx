@@ -35,8 +35,6 @@ type Ribbon = {
 const presets = {
   /** Abertura da prancha: superfície de onda na metade de baixo + onda mais fraca na base. */
   welcome: [
-    // camada de trás: mais alta à esquerda, afunda no meio
-    { x: -0.1, y: 0.655, angle: 2, length: 1.2, amp: 0.03, spread: 0.035, waves: 0.95, speed: -0.3, lines: 10, alpha: 0.12, phase: 1.0, fill: 0.85, spanWidth: true },
     // superfície da frente: roxo apagado à esquerda subindo para a crista coral-rosa à direita
     { x: -0.1, y: 0.78, angle: -11, length: 1.2, amp: 0.032, spread: 0.04, waves: 0.75, speed: 0.4, lines: 22, alpha: 0.16, phase: 3.4, fill: 1, spanWidth: true },
   ],

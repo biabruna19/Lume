@@ -85,6 +85,23 @@ LUME se movimentando, coloque interação, degradê de cor." Referências:
 **Pedido:** "salve essa conversa na nuvem". Este arquivo, a especificação e as referências
 foram salvos no repositório.
 
+## 8. Cores e tamanho do ícone da abertura
+
+**Pedido:** comparação entre a tela feita e a desejada. Cores e tamanho do ícone foram
+ajustados medindo a referência ([`05-abertura-alvo.png`](referencias/05-abertura-alvo.png)).
+
+## 9. Layout do Início para o app inteiro
+
+**Pedido:** "retire a onda suave roxa de cima [da página de entrada]. Faça a tela de início e
+siga com esse layout para o app inteiro" ([`06-inicio-alvo.png`](referencias/06-inicio-alvo.png)).
+
+**Feito:**
+- Removida a onda roxa de cima da abertura.
+- Início refeito como na imagem.
+- Mesmo estilo aplicado a Agenda, Finanças, Planner, Metas, Perfil e à barra inferior
+  (detalhes em [`../PROGRESSO.md`](../PROGRESSO.md), Etapa 1.4).
+- Valores sem dados aparecem como R$ 0,00 reais, nunca números de exemplo.
+
 ---
 
 ## Pendências para a próxima sessão (Etapa 2: autenticação e banco)

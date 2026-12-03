@@ -12,6 +12,8 @@ export type Preferences = {
   colorMode: ColorModePreference
   displayName: string
   onboardingCompleted: boolean
+  /** Esconde valores no cartão de saldo (ícone de olho). */
+  hideBalance: boolean
 }
 
 export const STORAGE_KEY = 'lume.preferences.v1'
@@ -21,6 +23,7 @@ export const defaultPreferences: Preferences = {
   colorMode: 'dark',
   displayName: '',
   onboardingCompleted: false,
+  hideBalance: false,
 }
 
 export function loadPreferences(storage: Storage = localStorage): Preferences {
@@ -51,5 +54,6 @@ export function sanitizePreferences(value: unknown): Preferences {
         : defaultPreferences.colorMode,
     displayName: typeof v.displayName === 'string' ? v.displayName.trim().slice(0, 40) : '',
     onboardingCompleted: v.onboardingCompleted === true,
+    hideBalance: v.hideBalance === true,
   }
 }

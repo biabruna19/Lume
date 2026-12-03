@@ -38,7 +38,14 @@ Outfit para títulos e marca; Inter para texto. Título de tela ~26px semibold. 
 (evita o zoom automático do iOS em campos).
 
 ## Componentes e padrões
-- Cantos: cards `1.25rem`, botões em pílula, ícones em quadrados `rounded-2xl`.
+- Layout da tela Início da prancha em todo o app:
+  - fundo preto liso (`--bg #060309`);
+  - cards grafite lisos (`--surface #100c14`, cantos ~1.15rem);
+  - ícones lilás (`--accent-2`) em quadrados escuros;
+  - título à esquerda e sino à direita.
+- Cartões de destaque (saldo, próximos eventos) em gradiente violeta → magenta → coral.
+- Barra inferior sólida; aba ativa com ícone preenchido na cor do tema; "+" em gradiente.
+- Cantos: botões e seletores em pílula.
 - Botão primário em gradiente do tema (como o "Começar" da prancha).
 - **Estados vazios honestos** (`EmptyState`): explicam o que vai aparecer e em que etapa.
   Nunca dados de exemplo.

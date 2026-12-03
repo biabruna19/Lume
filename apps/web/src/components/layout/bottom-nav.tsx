@@ -1,4 +1,4 @@
-import { CalendarDays, House, LayoutList, Plus, UserRound, type LucideIcon } from 'lucide-react'
+import { CalendarDays, CalendarRange, House, Plus, UserRound, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
 
 type Item = { to: string; label: string; icon: LucideIcon; end?: boolean }
@@ -6,7 +6,7 @@ type Item = { to: string; label: string; icon: LucideIcon; end?: boolean }
 /** Barra da prancha: Início · Planner · [+] · Agenda · Perfil. */
 const left: Item[] = [
   { to: '/', label: 'Início', icon: House, end: true },
-  { to: '/planner', label: 'Planner', icon: LayoutList },
+  { to: '/planner', label: 'Planner', icon: CalendarRange },
 ]
 const right: Item[] = [
   { to: '/agenda', label: 'Agenda', icon: CalendarDays },
@@ -15,26 +15,18 @@ const right: Item[] = [
 
 function Tab({ to, label, icon: Icon, end }: Item) {
   return (
-    <NavLink
-      to={to}
-      end={end}
-      className="group relative flex min-h-12 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium">
+    <NavLink to={to} end={end} className="group flex min-h-12 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium">
       {({ isActive }) => (
         <>
-          {/* brilho atrás do ícone ativo */}
-          <span
-            aria-hidden
-            className={`absolute top-0.5 size-9 rounded-full blur-md transition-opacity duration-300 ${isActive ? 'opacity-100' : 'opacity-0'}`}
-            style={{ background: 'color-mix(in oklab, var(--accent) 45%, transparent)' }}
-          />
+          {/* aba ativa: ícone preenchido na cor do tema, como o "Início" da prancha */}
           <Icon
-            className={`relative size-[22px] transition-all duration-300 ${
-              isActive ? '-translate-y-0.5 text-accent-2' : 'text-fg-3 group-hover:text-fg-2 group-active:scale-90'
-            }`}
-            strokeWidth={isActive ? 2.2 : 1.8}
+            className={`size-6 transition-transform duration-200 group-active:scale-90 ${isActive ? 'text-accent-2' : 'text-fg-3'}`}
+            fill={isActive ? 'currentColor' : 'none'}
+            fillOpacity={isActive ? 0.9 : 0}
+            strokeWidth={isActive ? 2 : 1.7}
             aria-hidden
           />
-          <span className={`relative ${isActive ? 'text-accent-gradient font-semibold' : 'text-fg-3'}`}>{label}</span>
+          <span className={isActive ? 'text-accent-2' : 'text-fg-3'}>{label}</span>
         </>
       )}
     </NavLink>
@@ -43,15 +35,8 @@ function Tab({ to, label, icon: Icon, end }: Item) {
 
 export function BottomNav({ onQuickAdd }: { onQuickAdd: () => void }) {
   return (
-    <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-30 pb-safe">
-      {/* fundo de vidro com linha de luz no topo */}
-      <div aria-hidden className="absolute inset-0 border-t border-line bg-[var(--nav)] backdrop-blur-xl" />
-      <div
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-px"
-        style={{ background: 'linear-gradient(90deg, transparent, color-mix(in oklab, var(--accent) 70%, transparent), color-mix(in oklab, var(--accent-3) 60%, transparent), transparent)' }}
-      />
-      <div className="relative mx-auto flex h-16 max-w-xl items-center px-2">
+    <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[var(--nav)] pb-safe backdrop-blur-xl">
+      <div className="mx-auto flex h-[4.25rem] max-w-xl items-center px-2">
         {left.map((i) => (
           <Tab key={i.to} {...i} />
         ))}
@@ -61,11 +46,9 @@ export function BottomNav({ onQuickAdd }: { onQuickAdd: () => void }) {
             onClick={onQuickAdd}
             aria-label="Ação rápida"
             aria-haspopup="dialog"
-            className="group relative -mt-5 grid size-[58px] place-items-center">
-            <span aria-hidden className="animate-pulse-glow absolute inset-[-6px] rounded-full bg-accent-gradient opacity-60 blur-lg" />
-            <span className="shine relative grid size-full place-items-center rounded-full bg-accent-gradient text-on-accent ring-4 ring-bg transition duration-200 group-hover:brightness-110 group-active:scale-90">
-              <Plus className="size-7 transition-transform duration-300 group-hover:rotate-90" strokeWidth={2.4} aria-hidden />
-            </span>
+            className="-mt-4 grid size-[3.6rem] place-items-center rounded-full text-white shadow-[0_6px_24px_-4px_var(--accent)] transition duration-200 hover:brightness-110 active:scale-90"
+            style={{ background: 'linear-gradient(145deg, var(--accent-2), var(--grad-from, var(--accent)))' }}>
+            <Plus className="size-7" strokeWidth={2.4} aria-hidden />
           </button>
         </div>
         {right.map((i) => (

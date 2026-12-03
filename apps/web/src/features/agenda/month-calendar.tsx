@@ -16,16 +16,16 @@ export function MonthCalendar({ month, selected, onChangeMonth, onSelectDay, tod
   const weeks = buildMonthGrid(month)
   return (
     <section aria-label="Calendário">
-      <div className="mb-3 flex items-center justify-center gap-2">
+      <div className="mb-4 flex items-center justify-between">
         <button type="button" aria-label="Mês anterior" onClick={() => onChangeMonth(addMonths(month, -1))}
-          className="inline-flex size-11 items-center justify-center rounded-full text-fg-2 hover:bg-surface-2">
+          className="inline-flex size-10 items-center justify-center rounded-full text-fg-2 hover:bg-surface-2 active:scale-90">
           <ChevronLeft className="size-5" aria-hidden />
         </button>
-        <h2 aria-live="polite" className="min-w-40 text-center font-display text-lg font-semibold">
-          {monthNames[month.getMonth()]} {month.getFullYear()}
+        <h2 aria-live="polite" className="rounded-full bg-surface px-5 py-2 text-center font-display text-base font-semibold">
+          {monthNames[month.getMonth()]} <span className="font-normal text-fg-2">{month.getFullYear()}</span>
         </h2>
         <button type="button" aria-label="Próximo mês" onClick={() => onChangeMonth(addMonths(month, 1))}
-          className="inline-flex size-11 items-center justify-center rounded-full text-fg-2 hover:bg-surface-2">
+          className="inline-flex size-10 items-center justify-center rounded-full text-fg-2 hover:bg-surface-2 active:scale-90">
           <ChevronRight className="size-5" aria-hidden />
         </button>
       </div>
@@ -47,11 +47,11 @@ export function MonthCalendar({ month, selected, onChangeMonth, onSelectDay, tod
                 aria-pressed={isSelected}
                 aria-current={isToday ? 'date' : undefined}
                 aria-label={`${weekdayNames[date.getDay()]}, ${date.getDate()} de ${monthNames[date.getMonth()]}`}
-                className={`inline-flex size-11 items-center justify-center rounded-xl text-sm font-medium transition ${
+                className={`inline-flex size-10 items-center justify-center rounded-[0.8rem] text-sm font-medium transition ${
                   isSelected
-                    ? 'bg-accent text-on-accent'
+                    ? 'bg-accent-2 text-bg font-semibold shadow-[0_4px_16px_-4px_var(--accent)]'
                     : isToday
-                      ? 'text-accent ring-1 ring-accent'
+                      ? 'text-accent-2 ring-1 ring-accent-2/60'
                       : inMonth
                         ? 'text-fg hover:bg-surface-2'
                         : 'text-fg-3'
