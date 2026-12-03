@@ -1,0 +1,115 @@
+# 02 · Arquitetura técnica
+
+## Visão geral
+
+```
+            ┌──────────────── Navegador / PWA instalado ─────────────────┐
+            │ React + TS + Tailwind (apps/web)                           │
+            │  • UI, temas, rotas, gráficos (Recharts)                   │
+            │  • Interpretador de lançamentos rápidos (packages/shared)  │
+            │  • Cache offline (Service Worker) + fila local (IndexedDB) │
+            └──────────────┬─────────────────────────┬───────────────────┘
+                 Supabase Auth (JWT)        HTTPS REST /api/v1/*
+                           │                         │
+            ┌──────────────▼──────┐      ┌───────────▼─────────────────────┐
+            │ Supabase            │◄─────┤ API Node.js + TS (apps/api)     │
+            │ • Postgres + RLS    │      │ Hono, módulos por domínio:      │
+            │ • Auth              │      │ finance · planner · agenda ·    │
+            │ • Storage (PDFs)    │      │ goals · notifications ·         │
+            │ • Cron (pg_cron)    │      │ assistant · banking             │
+            └─────────────────────┘      │ Validação (zod) · regras        │
+                                         │ Integrações: IA, Web Push,      │
+                                         │ Pluggy/Belvo (sandbox)          │
+                                         └─────────────────────────────────┘
+```
+
+| Camada | Escolha | Por quê |
+|---|---|---|
+| Build | **Vite 8** | Rápido, padrão para React SPA/PWA. |
+| UI | **React 19 + TypeScript** | Pedido na especificação. |
+| Estilo | **Tailwind CSS 4** + variáveis CSS | Temas trocados só mudando `data-accent`/`data-mode` no `<html>`: todo componente se atualiza sem re-render. |
+| Rotas | **React Router 8** | Rotas aninhadas + guardas (onboarding/autenticação). |
+| PWA | **vite-plugin-pwa** (Workbox) | Manifesto, ícones, service worker, aviso de nova versão. |
+| Ícones | **lucide-react** | Ícones de linha consistentes, como na prancha. |
+| Fontes | **Outfit** (títulos/marca) + **Inter** (texto), self-hosted | Sem requisição a terceiros; funcionam offline. |
+| Testes | **Vitest + Testing Library** | Unitários e de integração de UI. |
+| API (Etapa 2) | **Node.js + Hono** em função Node da Vercel | REST modular, leve e tipado; roda igual localmente. |
+| Banco/Auth (Etapa 2) | **Supabase** (Postgres, Auth, RLS) | Pedido na especificação. |
+| Gráficos (Etapa 5) | **Recharts** | Pedido na especificação. |
+| Offline de dados (Etapa 4) | IndexedDB (fila de saída) | Lançar gasto sem internet e sincronizar depois. |
+
+### Princípios
+
+- **Validação no backend sempre.** O cliente valida para UX; a API valida de novo com os
+  mesmos schemas zod (`packages/shared`).
+- **Defesa em profundidade.** A API usa o JWT do usuário com o Supabase, então o **RLS vale
+  também para a API**. A `service_role` só é usada em jobs de servidor (cron, webhooks).
+- **Sem segredos no frontend.** Só a URL e a chave `anon` do Supabase, que são públicas.
+  Chaves de IA, Web Push e Open Finance ficam em variáveis da API.
+- **Dinheiro em centavos (`bigint`).** Nunca `float`.
+- **Idempotência.** Toda escrita do cliente leva um `client_id` (UUID). Reenvios offline
+  não duplicam nada.
+- **Interpretação determinística primeiro.** "Mc Donalds - 80 reais" é resolvido por regras,
+  offline e na hora. A IA só entra em frases ambíguas ou complexas.
+- **IA sem acesso direto ao banco.** O assistente só chama ferramentas declaradas
+  (ex.: `consultar_gastos_por_categoria`, `propor_tarefa`), com escopo do usuário. Ações de
+  escrita precisam de confirmação.
+
+## Estrutura de pastas
+
+Legenda: ✅ existe · ⏳ etapa futura
+
+```
+lume/
+├── package.json                  ✅ npm workspaces
+├── docs/                         ✅ documentação (este diretório)
+├── apps/
+│   ├── web/                      ✅ PWA (React + Vite + Tailwind)
+│   │   ├── public/               ✅ favicon.svg, ícones PWA
+│   │   ├── scripts/              ✅ generate-icons.mjs
+│   │   └── src/
+│   │       ├── app/              ✅ router, guardas, aviso de atualização
+│   │       ├── components/
+│   │       │   ├── brand/        ✅ LumeMark, LumeWordmark, BrandBackdrop
+│   │       │   ├── layout/       ✅ AppShell, BottomNav, QuickAddSheet
+│   │       │   └── ui/           ✅ Button, Card, EmptyState, IconBadge, PageHeader
+│   │       ├── features/         ✅ módulos de domínio (UI + hooks + serviços)
+│   │       │   ├── preferences/  ✅ temas, modo, nome
+│   │       │   ├── agenda/       ✅ calendário mensal
+│   │       │   ├── auth/         ⏳ Etapa 2
+│   │       │   ├── finance/      ⏳ Etapas 4–5
+│   │       │   ├── planner/      ⏳ Etapa 6
+│   │       │   ├── goals/        ⏳ Etapa 8
+│   │       │   └── assistant/    ⏳ Etapa 10
+│   │       ├── lib/              ✅ utilitários puros (datas)
+│   │       ├── pages/            ✅ uma página por rota
+│   │       ├── styles/           ✅ design system (tokens CSS)
+│   │       └── test/             ✅ setup de testes
+│   └── api/                      ⏳ Etapa 2: Node.js + Hono
+│       └── src/
+│           ├── modules/<domínio>/ (routes · service · repository · schemas)
+│           ├── integrations/     (ai · webpush · openfinance)
+│           ├── middleware/       (auth JWT, erros, rate limit, logs sem PII)
+│           └── config/           (env validado com zod)
+├── packages/
+│   └── shared/                   ⏳ Etapa 2: tipos, schemas zod, money, parser de lançamentos
+└── supabase/                     ⏳ Etapa 2
+    ├── migrations/               (SQL versionado + políticas RLS)
+    ├── seed.sql                  (só categorias padrão, nada de dados fictícios)
+    └── tests/                    (testes de RLS)
+```
+
+## Rotas do app web
+
+| Rota | Tela | Acesso |
+|---|---|---|
+| `/bem-vindo` | Abertura (prancha, tela 1) | antes do onboarding |
+| `/configurar` | Nome + tema + modo | antes do onboarding |
+| `/` | Início (prancha, tela 2) | depois do onboarding |
+| `/planner` | Planner | depois do onboarding |
+| `/agenda` | Agenda (prancha, tela 3) | depois do onboarding |
+| `/financas` | Finanças (prancha, tela 4) | depois do onboarding |
+| `/metas` | Metas e projetos | depois do onboarding |
+| `/perfil` | Perfil, temas, modo | depois do onboarding |
+
+Na Etapa 2, "depois do onboarding" passa a significar "com sessão autenticada".

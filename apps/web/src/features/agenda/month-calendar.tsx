@@ -1,0 +1,67 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+
+import { addMonths, buildMonthGrid, isSameDay, monthNames, weekdayInitials, weekdayNames } from '@/lib/dates'
+
+type Props = {
+  month: Date
+  selected: Date
+  onChangeMonth: (month: Date) => void
+  onSelectDay: (day: Date) => void
+  /** Passado pela página para manter o render puro. */
+  today: Date
+}
+
+/** Calendário mensal (dom–sáb). Dia selecionado preenchido na cor do tema; hoje com contorno. */
+export function MonthCalendar({ month, selected, onChangeMonth, onSelectDay, today }: Props) {
+  const weeks = buildMonthGrid(month)
+  return (
+    <section aria-label="Calendário">
+      <div className="mb-3 flex items-center justify-center gap-2">
+        <button type="button" aria-label="Mês anterior" onClick={() => onChangeMonth(addMonths(month, -1))}
+          className="inline-flex size-11 items-center justify-center rounded-full text-fg-2 hover:bg-surface-2">
+          <ChevronLeft className="size-5" aria-hidden />
+        </button>
+        <h2 aria-live="polite" className="min-w-40 text-center font-display text-lg font-semibold">
+          {monthNames[month.getMonth()]} {month.getFullYear()}
+        </h2>
+        <button type="button" aria-label="Próximo mês" onClick={() => onChangeMonth(addMonths(month, 1))}
+          className="inline-flex size-11 items-center justify-center rounded-full text-fg-2 hover:bg-surface-2">
+          <ChevronRight className="size-5" aria-hidden />
+        </button>
+      </div>
+
+      <div role="grid" className="grid grid-cols-7 gap-y-1 text-center">
+        {weekdayInitials.map((d, i) => (
+          <div key={i} role="columnheader" aria-label={weekdayNames[i]} className="pb-1 text-xs font-medium text-fg-3">
+            {d}
+          </div>
+        ))}
+        {weeks.flat().map(({ date, inMonth }) => {
+          const isSelected = isSameDay(date, selected)
+          const isToday = isSameDay(date, today)
+          return (
+            <div key={date.toISOString()} role="gridcell" className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => onSelectDay(date)}
+                aria-pressed={isSelected}
+                aria-current={isToday ? 'date' : undefined}
+                aria-label={`${weekdayNames[date.getDay()]}, ${date.getDate()} de ${monthNames[date.getMonth()]}`}
+                className={`inline-flex size-11 items-center justify-center rounded-xl text-sm font-medium transition ${
+                  isSelected
+                    ? 'bg-accent text-on-accent'
+                    : isToday
+                      ? 'text-accent ring-1 ring-accent'
+                      : inMonth
+                        ? 'text-fg hover:bg-surface-2'
+                        : 'text-fg-3'
+                }`}>
+                {date.getDate()}
+              </button>
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}

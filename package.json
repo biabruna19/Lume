@@ -1,0 +1,19 @@
+{
+  "name": "lume",
+  "private": true,
+  "description": "LUME — Personal Life Assistant. Sua vida, em harmonia.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @lume/web",
+    "build": "npm run build -w @lume/web",
+    "lint": "npm run lint -w @lume/web",
+    "test": "npm run test -w @lume/web",
+    "typecheck": "npm run typecheck -w @lume/web"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

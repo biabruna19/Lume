@@ -1,0 +1,142 @@
+# 03 · Modelo de dados (Supabase / PostgreSQL)
+
+_Planejamento. As migrations SQL serão escritas e testadas na Etapa 2._
+
+## Convenções
+
+- `id uuid primary key default gen_random_uuid()` em todas as tabelas.
+- **Toda tabela de dados pessoais tem `user_id uuid not null references auth.users on delete cascade`**,
+  índice em `user_id` e RLS ligado com a política padrão:
+  `using (user_id = auth.uid()) with check (user_id = auth.uid())`.
+- `created_at`, `updated_at timestamptz` (trigger) e `deleted_at timestamptz` (exclusão
+  lógica, para sincronizar entre dispositivos e poder desfazer).
+- **Dinheiro:** `*_cents bigint` + `currency char(3) default 'BRL'`. Nunca `float`/`real`.
+- **Datas:** instantes em `timestamptz`. Datas "de calendário" (dia da compra, vencimento) em
+  `date`. O fuso do usuário fica em `user_preferences.timezone` (ex.: `America/Sao_Paulo`)
+  e é usado para "hoje", fechamento do mês e lembretes.
+- **Recorrência:** `recurrence_rule text` no formato RRULE (RFC 5545), compatível com Google
+  Calendar.
+- **Idempotência:** `client_id uuid` com `unique (user_id, client_id)` nas tabelas que recebem
+  escrita offline.
+- **Histórico:** tabela `audit_log` preenchida por trigger nas tabelas financeiras e de tarefas.
+
+## Entidades e relacionamentos
+
+```
+auth.users 1─1 profiles
+           1─1 user_preferences
+           1─* bank_connections 1─* accounts 1─* transactions
+           1─* accounts ─────────────1─* cards (cartão pertence a uma conta pagadora)
+           1─* cards 1─* card_statements 1─* transactions
+           1─* categories (padrão do sistema: user_id null, só leitura)
+           1─* transactions *─1 categories
+                            ─1 installment_plans 1─* transactions (cada parcela)
+                            ─1 transfer pair (transfer_group_id)
+           1─* bills (contas a pagar) ─0..1 transactions (pagamento)
+           1─* budgets *─1 categories
+           1─* monthly_reports
+           1─* task_lists 1─* tasks 1─* task_subtasks
+           1─* projects 1─* tasks
+           1─* goals 1─* goal_contributions ; goals 1─* tasks ; goals ─0..1 projects
+           1─* habits 1─* habit_logs ; routines 1─* routine_items
+           1─* calendar_events
+           1─* reminders (polimórfico: entity_type + entity_id)
+           1─* notes
+           1─* notifications ; 1─* push_subscriptions
+           1─* assistant_conversations 1─* assistant_messages
+```
+
+## Tabelas
+
+### Conta e preferências
+
+| Tabela | Campos principais |
+|---|---|
+| `profiles` | `id = auth.users.id`, `display_name`, `avatar_url` |
+| `user_preferences` | `user_id` (PK), `accent` (enum dos 7 temas), `color_mode` (`dark`/`light`/`system`), `timezone`, `currency`, `week_starts_on`, `insights_enabled bool`, `notification_settings jsonb` |
+
+> Os usuários ficam em `auth.users` (Supabase Auth). Não existe tabela `users` própria, para não
+> duplicar credenciais.
+
+### Finanças
+
+| Tabela | Campos principais |
+|---|---|
+| `bank_connections` | `provider` (`pluggy`/`belvo`), `provider_item_id`, `institution_name`, `status`, `consent_expires_at`, `last_synced_at`, `revoked_at`. **Sem senhas.** |
+| `accounts` | `name`, `kind` (`checking`,`savings`,`wallet`,`cash`,`investment`), `opening_balance_cents`, `bank_connection_id?`, `external_id?`, `archived_at` |
+| `cards` | `account_id` (conta que paga a fatura), `name`, `brand`, `last4`, `limit_cents`, `closing_day`, `due_day`, `bank_connection_id?`, `external_id?` |
+| `card_statements` ➕ | `card_id`, `period_start`, `period_end`, `closing_date`, `due_date`, `total_cents`, `paid_at?`. Fatura pelo ciclo de faturamento. |
+| `categories` | `user_id?` (null = padrão do sistema), `name`, `icon`, `color`, `kind` (`expense`/`income`), `parent_id?` |
+| `category_rules` ➕ | `user_id`, `pattern` (estabelecimento normalizado), `category_id`, `hits`. Guarda as correções do usuário para melhorar a classificação. |
+| `transactions` | ver abaixo |
+| `installment_plans` | `description`, `total_cents`, `installments_count`, `first_due_on`, `card_id?`. Gera N `transactions` com `installment_number`. A tabela `installments` da especificação vira estas parcelas. |
+| `bills` | `description`, `amount_cents`, `due_on`, `recurrence_rule?`, `category_id`, `paid_transaction_id?`, `status` |
+| `budgets` | `category_id?` (null = geral), `period` (`month`), `limit_cents`, `starts_on` |
+| `monthly_reports` | `month date` (1º dia), `snapshot jsonb` (totais, por categoria/estabelecimento/meio, comparativos), `generated_at`, `version`. **Único por (`user_id`, `month`).** |
+
+**`transactions`**
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `type` | enum | `expense`, `income`, `transfer`, `payment` (fatura), `refund` |
+| `amount_cents` | bigint | sempre positivo; o sinal vem do `type` |
+| `description`, `merchant_raw`, `merchant_normalized` | text | |
+| `category_id` | uuid? | |
+| `account_id` / `card_id` | uuid? | exatamente um preenchido (check) |
+| `card_statement_id` | uuid? | fatura a que pertence |
+| `purchase_on` | date | **data da compra** |
+| `posted_at` | timestamptz? | **processamento bancário** |
+| `due_on` | date? | **vencimento** (parcelas/contas) |
+| `paid_at` | timestamptz? | **pagamento** |
+| `installment_plan_id`, `installment_number` | | |
+| `transfer_group_id` | uuid? | liga as duas pernas de uma transferência |
+| `source` | enum | `manual`, `quick_entry`, `assistant`, `import` |
+| `raw_input` | text? | frase original ("Mc Donalds - 80 reais") |
+| `external_id`, `bank_connection_id` | | id do provedor |
+| `matched_transaction_id` | uuid? | conciliação manual ↔ importada |
+| `dedupe_hash` | text | hash(conta/cartão, data, valor, estabelecimento normalizado) |
+| `client_id` | uuid | idempotência offline |
+
+**Prevenção de duplicidade**
+1. `unique (user_id, client_id)`: o mesmo lançamento reenviado offline não duplica.
+2. `unique (bank_connection_id, external_id)`: a mesma transação importada duas vezes não duplica.
+3. **Conciliação:** ao importar, procura lançamento manual com o mesmo valor, a mesma conta
+   ou cartão, data ±3 dias e estabelecimento parecido. Se achar, liga os dois por
+   `matched_transaction_id` e o relatório conta **um só**. Na dúvida, pergunta ao usuário.
+4. **Transferências** (`type = transfer`) não entram em receita nem em despesa.
+5. Pagamento de fatura (`payment`) não é despesa: as compras do cartão já foram contadas.
+
+### Planner, agenda e metas
+
+| Tabela | Campos principais |
+|---|---|
+| `task_lists` | `name`, `color`, `icon`, `position` |
+| `tasks` | `list_id?`, `project_id?`, `goal_id?`, `title`, `notes`, `priority` (0–3), `due_on?`, `due_at?`, `recurrence_rule?`, `status`, `completed_at?`, `position`, `client_id` |
+| `task_subtasks` | `task_id`, `title`, `done`, `position` |
+| `habits` | `name`, `icon`, `frequency` (RRULE), `target_per_period`, `unit?` (ex.: copos), `reminder_time?`, `archived_at` |
+| `habit_logs` | `habit_id`, `log_date`, `value`. `unique (habit_id, log_date)` |
+| `routines` + `routine_items` ➕ | rotina com horário e tarefas associadas |
+| `calendar_events` | `title`, `kind` (`appointment`,`meeting`,`trip`,`medical`,`important_date`,`other`), `starts_at`, `ends_at`, `all_day`, `location`, `recurrence_rule?`, `external_calendar_id?` (futuro Google Calendar) |
+| `reminders` | `entity_type`, `entity_id`, `remind_at`, `channel`, `sent_at?` |
+| `goals` | `name`, `description`, `kind` (`financial`/`personal`), `target_cents?`, `target_on?`, `status`, `project_id?` |
+| `goal_contributions` ➕ | `goal_id`, `amount_cents`, `contributed_on`, `transaction_id?` |
+| `projects` | `name`, `description`, `budget_cents?`, `starts_on?`, `ends_on?`, `status` |
+| `notes` | `title?`, `body`, `pinned`, `linked_entity_type?`, `linked_entity_id?` |
+
+**Agenda sem duplicar cadastros:** contas a pagar, tarefas com horário e metas com prazo **não**
+são copiadas para `calendar_events`. A agenda é uma *view* (`agenda_items`) que une
+`calendar_events`, `tasks` (com `due_at`), `bills` (`due_on`) e `goals` (`target_on`).
+
+### Notificações, assistente e auditoria
+
+| Tabela | Campos principais |
+|---|---|
+| `notifications` | `kind`, `title`, `body`, `entity_type?`, `entity_id?`, `scheduled_for`, `sent_at?`, `read_at?` |
+| `push_subscriptions` ➕ | `endpoint`, `p256dh`, `auth`, `user_agent`, `revoked_at` |
+| `assistant_conversations` | `title`, `created_at` |
+| `assistant_messages` ➕ | `conversation_id`, `role`, `content`, `tool_calls jsonb`, `pending_action jsonb?`, `confirmed_at?` |
+| `audit_log` ➕ | `table_name`, `row_id`, `action`, `old jsonb`, `new jsonb`, `changed_at`. Usuário só lê o próprio. |
+
+➕ = tabelas além da lista da especificação, necessárias para requisitos que ela mesma descreve
+(fatura por ciclo, aprender com correções, aportes em metas, Web Push, confirmação de ações
+do assistente, histórico de alterações).
