@@ -15,6 +15,8 @@ npm run build
 Requer Node.js 22+.
 
 ## Documentação
+- [Especificação oficial](docs/conversa/ESPECIFICACAO-OFICIAL.md) e [referências visuais](docs/conversa/referencias/)
+- [Histórico da conversa de desenvolvimento](docs/conversa/HISTORICO.md)
 - [Auditoria](docs/01-auditoria.md)
 - [Arquitetura e pastas](docs/02-arquitetura.md)
 - [Banco de dados](docs/03-banco-de-dados.md)

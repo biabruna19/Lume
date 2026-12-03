@@ -1,0 +1,98 @@
+# Histórico da conversa de desenvolvimento
+
+Registro da sessão de 03/12/2026 com o assistente de código: pedidos, respostas e decisões,
+em ordem. Serve para retomar o trabalho em uma nova sessão sem perder contexto.
+
+- Especificação completa: [`ESPECIFICACAO-OFICIAL.md`](ESPECIFICACAO-OFICIAL.md)
+- Imagens de referência: [`referencias/`](referencias/)
+- Estado atual e próximos passos: [`../PROGRESSO.md`](../PROGRESSO.md) e [`../05-plano-de-execucao.md`](../05-plano-de-execucao.md)
+
+---
+
+## 1. Pedido inicial: auditoria + primeira etapa
+
+**Pedido:** ler a especificação do LUME, auditar o projeto, propor arquitetura, pastas, banco,
+riscos e plano por etapas, e então iniciar a primeira etapa (identidade visual, experiência
+mobile e estrutura). Enviada junto a prancha visual completa
+([`referencias/01-prancha-completa.webp`](referencias/01-prancha-completa.webp)).
+
+**O que foi encontrado:** o diretório estava vazio, sem nenhum repositório. Não havia código
+para preservar.
+
+**Primeira tentativa:** como só havia a imagem (que mostra telas de iPhone), foi iniciado um
+app Expo/React Native.
+
+## 2. Chegada da especificação oficial
+
+**Pedido:** a especificação oficial completa foi enviada (texto em
+[`ESPECIFICACAO-OFICIAL.md`](ESPECIFICACAO-OFICIAL.md)).
+
+**Decisão:** o esqueleto Expo foi descartado porque a especificação pede **PWA**
+(React + TypeScript + Tailwind) e proíbe apps nativos separados. Ele não continha nada da
+responsável pelo produto. O projeto foi recomeçado na stack especificada.
+
+## 3. Ajuste de layout
+
+**Pedido:** "o layout ignore o do prompt e use o da imagem que enviei de referência".
+
+**Decisão:**
+- Barra inferior como na prancha: **Início · Planner · [+] · Agenda · Perfil**.
+- **Finanças** e **Metas** acessadas pela tela inicial (cartão de saldo e atalhos).
+- A seção 4 da especificação (6 abas) fica substituída; o resto continua valendo.
+
+## 4. Entrega da Etapa 1 (fundação e identidade)
+
+- Monorepo com `apps/web` (Vite + React 19 + TypeScript + Tailwind 4 + PWA).
+- 7 temas × modo Escuro/Claro/Sistema, salvos no dispositivo.
+- Marca LUME (símbolo SVG + marca tipográfica), abertura, configuração inicial (nome, tema,
+  modo), telas Início, Planner, Agenda (calendário funcional), Finanças, Metas, Perfil.
+- Botão "+" com as 7 ações da especificação, **desabilitadas** e indicando a etapa em que
+  passam a funcionar (regra: nada de funcionalidade fictícia).
+- Documentação em `docs/01` a `docs/06`. Testes, lint e build passando.
+
+## 5. Repositório criado + identidade "sem vida"
+
+**Pedido:** repositório criado no GitHub. "A identidade estou achando muito padrão, sem vida.
+A que eu mandei ornava melhor, tente seguir mais o exemplo: coloque as linhas no fundo de
+LUME se movimentando, coloque interação, degradê de cor." Referências:
+[`02-logo-e-fundo.png`](referencias/02-logo-e-fundo.png),
+[`03-tela-abertura.png`](referencias/03-tela-abertura.png),
+[`04-tela-inicio.png`](referencias/04-tela-inicio.png).
+
+**Feito:**
+- Código enviado ao repositório (estava vazio, nada foi sobrescrito).
+- Fundo de **fios de seda animados** em canvas, que reagem ao toque e ao mouse.
+- **Logo redesenhado** (estrela alongada e inclinada, barra "/", pêssego→rosa e lilás→roxo)
+  e **interativo** (flutua, brilho pulsante, inclina com o ponteiro, faíscas ao toque).
+- **Gradientes por tema** (novo `--accent-3`; no Roxo vai de roxo a rosa) em botões, "+",
+  cartão de saldo, aba ativa e bordas.
+- Início no estilo da prancha (cartão de saldo em gradiente com fios, atalhos circulares).
+
+## 6. "Faça exatamente assim!"
+
+**Pedido:** a tela de abertura idêntica a
+[`03-tela-abertura.png`](referencias/03-tela-abertura.png).
+
+**Feito:**
+- Marca no terço superior; **superfície de onda luminosa** animada na metade de baixo
+  (roxo → rosa → coral na crista), com uma segunda onda mais fraca embaixo.
+- "harmonia." em rosa; marca em branco → lilás.
+- Link **"Entrar"** abaixo de "Começar". Até existir login (Etapa 2), ele explica que o login
+  com conta chega na próxima etapa, sem simular.
+
+## 7. Salvar a conversa
+
+**Pedido:** "salve essa conversa na nuvem". Este arquivo, a especificação e as referências
+foram salvos no repositório.
+
+---
+
+## Pendências para a próxima sessão (Etapa 2: autenticação e banco)
+
+A responsável pelo produto precisa fornecer:
+1. Projeto no **Supabase**: URL e chave `anon` (a `service_role` vai só nas variáveis de
+   ambiente da Vercel, nunca em chat ou código).
+2. Projeto na **Vercel** ligado ao repositório.
+3. Forma de login: **e-mail e senha**, **link mágico por e-mail**, ou os dois.
+
+> ⚠️ Este repositório está **público**. Não coloque chaves, senhas nem dados pessoais nele.
