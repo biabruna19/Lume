@@ -141,6 +141,14 @@ aberto: a rede deste ambiente bloqueia o chatgpt.com.
 
 ---
 
+## 13. "Perfeito, só sature mais o fundo" → "ótimo, vamos para os próximos passos"
+
+A abertura foi aprovada. A identidade foi levada a todas as telas, e o lançamento rápido passou
+a salvar de verdade (neste aparelho, até a conta existir). Detalhes em
+[`../PROGRESSO.md`](../PROGRESSO.md), Etapa 1.8.
+
+---
+
 ## Pendências para a próxima sessão (Etapa 2: autenticação e banco)
 
 A responsável pelo produto precisa fornecer:

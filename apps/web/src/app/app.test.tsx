@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
+import { TX_STORAGE_KEY } from '@/features/finance/transactions-store'
 import { PreferencesProvider } from '@/features/preferences/preferences-context'
 import { STORAGE_KEY } from '@/features/preferences/preferences-storage'
 
@@ -58,11 +59,24 @@ describe('app configurado', () => {
     expect(document.documentElement.dataset.mode).toBe('light')
   })
 
-  it('o botão de ação rápida abre a folha com ações ainda desabilitadas', async () => {
+  it('a ação rápida registra despesa; o que ainda não existe fica desabilitado', async () => {
     setup()
     renderAt('/')
     fireEvent.click(await screen.findByRole('button', { name: 'Ação rápida' }))
-    expect(screen.getByRole('button', { name: /Registrar despesa/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Criar tarefa/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Registrar despesa/ })).toBeEnabled()
+  })
+
+  it('lançamento rápido no Início salva a despesa e atualiza o saldo', async () => {
+    setup()
+    renderAt('/')
+    const input = (await screen.findAllByPlaceholderText(/Mc Donalds/))[0]
+    fireEvent.change(input, { target: { value: 'Mc Donalds - 80 reais' } })
+    fireEvent.submit(input.closest('form')!)
+    const saved = JSON.parse(localStorage.getItem(TX_STORAGE_KEY)!)
+    expect(saved).toHaveLength(1)
+    expect(saved[0]).toMatchObject({ amountCents: 8000, type: 'expense', category: 'Alimentação' })
+    expect(await screen.findByText(/-R\$\s*80,00/)).toBeInTheDocument()
   })
 
   it('não volta para a abertura depois do onboarding', async () => {

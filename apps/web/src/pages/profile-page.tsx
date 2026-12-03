@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { LumeMark } from '@/components/brand/lume-mark'
+import { LumeLogo } from '@/components/visual/LumeLogo'
 import { Card } from '@/components/ui/card'
 import { PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { usePreferences } from '@/features/preferences/use-preferences'
@@ -19,22 +19,22 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pt-5 lg:pt-2">
       <PageHeader title="Perfil" />
 
       <Card className="flex items-center gap-4">
-        <span aria-hidden className="inline-flex size-14 items-center justify-center rounded-full bg-accent-soft font-display text-xl font-semibold text-accent">
+        <span aria-hidden className="inline-flex size-14 items-center justify-center rounded-full lume-grad-button text-xl font-semibold text-white">
           {initial}
         </span>
         <label className="min-w-0 flex-1">
-          <span className="block text-[11px] font-semibold uppercase tracking-wider text-fg-3">Nome</span>
+          <span className="block text-lume-aux font-medium uppercase tracking-[0.08em] text-fg-3">Nome</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             onBlur={saveName}
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             maxLength={40}
-            className="w-full bg-transparent font-display text-lg font-medium text-fg focus:outline-none"
+            className="w-full bg-transparent text-lume-section font-semibold text-fg focus:outline-none"
           />
         </label>
       </Card>
@@ -51,8 +51,8 @@ export function ProfilePage() {
         <ColorModePicker />
       </section>
 
-      <footer className="flex flex-col items-center gap-2 pt-4 text-sm text-fg-3">
-        <LumeMark size={28} />
+      <footer className="flex flex-col items-center gap-2 pt-4 text-lume-aux text-fg-3">
+        <LumeLogo size="sm" layout="inline" />
         <p>LUME {__APP_VERSION__} · Preferências salvas neste dispositivo.</p>
       </footer>
     </div>

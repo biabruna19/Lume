@@ -1,0 +1,64 @@
+import type { Transaction } from './transactions-store'
+
+/** Tudo em centavos inteiros (soma de inteiros não perde precisão). */
+const signed = (t: Transaction) => (t.type === 'income' ? t.amountCents : -t.amountCents)
+
+export function balanceCents(txs: Transaction[], until?: Date): number {
+  return txs.filter((t) => !until || new Date(t.occurredAt) < until).reduce((s, t) => s + signed(t), 0)
+}
+
+export type Period = { from: Date; to: Date } // [from, to)
+
+export function monthPeriod(ref: Date, offset = 0): Period {
+  return { from: new Date(ref.getFullYear(), ref.getMonth() + offset, 1), to: new Date(ref.getFullYear(), ref.getMonth() + offset + 1, 1) }
+}
+export function yearPeriod(ref: Date): Period {
+  return { from: new Date(ref.getFullYear(), 0, 1), to: new Date(ref.getFullYear() + 1, 0, 1) }
+}
+
+export function inPeriod(txs: Transaction[], p: Period) {
+  return txs.filter((t) => {
+    const d = new Date(t.occurredAt)
+    return d >= p.from && d < p.to
+  })
+}
+
+/** Gastos do período por categoria, do maior para o menor, com percentual inteiro que soma 100. */
+export function spendingByCategory(txs: Transaction[], p: Period) {
+  const totals = new Map<string, number>()
+  for (const t of inPeriod(txs, p)) if (t.type === 'expense') totals.set(t.category, (totals.get(t.category) ?? 0) + t.amountCents)
+  const total = [...totals.values()].reduce((a, b) => a + b, 0)
+  const rows = [...totals.entries()].map(([category, cents]) => ({ category, cents })).sort((a, b) => b.cents - a.cents)
+  // percentuais por maiores restos (inteiros, somando 100)
+  const raw = rows.map((r) => (total ? (r.cents * 100) / total : 0))
+  const pct = raw.map(Math.floor)
+  let left = total ? 100 - pct.reduce((a, b) => a + b, 0) : 0
+  raw
+    .map((v, i) => [v - Math.floor(v), i] as const)
+    .sort((a, b) => b[0] - a[0])
+    .forEach(([, i]) => {
+      if (left > 0) {
+        pct[i] += 1
+        left -= 1
+      }
+    })
+  return { totalCents: total, rows: rows.map((r, i) => ({ ...r, pct: pct[i] })) }
+}
+
+/** Gastos de cada um dos últimos `n` meses (o último é o mês atual). */
+export function monthlyExpenses(txs: Transaction[], ref: Date, n = 8): number[] {
+  return Array.from({ length: n }, (_, i) =>
+    inPeriod(txs, monthPeriod(ref, i - n + 1)).reduce((s, t) => s + (t.type === 'expense' ? t.amountCents : 0), 0),
+  )
+}
+
+/**
+ * Variação do saldo neste mês em relação ao saldo no fim do mês passado,
+ * em pontos percentuais inteiros. `null` quando não há base de comparação.
+ */
+export function balanceTrendPct(txs: Transaction[], ref: Date): number | null {
+  const base = balanceCents(txs, monthPeriod(ref).from)
+  if (base <= 0) return null
+  const now = balanceCents(txs)
+  return Math.round(((now - base) * 100) / base)
+}

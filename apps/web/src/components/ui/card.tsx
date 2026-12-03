@@ -1,6 +1,6 @@
-import type { HTMLAttributes } from 'react'
+import { LumeSurface } from '@/components/visual/LumeSurface'
 
-/** Card escuro liso (grafite), como na prancha. */
-export function Card({ className = '', ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={`rounded-[1.15rem] border border-line bg-surface p-4 ${className}`} {...rest} />
+/** Cartão padrão do app (alias de LumeSurface "plain"). */
+export function Card({ className = '', ...rest }: React.HTMLAttributes<HTMLDivElement>) {
+  return <LumeSurface className={`p-4 ${className}`} {...rest} />
 }

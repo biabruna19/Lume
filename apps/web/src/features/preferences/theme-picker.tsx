@@ -22,14 +22,14 @@ export function AccentPicker() {
             onClick={() => update({ accent: name })}
             className="flex flex-col items-center gap-1 rounded-2xl p-1 text-center">
             <span
-              className={`flex size-16 items-center justify-center rounded-2xl ${
-                selected ? 'ring-2 ring-fg ring-offset-2 ring-offset-surface' : ''
+              className={`flex size-16 items-center justify-center rounded-[var(--lume-radius-md)] ${
+                selected ? 'ring-2 ring-accent-2 ring-offset-2 ring-offset-surface shadow-[var(--lume-shadow-glow)]' : ''
               }`}
               style={{ backgroundImage: `linear-gradient(135deg, ${t.swatch[0]}, ${t.swatch[1]})` }}>
               {selected ? <Check className={`size-6 ${darkCheck ? 'text-[#17151F]' : 'text-white'}`} strokeWidth={2.6} /> : null}
             </span>
-            <span className="text-sm font-medium leading-tight">{t.label}</span>
-            <span className="text-xs leading-tight text-fg-2">({t.meaning})</span>
+            <span className="text-lume-body font-medium leading-tight">{t.label}</span>
+            <span className="text-lume-aux leading-tight text-fg-2">({t.meaning})</span>
           </button>
         )
       })}
@@ -47,7 +47,7 @@ const modes: { value: ColorModePreference; label: string; icon: LucideIcon }[] =
 export function ColorModePicker() {
   const { preferences, update } = usePreferences()
   return (
-    <div role="radiogroup" aria-label="Modo de cor" className="flex gap-1 rounded-full border border-line bg-surface-2 p-1">
+    <div role="radiogroup" aria-label="Modo de cor" className="flex gap-1 rounded-full border border-line bg-surface p-1">
       {modes.map(({ value, label, icon: Icon }) => {
         const selected = preferences.colorMode === value
         return (
@@ -57,10 +57,10 @@ export function ColorModePicker() {
             role="radio"
             aria-checked={selected}
             onClick={() => update({ colorMode: value })}
-            className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border text-sm font-medium transition ${
-              selected ? 'border-accent-line bg-accent-soft text-fg' : 'border-transparent text-fg-2'
+            className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border text-lume-body font-medium transition ${
+              selected ? 'border-transparent bg-accent text-on-accent shadow-[var(--lume-shadow-glow)]' : 'border-transparent text-fg-2'
             }`}>
-            <Icon className={`size-[18px] ${selected ? 'text-accent' : ''}`} strokeWidth={1.8} aria-hidden />
+            <Icon className={`size-[18px] ${''}`} strokeWidth={1.8} aria-hidden />
             {label}
           </button>
         )

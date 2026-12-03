@@ -5,27 +5,27 @@
  * aprovados, substituem os tokens antigos do app inteiro.
  */
 :root {
-  /* Paleta */
-  --lume-black: #09090d;
-  --lume-black-2: #100d18;
+  /* Paleta — ligada ao tema ativo (Roxo = paleta oficial do LUME) e ao modo */
+  --lume-black: var(--bg);
+  --lume-black-2: var(--surface);
   --lume-black-deep: #020006; /* preto da abertura (medido na prancha) */
-  --lume-graphite: #17151f;
-  --lume-graphite-2: #24202e;
-  --lume-purple: #8b2cf5;
-  --lume-violet: #a855f7;
-  --lume-violet-light: #c9a7ff;
-  --lume-magenta: #e83eaa;
-  --lume-coral: #ff795f;
+  --lume-graphite: var(--surface-2);
+  --lume-graphite-2: var(--surface-3);
+  --lume-purple: var(--accent);
+  --lume-violet: var(--accent-mid);
+  --lume-violet-light: var(--accent-2);
+  --lume-magenta: var(--accent-3);
+  --lume-coral: var(--accent-4);
   --lume-white: #ffffff;
-  --lume-text-2: #aaa4b5;
-  --lume-text-3: #6f6a7b;
-  --lume-link: #d48fe4; /* "Entrar" (medido na prancha) */
+  --lume-text-2: var(--fg-2);
+  --lume-text-3: var(--fg-3);
+  --lume-link: #d48fe4; /* "Entrar" da abertura (medido na prancha; a abertura é sempre escura) */
 
   /* Superfícies (o preto domina; cartões só um tom acima) */
-  --lume-surface: color-mix(in oklab, var(--lume-black-2) 88%, var(--lume-graphite));
+  --lume-surface: var(--surface);
   --lume-surface-raised: var(--lume-graphite);
-  --lume-border: rgb(255 255 255 / 0.06);
-  --lume-border-strong: rgb(255 255 255 / 0.11);
+  --lume-border: var(--line);
+  --lume-border-strong: var(--line-strong);
 
   /* Raios (escala 4px) */
   --lume-radius-sm: 0.75rem; /* 12px: chips, checkboxes grandes */
@@ -66,4 +66,8 @@
   --lume-chart-3: #f2b48c; /* Transporte */
   --lume-chart-4: #5b7cff; /* Lazer */
   --lume-chart-5: #c04cf0; /* Outros */
+  --lume-chart-6: #34d399; /* Saúde */
+  --lume-chart-7: #a855f7; /* Educação */
+  --lume-chart-8: #f59e0b; /* Compras */
+  --lume-chart-income: #5eead4; /* entradas */
 }

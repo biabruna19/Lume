@@ -24,10 +24,10 @@
     radial-gradient(80% 120% at 100% 0%, color-mix(in oklab, var(--lume-coral) 55%, transparent) 0%, transparent 60%),
     radial-gradient(60% 90% at 70% 10%, color-mix(in oklab, var(--lume-magenta) 35%, transparent) 0%, transparent 70%),
     radial-gradient(90% 140% at 0% 0%, color-mix(in oklab, var(--lume-purple) 75%, #000) 0%, transparent 70%),
-    linear-gradient(160deg, #24104a 0%, #170a2c 60%, #1d0b2a 100%);
+    linear-gradient(160deg, color-mix(in oklab, var(--lume-purple) 32%, #0b0614) 0%, color-mix(in oklab, var(--lume-purple) 18%, #0b0614) 60%, color-mix(in oklab, var(--lume-magenta) 16%, #0b0614) 100%);
   /* cartão de evento: violeta sem coral */
   --lume-grad-event: radial-gradient(90% 160% at 0% 50%, color-mix(in oklab, var(--lume-purple) 70%, transparent) 0%, transparent 75%),
-    linear-gradient(100deg, #3a1580 0%, #2a0f5c 100%);
+    linear-gradient(100deg, color-mix(in oklab, var(--lume-purple) 55%, #0b0614) 0%, color-mix(in oklab, var(--lume-purple) 38%, #0b0614) 100%);
   /* texto: "harmonia." e destaques */
   --lume-grad-text-warm: linear-gradient(90deg, #f28c8a, #e9707f);
   --lume-grad-text-mark: linear-gradient(180deg, #f6f2fa, #cfc3de);

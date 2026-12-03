@@ -1,63 +1,105 @@
 import { ReceiptText } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import { EmptyState } from '@/components/ui/empty-state'
 import { PageHeader, SectionTitle } from '@/components/ui/page-header'
+import { LumeSurface } from '@/components/visual/LumeSurface'
+import { categoryInfo } from '@/features/finance/categories'
+import { PeriodTabs } from '@/features/finance/period-tabs'
+import type { PeriodName } from '@/features/finance/periods'
+import { QuickEntry } from '@/features/finance/quick-entry'
+import { inPeriod, monthPeriod, spendingByCategory, yearPeriod, type Period } from '@/features/finance/selectors'
+import { SpendingDonut } from '@/features/finance/spending-donut'
+import { TransactionRow } from '@/features/finance/transaction-row'
+import { transactionsStore, useTransactions } from '@/features/finance/transactions-store'
 import { formatCents } from '@/lib/money'
 
-const periods = ['Mensal', 'Anual', 'Personalizado'] as const
-type Period = (typeof periods)[number]
-const periodLabel: Record<Period, string> = { Mensal: 'Gastos no mês', Anual: 'Gastos no ano', Personalizado: 'Gastos no período' }
+const caption: Record<PeriodName, string> = { Mensal: 'Gastos no mês', Anual: 'Gastos no ano', Personalizado: 'Gastos no período' }
 
-/**
- * Finanças (prancha): período, gráfico de rosca e últimas transações.
- * Sem lançamentos (Etapa 4) o total é R$ 0,00 e a rosca fica vazia;
- * o gráfico por categoria e o período personalizado completo chegam na Etapa 5.
- */
+const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const parseDay = (s: string) => {
+  const [y, m, d] = s.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+/** Finanças (prancha): período, rosca por categoria, lançamento e transações do período. */
 export function FinancesPage() {
-  const [period, setPeriod] = useState<Period>('Mensal')
-  const totalCents = 0
+  const txs = useTransactions()
+  const [today] = useState(() => new Date())
+  const [name, setName] = useState<PeriodName>('Mensal')
+  const [from, setFrom] = useState(() => isoDay(monthPeriod(today).from))
+  const [to, setTo] = useState(() => isoDay(today))
+
+  const period: Period = useMemo(() => {
+    if (name === 'Mensal') return monthPeriod(today)
+    if (name === 'Anual') return yearPeriod(today)
+    const a = parseDay(from)
+    const b = parseDay(to)
+    const [lo, hi] = a <= b ? [a, b] : [b, a]
+    return { from: lo, to: new Date(hi.getFullYear(), hi.getMonth(), hi.getDate() + 1) }
+  }, [name, from, to, today])
+
+  const spending = spendingByCategory(txs, period)
+  const list = inPeriod(txs, period)
+  const incomeCents = list.reduce((s, t) => s + (t.type === 'income' ? t.amountCents : 0), 0)
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Finanças" />
+    <div className="space-y-6 pt-5 lg:pt-2">
+      <PageHeader title="Finanças" subtitle="Seus gastos, organizados por categoria." />
 
-      <div role="tablist" aria-label="Período" className="grid grid-cols-3 gap-1 rounded-full bg-surface p-1">
-        {periods.map((p) => (
-          <button
-            key={p}
-            type="button"
-            role="tab"
-            aria-selected={period === p}
-            onClick={() => setPeriod(p)}
-            className={`min-h-10 rounded-full text-sm font-medium transition ${period === p ? 'bg-accent-2 text-bg' : 'text-fg-2 hover:text-fg'}`}>
-            {p}
-          </button>
-        ))}
-      </div>
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
+        <div className="space-y-5">
+          <PeriodTabs value={name} onChange={setName} />
+          {name === 'Personalizado' ? (
+            <div className="grid grid-cols-2 gap-3">
+              <DateField label="De" value={from} onChange={setFrom} />
+              <DateField label="Até" value={to} onChange={setTo} />
+            </div>
+          ) : null}
 
-      <section aria-label={periodLabel[period]} className="flex flex-col items-center gap-3 py-2">
-        <div className="relative grid size-52 place-items-center">
-          <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden>
-            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--surface-2)" strokeWidth="9" />
-          </svg>
-          <div className="text-center">
-            <p className="font-display text-2xl font-semibold">{formatCents(totalCents)}</p>
-            <p className="text-sm text-fg-2">{periodLabel[period]}</p>
-          </div>
+          <LumeSurface radius="lg" className="space-y-5 p-5">
+            <SpendingDonut
+              totalCents={spending.totalCents}
+              caption={caption[name]}
+              slices={spending.rows.map((r) => ({ label: r.category, pct: r.pct, color: categoryInfo(r.category).color, cents: r.cents }))}
+            />
+            {incomeCents ? (
+              <p className="border-t border-line pt-4 text-lume-body text-fg-2">
+                Entradas no período: <span className="font-medium text-[var(--lume-chart-income)]">{formatCents(incomeCents)}</span>
+              </p>
+            ) : null}
+          </LumeSurface>
         </div>
-        <p className="text-center text-sm text-fg-3">As categorias aparecem quando houver lançamentos no período.</p>
-      </section>
 
-      <section className="space-y-3">
-        <SectionTitle>Últimas transações</SectionTitle>
-        <EmptyState
-          icon={ReceiptText}
-          title="Nenhuma transação"
-          description='Registre em segundos escrevendo, por exemplo, "Mc Donalds - 80 reais".'
-          stage="Etapa 4"
-        />
-      </section>
+        <div className="space-y-6">
+          <section className="space-y-3">
+            <SectionTitle>Novo lançamento</SectionTitle>
+            <QuickEntry />
+          </section>
+          <section className="space-y-3">
+            <SectionTitle>Transações</SectionTitle>
+            {list.length ? (
+              <div className="space-y-2">
+                {list.map((t) => (
+                  <TransactionRow key={t.id} tx={t} onDelete={transactionsStore.remove} />
+                ))}
+              </div>
+            ) : (
+              <EmptyState icon={ReceiptText} title="Nenhuma transação no período" description='Escreva, por exemplo, "Mc Donalds - 80 reais" no campo acima.' />
+            )}
+          </section>
+        </div>
+      </div>
     </div>
+  )
+}
+
+function DateField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-lume-aux font-medium uppercase tracking-[0.08em] text-fg-3">{label}</span>
+      <input type="date" value={value} required onChange={(e) => e.target.value && onChange(e.target.value)}
+        className="block min-h-11 w-full rounded-[var(--lume-radius-md)] border border-line bg-surface px-3 text-lume-body text-fg [color-scheme:dark] in-data-[mode=light]:[color-scheme:light] focus:border-accent focus:outline-none" />
+    </label>
   )
 }

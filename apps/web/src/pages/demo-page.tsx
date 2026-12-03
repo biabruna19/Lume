@@ -1,27 +1,30 @@
-import { Bell, Heart } from 'lucide-react'
+import { Bell, Heart, Lightbulb } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 
+import { SectionTitle as SectionHeading, SeeAll } from '@/components/ui/page-header'
 import { LumeBackground } from '@/components/visual/LumeBackground'
-import {
-  AgendaRow,
-  BalanceCard,
-  EventCard,
-  NavBarPreview,
-  QuickEntry,
-  SectionHeading,
-  SeeAll,
-  Segmented,
-  Shortcuts,
-  SpendingDonut,
-  TaskRow,
-  TipCard,
-  TransactionRow,
-  WeekStrip,
-} from '@/features/design-preview/preview-parts'
+import { LumeSurface } from '@/components/visual/LumeSurface'
+import { AgendaRow } from '@/features/agenda/agenda-row'
+import { EventCard } from '@/features/agenda/event-card'
+import { MonthCalendar } from '@/features/agenda/month-calendar'
+import { BalanceCard } from '@/features/finance/balance-card'
+import { PeriodTabs } from '@/features/finance/period-tabs'
+import type { PeriodName } from '@/features/finance/periods'
+import { QuickEntry } from '@/features/finance/quick-entry'
+import { SpendingDonut } from '@/features/finance/spending-donut'
+import { TransactionRow } from '@/features/finance/transaction-row'
+import { Shortcuts } from '@/features/home/shortcuts'
+import { TaskRow } from '@/features/planner/task-row'
 import { usePreferences } from '@/features/preferences/use-preferences'
 import { WelcomeHero } from '@/features/welcome/welcome-hero'
-import { formatDayLabel } from '@/lib/dates'
+import { formatDayLabel, startOfDay } from '@/lib/dates'
+
+const demoTasks = [
+  { title: 'Estudar para a prova', meta: 'Hoje • 09:00' },
+  { title: 'Pagar conta de luz', meta: 'Hoje • 18:00' },
+  { title: 'Treino na academia', meta: 'Hoje • 20:00' },
+]
 
 /**
  * Tela de demonstração da nova identidade (para aprovação antes de levar ao app).
@@ -32,8 +35,12 @@ export function DemoPage() {
   const navigate = useNavigate()
   const { preferences } = usePreferences()
   const name = preferences.displayName.split(' ')[0] || 'Beatriz'
-  const [period, setPeriod] = useState<'Mensal' | 'Anual' | 'Personalizado'>('Mensal')
-  const [today] = useState(() => new Date())
+  const [period, setPeriod] = useState<PeriodName>('Mensal')
+  const [today] = useState(() => startOfDay(new Date()))
+  const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1))
+  const [selected, setSelected] = useState(today)
+  const [done, setDone] = useState<boolean[]>([false, false, true])
+  const [hidden, setHidden] = useState(false)
   const entryRef = useRef<HTMLInputElement>(null)
   const focusEntry = () => {
     entryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -41,7 +48,7 @@ export function DemoPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[var(--lume-black)] font-sans text-white antialiased">
+    <div className="min-h-dvh bg-[var(--lume-black)] font-sans text-fg antialiased">
       {/* ——— 1. Abertura: a mesma da tela real do app ——— */}
       <WelcomeHero onStart={() => navigate('/')} />
 
@@ -67,19 +74,19 @@ export function DemoPage() {
                   </h3>
                   <p className="mt-0.5 text-lume-body text-[var(--lume-text-2)]">Que tal organizar seu dia?</p>
                 </div>
-                <span className="grid size-10 place-items-center rounded-full text-white/90" aria-hidden>
+                <span className="grid size-10 place-items-center rounded-full text-fg" aria-hidden>
                   <Bell className="size-[1.35rem]" strokeWidth={1.7} />
                 </span>
               </div>
-              <BalanceCard cents={258000} trendPct={8} />
-              <QuickEntry ref={entryRef} />
+              <BalanceCard cents={258000} trendPct={8} monthly={[180000, 210000, 160000, 240000, 190000, 220000, 205000, 227000]} hidden={hidden} onToggleHidden={() => setHidden((h) => !h)} />
+              <QuickEntry ref={entryRef} preview initialText="Mc Donalds - 80 reais" />
               <Shortcuts onAdd={focusEntry} />
               <div className="space-y-3">
                 <SectionHeading action={<SeeAll to="/planner" />}>Meu Dia</SectionHeading>
                 <div className="space-y-2">
-                  <TaskRow title="Estudar para a prova" meta="Hoje • 09:00" />
-                  <TaskRow title="Pagar conta de luz" meta="Hoje • 18:00" />
-                  <TaskRow title="Treino na academia" meta="Hoje • 20:00" defaultDone />
+                  {demoTasks.map((t, i) => (
+                    <TaskRow key={t.title} {...t} done={done[i]} onToggle={() => setDone((d) => d.map((v, j) => (j === i ? !v : v)))} />
+                  ))}
                 </div>
               </div>
             </Column>
@@ -87,9 +94,11 @@ export function DemoPage() {
             {/* Agenda */}
             <Column label="Agenda">
               <h3 className="text-lume-title font-semibold">Agenda</h3>
-              <WeekStrip today={today} />
+              <LumeSurface radius="lg" className="p-4">
+                <MonthCalendar month={month} selected={selected} onChangeMonth={setMonth} onSelectDay={setSelected} today={today} />
+              </LumeSurface>
               <div className="space-y-3">
-                <SectionHeading>{formatDayLabel(today, today)}</SectionHeading>
+                <SectionHeading>{formatDayLabel(selected, today)}</SectionHeading>
                 <div className="space-y-2">
                   <AgendaRow time="09:00" title="Trabalho" />
                   <AgendaRow time="15:00" title="Faculdade" />
@@ -97,16 +106,12 @@ export function DemoPage() {
                 </div>
               </div>
               <EventCard title="Próximos eventos" subtitle="Viagem para Gramado" />
-              <div className="space-y-3">
-                <SectionHeading>Navegação</SectionHeading>
-                <NavBarPreview onPlus={focusEntry} />
-              </div>
             </Column>
 
             {/* Finanças */}
             <Column label="Finanças" className="md:col-span-2 xl:col-span-1">
               <h3 className="text-lume-title font-semibold">Finanças</h3>
-              <Segmented value={period} onChange={setPeriod} />
+              <PeriodTabs value={period} onChange={setPeriod} />
               <SpendingDonut
                 totalCents={227000}
                 caption={period === 'Mensal' ? 'Gastos no mês' : period === 'Anual' ? 'Gastos no ano' : 'Gastos no período'}
@@ -118,12 +123,15 @@ export function DemoPage() {
                   { label: 'Outros', pct: 10, color: 'var(--lume-chart-5)' },
                 ]}
               />
-              <TipCard>
-                Você pode economizar <span className="font-medium text-[var(--lume-coral)]">R$ 150</span> este mês!
-              </TipCard>
+              <LumeSurface radius="md" className="flex items-start gap-3 px-4 py-3">
+                <Lightbulb className="mt-0.5 size-5 shrink-0 text-accent-4" strokeWidth={1.7} aria-hidden />
+                <p className="text-lume-body">
+                  Você pode economizar <span className="font-medium text-accent-4">R$ 150</span> este mês!
+                </p>
+              </LumeSurface>
               <div className="space-y-3">
                 <SectionHeading action={<SeeAll to="/financas" label="Ver todas" />}>Últimas transações</SectionHeading>
-                <TransactionRow name="Mc Donald's" cents={8000} category="Alimentação" date="03/12" />
+                <TransactionRow tx={{ id: 'demo', description: "Mc Donald's", amountCents: 8000, type: 'expense', category: 'Alimentação', occurredAt: today.toISOString() }} />
               </div>
             </Column>
           </div>

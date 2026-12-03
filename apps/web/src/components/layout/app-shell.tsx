@@ -1,26 +1,34 @@
 import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 
+import { LumeBackground } from '@/components/visual/LumeBackground'
+
 import { BottomNav } from './bottom-nav'
 import { QuickAddSheet } from './quick-add-sheet'
+import { SideNav } from './side-nav'
 
 /**
- * Moldura das áreas principais (layout da prancha): fundo preto liso, conteúdo
- * em coluna (celular primeiro, centralizado no computador), transição suave
- * entre telas e barra inferior com o botão de ação rápida.
+ * Moldura das áreas principais.
+ * Celular/tablet: coluna única + barra inferior. Computador: navegação lateral
+ * e conteúdo mais largo. No modo escuro, a onda ambiente discreta fica na base.
  */
 export function AppShell() {
-  const [quickAddOpen, setQuickAddOpen] = useState(false)
+  const [quickAdd, setQuickAdd] = useState<{ open: boolean; mode?: 'expense' | 'income' }>({ open: false })
   const { pathname } = useLocation()
+  const openQuickAdd = (mode?: 'expense' | 'income') => setQuickAdd({ open: true, mode })
   return (
-    <div className="min-h-dvh bg-bg pt-safe">
-      <main key={pathname} className="animate-rise mx-auto w-full max-w-xl px-5 pb-[calc(7rem+env(safe-area-inset-bottom))]">
-        <Outlet context={{ openQuickAdd: () => setQuickAddOpen(true) } satisfies ShellContext} />
+    <div className="relative min-h-dvh bg-bg pt-safe lg:flex">
+      <div className="in-data-[mode=light]:hidden">
+        <LumeBackground variant="ambient" fixed />
+      </div>
+      <SideNav onQuickAdd={() => openQuickAdd()} />
+      <main key={pathname} className="animate-rise relative z-10 mx-auto w-full max-w-xl flex-1 px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] md:max-w-3xl md:px-8 lg:max-w-6xl lg:px-10 lg:pb-14 lg:pt-4">
+        <Outlet context={{ openQuickAdd } satisfies ShellContext} />
       </main>
-      <BottomNav onQuickAdd={() => setQuickAddOpen(true)} />
-      <QuickAddSheet open={quickAddOpen} onClose={() => setQuickAddOpen(false)} />
+      <BottomNav onQuickAdd={() => openQuickAdd()} />
+      <QuickAddSheet open={quickAdd.open} initialMode={quickAdd.mode} onClose={() => setQuickAdd({ open: false })} />
     </div>
   )
 }
 
-export type ShellContext = { openQuickAdd: () => void }
+export type ShellContext = { openQuickAdd: (mode?: 'expense' | 'income') => void }

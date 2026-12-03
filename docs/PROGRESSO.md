@@ -1,5 +1,44 @@
 # Progresso do LUME
 
+## Etapa 1.8: identidade aprovada levada ao app inteiro ✅ (03/12/2026)
+
+Depois da aprovação da abertura ("perfeito"), a mesma identidade foi aplicada a todas as telas.
+
+### O que mudou
+- **Cores centralizadas** (`styles/index.css`, `theme.css`, `gradients.css`): fundo #09090D,
+  superfícies #100D18 / #17151F / #24202E, texto secundário #AAA4B5. O tema Roxo usa
+  #8B2CF5 → #A855F7 → #C9A7FF → #E83EAA → #FF795F. Os outros 6 temas e o modo claro seguem
+  as mesmas variáveis; nenhum componente tem cor solta.
+- **Navegação**: barra inferior no celular/tablet (Início · Planner · [+] · Agenda · Perfil) e
+  **barra lateral** no computador, com logo e botão "Lançar".
+- **Fundo**: ondas SVG discretas (`LumeBackground variant="ambient"`) atrás de todas as telas
+  do modo escuro.
+- **Início**: saudação, cartão de saldo, **lançamento rápido** ("Mc Donalds - 80 reais"),
+  atalhos, últimas transações, Meu Dia, compromissos, metas e sugestões. No computador, duas
+  colunas.
+- **Finanças**: Mensal / Anual / **Personalizado** (com datas de/até), rosca por categoria com
+  valores, entradas do período, lançamento e lista com exclusão.
+- **Agenda**: calendário no novo estilo + cartão "Próximos eventos".
+- **Planner, Metas, Perfil, Configuração inicial**: novos estilos e tamanhos de texto.
+- **Ação rápida [+]**: "Registrar despesa" e "Registrar entrada" já funcionam; as outras ações
+  continuam desabilitadas com a etapa em que chegam.
+- **/demo** (só em desenvolvimento/prévia) agora usa os componentes reais com valores de exemplo.
+- Removidos componentes antigos sem uso (`silk-waves`, `flowing-lines`, `brand-backdrop`,
+  `lume-wordmark`, `preview-parts`).
+
+### Dados reais, sem conta ainda
+- Os lançamentos ficam **salvos neste aparelho** (`lume.transactions.v1`) até a Etapa 2.
+  Cada um já tem um id (UUID) para ser sincronizado com o banco depois.
+- Valores sempre em **centavos inteiros**; percentuais por categoria somam 100 sem arredondar
+  com float.
+- Saldo, gráfico, tendência e sugestões são calculados dos lançamentos. Sem lançamentos,
+  aparecem estados vazios (nada de valores inventados).
+
+### Resultados
+- `tsc -b`: sem erros · `oxlint`: 0 avisos · `vitest`: 26/26 · `vite build`: ok (sem `/demo`).
+- Capturas em 390×844, 768×1024 e 1440×900 (escuro) e 390×844 (claro): Início, Finanças,
+  Agenda, Planner e Perfil, com lançamentos feitos pela própria interface. Nenhum erro no console.
+
 ## Etapa 1.7: abertura híbrida, com textura da prancha e vetor (opção C) ✅ (03/12/2026)
 
 Pedido: "não está igual, qual a dificuldade??". Foram apresentadas três opções e escolhida a **C**:

@@ -21,7 +21,7 @@ export function MonthCalendar({ month, selected, onChangeMonth, onSelectDay, tod
           className="inline-flex size-10 items-center justify-center rounded-full text-fg-2 hover:bg-surface-2 active:scale-90">
           <ChevronLeft className="size-5" aria-hidden />
         </button>
-        <h2 aria-live="polite" className="rounded-full bg-surface px-5 py-2 text-center font-display text-base font-semibold">
+        <h2 aria-live="polite" className="rounded-full border border-line bg-surface px-5 py-2 text-center text-lume-card font-semibold">
           {monthNames[month.getMonth()]} <span className="font-normal text-fg-2">{month.getFullYear()}</span>
         </h2>
         <button type="button" aria-label="Próximo mês" onClick={() => onChangeMonth(addMonths(month, 1))}
@@ -32,7 +32,7 @@ export function MonthCalendar({ month, selected, onChangeMonth, onSelectDay, tod
 
       <div role="grid" className="grid grid-cols-7 gap-y-1 text-center">
         {weekdayInitials.map((d, i) => (
-          <div key={i} role="columnheader" aria-label={weekdayNames[i]} className="pb-1 text-xs font-medium text-fg-3">
+          <div key={i} role="columnheader" aria-label={weekdayNames[i]} className="pb-1 text-lume-aux font-medium text-fg-3">
             {d}
           </div>
         ))}
@@ -47,11 +47,11 @@ export function MonthCalendar({ month, selected, onChangeMonth, onSelectDay, tod
                 aria-pressed={isSelected}
                 aria-current={isToday ? 'date' : undefined}
                 aria-label={`${weekdayNames[date.getDay()]}, ${date.getDate()} de ${monthNames[date.getMonth()]}`}
-                className={`inline-flex size-10 items-center justify-center rounded-[0.8rem] text-sm font-medium transition ${
+                className={`inline-flex size-10 items-center justify-center rounded-[var(--lume-radius-sm)] text-lume-body font-medium transition ${
                   isSelected
-                    ? 'bg-accent-2 text-bg font-semibold shadow-[0_4px_16px_-4px_var(--accent)]'
+                    ? 'bg-accent text-on-accent font-semibold shadow-[var(--lume-shadow-glow)]'
                     : isToday
-                      ? 'text-accent-2 ring-1 ring-accent-2/60'
+                      ? 'text-accent-2 ring-1 ring-accent-mid/60'
                       : inMonth
                         ? 'text-fg hover:bg-surface-2'
                         : 'text-fg-3'
