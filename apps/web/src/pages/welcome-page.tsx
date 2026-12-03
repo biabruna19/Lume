@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { BrandBackdrop } from '@/components/brand/brand-backdrop'
@@ -8,30 +9,51 @@ import { Button } from '@/components/ui/button'
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties
 
 /**
- * Abertura (prancha, tela 1): fios de seda animados, logo vivo e entrada em cascata.
- * O "Entrar" da prancha depende de contas (Supabase Auth) e chega na Etapa 2.
+ * Abertura, reproduzindo a prancha: marca no terço superior, superfície de
+ * onda animada na metade de baixo, "Começar" e "Entrar".
  */
 export function WelcomePage() {
   const navigate = useNavigate()
+  const [loginNotice, setLoginNotice] = useState(false)
+
   return (
     <div className="relative flex min-h-dvh select-none flex-col overflow-hidden bg-bg pt-safe">
       <BrandBackdrop />
-      <div className="relative flex flex-1 flex-col items-center justify-center gap-5 px-6">
+
+      <div className="relative flex flex-col items-center px-6 pt-[9dvh]">
         <div className="animate-rise" style={delay(0)}>
-          <InteractiveMark size={136} />
+          <InteractiveMark size={116} />
         </div>
-        <div className="animate-rise" style={delay(180)}>
-          <LumeWordmark className="text-[4.25rem]" />
+        <div className="animate-rise mt-2" style={delay(160)}>
+          <LumeWordmark className="text-[3.8rem]" />
         </div>
-        <div className="animate-rise" style={delay(320)}>
-          <LumeTagline className="text-xl" />
+        <div className="animate-rise mt-3" style={delay(300)}>
+          <LumeTagline className="text-[1.3rem]" />
         </div>
       </div>
+
+      <div className="flex-1" />
+
       <div
-        className="animate-rise relative mx-auto w-full max-w-sm space-y-4 px-6 pb-[calc(2.5rem+env(safe-area-inset-bottom))]"
-        style={delay(520)}>
-        <p className="text-center text-sm tracking-wide text-fg-2">Planeje. Organize. Realize.</p>
+        className="animate-rise relative mx-auto flex w-full max-w-sm flex-col items-center gap-3 px-7 pb-[calc(1.75rem+env(safe-area-inset-bottom))]"
+        style={delay(480)}>
         <Button onClick={() => navigate('/configurar')}>Começar</Button>
+        {/*
+          Login com conta existente depende do Supabase Auth (Etapa 2).
+          Até lá, "Entrar" explica isso em vez de simular um login.
+        */}
+        <button
+          type="button"
+          onClick={() => setLoginNotice((v) => !v)}
+          aria-expanded={loginNotice}
+          className="text-accent-gradient min-h-11 px-4 text-[0.95rem] font-medium">
+          Entrar
+        </button>
+        {loginNotice ? (
+          <p role="status" className="animate-fade-in -mt-2 text-center text-sm text-fg-2">
+            O login com conta chega na próxima etapa. Por enquanto, toque em <b className="text-fg">Começar</b>.
+          </p>
+        ) : null}
       </div>
     </div>
   )

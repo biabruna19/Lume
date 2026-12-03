@@ -1,5 +1,20 @@
 # Progresso do LUME
 
+## Etapa 1.2: abertura idêntica à prancha ✅ (03/12/2026)
+
+Pedido: "faça exatamente assim" (imagem da tela de abertura).
+- Composição da prancha: logo, LUME e slogan no terço superior, sobre preto.
+- Fundo novo (`SilkWaves` preset `welcome`): **superfície de onda** luminosa na metade de baixo,
+  roxo à esquerda → rosa → coral na crista à direita, com fios animados, crista brilhante e
+  uma segunda onda mais fraca embaixo. O preenchimento combina gradiente horizontal (cor) e
+  vertical (esmaecimento) numa camada própria do canvas.
+- Marca em branco → lilás; "harmonia." (com o ponto) em rosa.
+- **"Entrar"** abaixo do botão, como na prancha. Até o login existir (Etapa 2), ao tocar ele
+  explica que o login com conta chega na próxima etapa. Não simula login.
+- Removido "Planeje. Organize. Realize." (não está na prancha).
+- Correção: o comprimento das ondas agora pode ser medido pela largura da tela; antes, no
+  celular, só o primeiro terço do gradiente e da curva aparecia.
+
 ## Etapa 1.1: identidade com mais vida ✅ (03/12/2026)
 
 Pedido: a identidade estava "padrão, sem vida". Refeita seguindo mais de perto a prancha.

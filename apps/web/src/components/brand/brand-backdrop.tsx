@@ -1,23 +1,31 @@
 import { SilkWaves } from './silk-waves'
 
 /**
- * Fundo da abertura: auroras que derivam devagar + fios de seda animados
- * (cores do tema). Decorativo; não recebe foco nem é lido por leitor de tela.
+ * Fundo da abertura, como na prancha: preto em cima e, na metade de baixo,
+ * uma superfície de onda luminosa (roxo → rosa → coral) com fios animados.
+ * Cores do tema; decorativo (sem foco, oculto para leitor de tela).
  */
 export function BrandBackdrop() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* brilho difuso atrás da onda */}
       <div
-        className="animate-drift absolute -left-1/4 top-[-10%] h-[60%] w-[90%] rounded-full blur-3xl"
-        style={{ background: 'radial-gradient(closest-side, color-mix(in oklab, var(--accent) 38%, transparent), transparent)', opacity: 'var(--glow-strength)' }}
+        className="animate-drift absolute -left-1/4 bottom-[8%] h-[45%] w-[150%] rounded-full blur-3xl"
+        style={{
+          background:
+            'radial-gradient(closest-side, color-mix(in oklab, var(--accent) 30%, transparent), transparent)',
+          opacity: 'var(--glow-strength)',
+        }}
       />
       <div
-        className="animate-drift absolute -right-1/4 bottom-[-12%] h-[55%] w-[95%] rounded-full blur-3xl [animation-delay:-7s]"
-        style={{ background: 'radial-gradient(closest-side, color-mix(in oklab, var(--accent-3) 30%, transparent), transparent)', opacity: 'var(--glow-strength)' }}
+        className="animate-drift absolute -right-1/3 bottom-[18%] h-[35%] w-[90%] rounded-full blur-3xl [animation-delay:-6s]"
+        style={{
+          background:
+            'radial-gradient(closest-side, color-mix(in oklab, var(--accent-3) 32%, transparent), transparent)',
+          opacity: 'var(--glow-strength)',
+        }}
       />
-      <SilkWaves variant="hero" className="absolute inset-0" />
-      {/* vinheta para manter o texto legível */}
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 42%, transparent 30%, color-mix(in oklab, var(--bg) 55%, transparent) 100%)' }} />
+      <SilkWaves variant="welcome" className="absolute inset-0" />
     </div>
   )
 }

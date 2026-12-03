@@ -47,7 +47,7 @@ Outfit para títulos e marca; Inter para texto. Título de tela ~26px semibold. 
 
 | Elemento | Comportamento |
 |---|---|
-| **Fios de seda** (`SilkWaves`, canvas) | Feixes de linhas finas que ondulam e se torcem. Na abertura há 3 faixas (descida pela esquerda e base, como na prancha); nas telas do app, um véu discreto no topo. As cores vêm do tema (`--accent` → `--accent-3`). As linhas são atraídas pelo dedo/mouse e "vibram" ao toque. |
+| **Fios de seda** (`SilkWaves`, canvas) | Feixes de linhas finas que ondulam e se torcem. Na abertura (preset `welcome`), uma superfície de onda luminosa na metade de baixo, igual à prancha; nas telas do app, um véu discreto no topo. As cores vêm do tema (`--accent` → `--accent-3`). As linhas são atraídas pelo dedo/mouse e "vibram" ao toque. |
 | **Logo vivo** (`InteractiveMark`) | Flutua, o halo respira, inclina em 3D seguindo o ponteiro e solta faíscas ao ser tocado. |
 | **Entrada das telas** | Conteúdo sobe em cascata (`animate-rise` com `--d`), inclusive na troca de aba. |
 | **Botões em gradiente** | Halo do tema e um brilho que atravessa o botão (`shine`). |

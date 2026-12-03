@@ -26,10 +26,19 @@ type Ribbon = {
   lines: number
   alpha: number
   phase: number
+  /** preenche a área abaixo da crista com um véu em gradiente (superfície de onda) */
+  fill?: number
+  /** mede o comprimento pela largura da tela (padrão: maior dimensão) */
+  spanWidth?: boolean
 }
 
 const presets = {
-  /** Abertura: faixa descendo da esquerda + faixas na base (composição da prancha). */
+  /** Abertura da prancha: superfície de onda na metade de baixo + onda mais fraca na base. */
+  welcome: [
+    { x: -0.12, y: 0.75, angle: -9, length: 1.24, amp: 0.05, spread: 0.06, waves: 0.85, speed: 0.45, lines: 30, alpha: 0.5, phase: 3.6, fill: 1, spanWidth: true },
+    { x: -0.12, y: 0.89, angle: -3, length: 1.24, amp: 0.03, spread: 0.04, waves: 1.2, speed: -0.35, lines: 16, alpha: 0.3, phase: 1.2, fill: 0.35, spanWidth: true },
+  ],
+  /** Faixa descendo da esquerda + faixas na base. */
   hero: [
     { x: -0.12, y: 0.1, angle: 64, length: 1.3, amp: 0.06, spread: 0.1, waves: 1.05, speed: 0.35, lines: 26, alpha: 0.6, phase: 0 },
     { x: -0.1, y: 0.78, angle: -9, length: 1.35, amp: 0.055, spread: 0.085, waves: 1.3, speed: -0.28, lines: 24, alpha: 0.55, phase: 2.1 },
@@ -39,9 +48,9 @@ const presets = {
   ambient: [
     { x: -0.1, y: 0.42, angle: -7, length: 1.35, amp: 0.1, spread: 0.16, waves: 0.9, speed: 0.18, lines: 16, alpha: 0.4, phase: 1 },
   ],
-} satisfies Record<string, Ribbon[]>
+} satisfies Record<string, Ribbon[]> as Record<string, Ribbon[]>
 
-type Variant = keyof typeof presets
+type Variant = 'welcome' | 'hero' | 'ambient'
 
 type RGB = [number, number, number]
 
@@ -81,6 +90,10 @@ export function SilkWaves({
     const fpsCap = variant === 'ambient' ? 30 : 60
     const step = variant === 'ambient' ? 10 : 6
 
+    // camada auxiliar para a superfície preenchida das ondas
+    const layer = document.createElement('canvas')
+    const layerCtx = ribbons.some((r) => r.fill) ? layer.getContext('2d') : null
+
     let width = 0
     let height = 0
     let colors = { a: [139, 92, 246] as RGB, b: [236, 72, 153] as RGB, dark: true }
@@ -102,6 +115,8 @@ export function SilkWaves({
       canvas.width = Math.max(1, Math.round(width * dpr))
       canvas.height = Math.max(1, Math.round(height * dpr))
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      layer.width = canvas.width
+      layer.height = canvas.height
     }
 
     // Ponteiro suavizado + "energia" do toque que decai.
@@ -142,7 +157,7 @@ export function SilkWaves({
         const rad = (r.angle * Math.PI) / 180
         const cos = Math.cos(rad)
         const sin = Math.sin(rad)
-        const L = r.length * D
+        const L = r.length * (r.spanWidth ? width : D)
         const A = r.amp * D * (1 + pointer.energy * 0.6)
         const S = r.spread * D
         const ph = t * r.speed + r.phase
@@ -161,12 +176,14 @@ export function SilkWaves({
         ctx.rotate(rad)
 
         const mid = mix(colors.a, colors.b, 0.5)
+        const warm = mix(colors.b, [255, 138, 76], 0.45) // crista rosa → coral, como na prancha
         const grad = ctx.createLinearGradient(0, 0, L, 0)
         grad.addColorStop(0, rgba(colors.a, 0))
         grad.addColorStop(0.14, rgba(colors.a, 1))
-        grad.addColorStop(0.55, rgba(mid, 1))
-        grad.addColorStop(0.86, rgba(colors.b, 1))
-        grad.addColorStop(1, rgba(colors.b, 0))
+        grad.addColorStop(0.5, rgba(mid, 1))
+        grad.addColorStop(0.72, rgba(colors.b, 1))
+        grad.addColorStop(0.9, rgba(warm, 1))
+        grad.addColorStop(1, rgba(warm, 0))
         ctx.strokeStyle = grad
 
         const yAt = (lx: number, o: number) => {
@@ -190,6 +207,58 @@ export function SilkWaves({
             else ctx.lineTo(lx, y)
           }
           ctx.stroke()
+        }
+
+        // superfície: gradiente horizontal (roxo → rosa → coral) que some logo
+        // abaixo da crista. Desenhada numa camada à parte para combinar os dois
+        // gradientes (cor na horizontal × transparência na vertical).
+        if (r.fill && layerCtx) {
+          layerCtx.setTransform(1, 0, 0, 1, 0, 0)
+          layerCtx.clearRect(0, 0, layer.width, layer.height)
+          layerCtx.setTransform(ctx.getTransform())
+          layerCtx.globalCompositeOperation = 'source-over'
+          layerCtx.beginPath()
+          for (let lx = 0; lx <= L; lx += step * 2) {
+            const y = yAt(lx, -0.5)
+            if (lx === 0) layerCtx.moveTo(lx, y)
+            else layerCtx.lineTo(lx, y)
+          }
+          layerCtx.lineTo(L, D)
+          layerCtx.lineTo(0, D)
+          layerCtx.closePath()
+          const hgrad = layerCtx.createLinearGradient(0, 0, L, 0)
+          hgrad.addColorStop(0, rgba(colors.a, 0.35))
+          hgrad.addColorStop(0.35, rgba(colors.a, 0.85))
+          hgrad.addColorStop(0.7, rgba(colors.b, 1))
+          hgrad.addColorStop(1, rgba(warm, 0.9))
+          layerCtx.fillStyle = hgrad
+          layerCtx.fill()
+          const crest = yAt(L * 0.5, -0.5)
+          const fade = layerCtx.createLinearGradient(0, crest - A, 0, crest + D * 0.2)
+          fade.addColorStop(0, 'rgba(0,0,0,0.95)')
+          fade.addColorStop(0.3, 'rgba(0,0,0,0.5)')
+          fade.addColorStop(1, 'rgba(0,0,0,0)')
+          layerCtx.globalCompositeOperation = 'destination-in'
+          layerCtx.fillStyle = fade
+          layerCtx.fillRect(-D, -D, L + 2 * D, 3 * D)
+
+          ctx.save()
+          ctx.setTransform(1, 0, 0, 1, 0, 0)
+          ctx.globalAlpha = r.fill * modeAlpha
+          ctx.drawImage(layer, 0, 0)
+          ctx.restore()
+
+          // crista luminosa
+          ctx.lineCap = 'round'
+          ctx.globalAlpha = 0.16 * r.fill * modeAlpha
+          ctx.lineWidth = 12
+          trace(-0.5)
+          ctx.globalAlpha = 0.45 * r.fill * modeAlpha
+          ctx.lineWidth = 3
+          trace(-0.5)
+          ctx.globalAlpha = 0.95 * r.fill * modeAlpha
+          ctx.lineWidth = 1.3
+          trace(-0.5)
         }
 
         // brilho difuso do "miolo" da faixa (barato: traços largos e transparentes)
