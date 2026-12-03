@@ -63,3 +63,16 @@ describe('com contas (Supabase) ligadas', () => {
     await waitFor(() => expect(signInWithPassword).toHaveBeenCalledWith({ email: 'a@b.com', password: 'errada' }))
   })
 })
+
+describe('Continuar com o Google', () => {
+  it('enquanto não estiver ativado no Supabase, avisa em vez de abrir uma página de erro', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://exemplo.supabase.co')
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon')
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ external: { google: false, email: true } }))))
+    renderAt('/entrar')
+    fireEvent.click(await screen.findByRole('button', { name: 'Continuar com o Google' }))
+    expect(await screen.findByRole('status')).toHaveTextContent('ainda não está ativado')
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  })
+})

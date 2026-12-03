@@ -7,6 +7,7 @@ import { LumeBackground } from '@/components/visual/LumeBackground'
 import { LumeButton } from '@/components/visual/LumeButton'
 import { LumeLogo } from '@/components/visual/LumeLogo'
 import { LumeSurface } from '@/components/visual/LumeSurface'
+import { GoogleButton } from '@/features/auth/google-button'
 import { authErrorMessage } from '@/features/auth/auth-errors'
 import { useAuth } from '@/features/auth/use-auth'
 import { usePreferences } from '@/features/preferences/use-preferences'
@@ -147,6 +148,17 @@ export function AuthPage() {
             </LumeButton>
           </form>
         )}
+
+        {needsPassword && !sent ? (
+          <div className="mt-5 space-y-5">
+            <div className="flex items-center gap-3 text-lume-aux text-fg-3" aria-hidden>
+              <span className="h-px flex-1 bg-line" />
+              ou
+              <span className="h-px flex-1 bg-line" />
+            </div>
+            <GoogleButton />
+          </div>
+        ) : null}
 
         <div className="mt-6 flex flex-col items-center gap-1">
           {mode === 'entrar' ? (

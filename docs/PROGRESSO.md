@@ -13,6 +13,8 @@
   Mensagens de erro em português. A abertura passa a levar ao cadastro/login.
 - **Sincronização**: tema, modo e nome vêm da conta; lançamentos sobem e descem entre aparelhos.
   Sem internet, ficam numa fila e sobem depois, sem duplicar. Ao sair, os dados saem do aparelho.
+- **Continuar com o Google** nas telas de Entrar e Criar conta. Usa o login do Google do
+  Supabase; enquanto não estiver ativado lá, avisa que ainda não está disponível.
 - **Perfil**: cartão "Sua conta" com o e-mail, o estado da sincronização e "Sair da conta".
 - **Publicação**: `apps/web/vercel.json` (rotas do app + cabeçalhos de segurança) e
   `apps/web/.env.example`. CI no GitHub (`.github/workflows/ci.yml`): tipos, lint, testes,
@@ -23,7 +25,7 @@
 Sem `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`, o app continua só neste aparelho, como antes.
 
 ### Resultados
-- `tsc -b`: sem erros · `oxlint`: 0 avisos · `vitest`: 38/38 (inclui sincronização e fluxo
+- `tsc -b`: sem erros · `oxlint`: 0 avisos · `vitest`: 39/39 (inclui sincronização e fluxo
   com contas simulado) · `npm run test:db`: 18/18 testes de RLS no PostgreSQL 16 · build ok.
 - Capturas da tela de login/cadastro em 390×844 e 1440×900.
 

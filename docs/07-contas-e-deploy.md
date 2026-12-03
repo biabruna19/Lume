@@ -22,6 +22,17 @@ sincronizados entre aparelhos.
    (a pessoa confirma o e-mail antes de entrar).
 5. **Project Settings → API**: copie **Project URL** e a chave **anon public**.
 
+### Entrar com o Google (opcional, quando quiser ativar)
+
+O botão **Continuar com o Google** já está nas telas de Entrar e Criar conta. Enquanto o Google
+não estiver ativado, ele só avisa que ainda não está disponível (não abre página de erro).
+Para ativar:
+1. No [Google Cloud Console](https://console.cloud.google.com): **APIs e serviços → Credenciais →
+   Criar credenciais → ID do cliente OAuth** (tipo "Aplicativo da Web"). Em *URIs de
+   redirecionamento autorizados*, cole a *Callback URL* que o Supabase mostra no passo 2.
+2. No Supabase: **Authentication → Providers → Google**: ative e cole o *Client ID* e o
+   *Client Secret*. (O segredo fica só no Supabase, nunca no app.)
+
 ## 2. Vercel (publicação)
 
 1. Em [vercel.com](https://vercel.com), **Add New → Project** e importe o repositório `lume`.
@@ -45,5 +56,6 @@ Crie `apps/web/.env.local` (ele não vai para o Git) a partir de `apps/web/.env.
 | Sem internet | Lançamentos ficam na fila do aparelho e sobem quando a conexão volta. |
 | Sair | Os dados da conta são apagados deste aparelho (bom para aparelho compartilhado). |
 
-Formas de entrar disponíveis: **e-mail e senha** e **link de acesso por e-mail** (sem senha).
+Formas de entrar: **e-mail e senha**, **link de acesso por e-mail** (sem senha) e **Google**
+(depois de ativado, ver acima).
 Recuperar senha: link por e-mail que abre a tela **Nova senha**.
