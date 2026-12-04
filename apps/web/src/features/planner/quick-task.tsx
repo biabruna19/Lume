@@ -7,14 +7,14 @@ import { describeRecurrence, parseRRule } from './recurrence'
 import { openTaskEditor } from './task-editor-store'
 import { ListDot, PriorityFlag } from './task-meta'
 import { priorityLabel } from './task-style'
-import { tasksStore, useTaskLists, type Task } from './tasks-store'
+import { tasksStore, useTaskLists, type Task, type TaskInput } from './tasks-store'
 
 /**
  * Criar tarefa escrevendo ("Ligar para o banco amanhã às 15h"). Mostra como o
  * texto foi entendido antes de salvar. `defaultDue`: data usada quando o texto
  * não diz quando (ex.: na aba Hoje, hoje).
  */
-export function QuickTask({ defaultDue, autoFocus, label = 'Nova tarefa' }: { defaultDue?: Day | 'hoje'; autoFocus?: boolean; label?: string }) {
+export function QuickTask({ defaultDue, autoFocus, label = 'Nova tarefa', extra }: { defaultDue?: Day | 'hoje'; autoFocus?: boolean; label?: string; extra?: Partial<TaskInput> }) {
   const lists = useTaskLists()
   const id = useId()
   const [text, setText] = useState('')
@@ -29,7 +29,7 @@ export function QuickTask({ defaultDue, autoFocus, label = 'Nova tarefa' }: { de
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!draft) return
-    setSaved(tasksStore.add(draft))
+    setSaved(tasksStore.add({ ...draft, ...extra }))
     setText('')
   }
 

@@ -62,11 +62,12 @@ describe('app configurado', () => {
     expect(document.documentElement.dataset.mode).toBe('light')
   })
 
-  it('a ação rápida registra despesa; o que ainda não existe fica desabilitado', async () => {
+  it('a ação rápida tem todas as ações habilitadas', async () => {
     setup()
     renderAt('/')
     fireEvent.click(await screen.findByRole('button', { name: 'Ação rápida' }))
-    expect(screen.getByRole('button', { name: /Criar meta/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Criar meta/ })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /Criar projeto/ })).toBeEnabled()
     expect(screen.getByRole('button', { name: /Criar compromisso/ })).toBeEnabled()
     expect(screen.getByRole('button', { name: /Registrar despesa/ })).toBeEnabled()
     expect(screen.getByRole('button', { name: /Criar tarefa/ })).toBeEnabled()
@@ -108,6 +109,54 @@ describe('app configurado', () => {
     fireEvent.submit(input.closest('form')!)
     expect(JSON.parse(localStorage.getItem('lume.events.v1')!)[0]).toMatchObject({ title: 'Reunião', kind: 'meeting', startTime: '09:00', endTime: '10:00' })
     expect(await screen.findByRole('button', { name: 'Abrir Reunião' })).toBeInTheDocument()
+  })
+
+  it('meta financeira pela ação rápida: aporte, progresso, plano e Início', async () => {
+    setup()
+    const memory = renderAt('/')
+    fireEvent.click(await screen.findByRole('button', { name: 'Ação rápida' }))
+    fireEvent.click(screen.getByRole('button', { name: /Criar meta/ }))
+    fireEvent.change(await screen.findByLabelText('Meta'), { target: { value: 'Notebook novo' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Compra' }))
+    fireEvent.change(screen.getByLabelText(/Quanto quer juntar/), { target: { value: '5.000' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Em 1 ano' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Criar meta' }))
+
+    expect(await screen.findByRole('heading', { name: 'Notebook novo' })).toBeInTheDocument()
+    expect(memory.state.location.pathname).toMatch(/^\/metas\/.+/)
+    // 12 meses até o prazo: R$ 5.000 / 12 = 416,67 (arredonda para cima)
+    expect(screen.getByText('R$ 416,67')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByPlaceholderText(/Valor, ex/), { target: { value: '1.000' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar aporte' }))
+    expect(await screen.findByText('R$ 1.000,00 de R$ 5.000,00')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: 'Progresso de Notebook novo' })).toHaveAttribute('aria-valuenow', '20')
+
+    fireEvent.change(screen.getByPlaceholderText('Se eu guardar…'), { target: { value: '500' } })
+    expect(screen.getByText(/Em 8 meses você chega lá/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getAllByRole('link', { name: 'Início' })[0])
+    expect(await screen.findByText('Metas em andamento')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Abrir Notebook novo' })).toBeInTheDocument()
+  })
+
+  it('projeto com tarefas: criar, adicionar tarefa e concluir', async () => {
+    setup()
+    renderAt('/metas?ver=projetos')
+    fireEvent.click(await screen.findByRole('button', { name: 'Novo projeto' }))
+    fireEvent.change(await screen.findByLabelText('Projeto'), { target: { value: 'Reforma do quarto' } })
+    fireEvent.change(screen.getByLabelText('Orçamento (opcional)'), { target: { value: '2.500,00' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Criar projeto' }))
+    expect(await screen.findByRole('heading', { name: 'Reforma do quarto' })).toBeInTheDocument()
+    expect(screen.getByText(/Orçamento R\$ 2\.500,00/)).toBeInTheDocument()
+
+    const input = screen.getByPlaceholderText(/Ligar para o banco/)
+    fireEvent.change(input, { target: { value: 'Comprar tinta' } })
+    fireEvent.submit(input.closest('form')!)
+    const box = await screen.findByRole('checkbox', { name: 'Comprar tinta' })
+    expect(JSON.parse(localStorage.getItem('lume.tasks.v1')!).find((t: { title: string }) => t.title === 'Comprar tinta').projectId).toBeTruthy()
+    fireEvent.click(box)
+    expect(screen.getByRole('progressbar', { name: 'Progresso de Reforma do quarto' })).toHaveAttribute('aria-valuenow', '100')
   })
 
   it('agenda: novo compromisso pelo formulário e visão da semana', async () => {

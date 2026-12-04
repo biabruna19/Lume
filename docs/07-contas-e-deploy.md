@@ -15,8 +15,8 @@ sincronizados entre aparelhos.
    [`supabase/migrations`](../supabase/migrations), **um de cada vez e na ordem do nome**
    (`20261203000000_fundacao.sql`, `20261203010000_lancamento_rapido.sql`,
    `20261203020000_contas_e_cartoes.sql`, `20261203030000_pagamentos_e_transferencias.sql`,
-   `20261204000000_planner_tarefas.sql`, `20261204010000_habitos_rotinas_notas.sql` e
-   `20261204020000_agenda.sql`), clicando em
+   `20261204000000_planner_tarefas.sql`, `20261204010000_habitos_rotinas_notas.sql`,
+   `20261204020000_agenda.sql` e `20261204030000_metas_projetos.sql`), clicando em
    **Run** a cada um. Isso cria as tabelas, as categorias padrão e as regras de segurança.
    (Quem usa a Supabase CLI pode rodar `supabase db push`.)
 3. **Authentication → URL Configuration**:

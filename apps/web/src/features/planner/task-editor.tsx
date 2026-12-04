@@ -5,6 +5,9 @@ import { Field, SelectField } from '@/components/ui/field'
 import { Sheet } from '@/components/ui/sheet'
 import { LumeButton } from '@/components/visual/LumeButton'
 
+import { isActive } from '@/features/goals/goal-math'
+import { useGoals, useProjects } from '@/features/goals/goals-store'
+
 import { addDays, dayOf, weekday } from './days'
 import { newId } from './local-collection'
 import { describeRecurrence, everyDay, parseRRule, toRRule } from './recurrence'
@@ -34,6 +37,10 @@ function TaskForm({ task, draft, onDone }: { task?: Task; draft: Partial<TaskInp
   const [dueTime, setDueTime] = useState<string>(init.dueTime ?? '')
   const [priority, setPriority] = useState<Priority>(init.priority ?? 0)
   const [listId, setListId] = useState(init.listId ?? '')
+  const [projectId, setProjectId] = useState(init.projectId ?? '')
+  const [goalId, setGoalId] = useState(init.goalId ?? '')
+  const projects = useProjects().filter((p) => isActive(p) || p.id === projectId)
+  const goals = useGoals().filter((g) => isActive(g) || g.id === goalId)
   const [repeat, setRepeat] = useState<Repeat>(repeatOf(init.recurrence ?? null))
   const [subtasks, setSubtasks] = useState<Subtask[]>(init.subtasks ?? [])
   const [newSub, setNewSub] = useState('')
@@ -59,6 +66,8 @@ function TaskForm({ task, draft, onDone }: { task?: Task; draft: Partial<TaskInp
       title,
       notes,
       listId: listId || null,
+      projectId: projectId || null,
+      goalId: goalId || null,
       priority,
       dueOn: dueOn || null,
       dueTime: dueOn && dueTime ? dueTime : null,
@@ -128,6 +137,23 @@ function TaskForm({ task, draft, onDone }: { task?: Task; draft: Partial<TaskInp
         </SelectField>
       </div>
       {repeat !== 'none' && !dueOn ? <p className="-mt-2 text-lume-aux text-fg-3">Sem data, começa hoje.</p> : null}
+
+      {projects.length || goals.length ? (
+        <div className="grid grid-cols-2 gap-3">
+          {projects.length ? (
+            <SelectField label="Projeto" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+              <option value="">Nenhum</option>
+              {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </SelectField>
+          ) : null}
+          {goals.length ? (
+            <SelectField label="Meta" value={goalId} onChange={(e) => setGoalId(e.target.value)}>
+              <option value="">Nenhuma</option>
+              {goals.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+            </SelectField>
+          ) : null}
+        </div>
+      ) : null}
 
       <fieldset className="space-y-2">
         <legend className="mb-1.5 text-lume-body font-medium">Subtarefas {subtasks.length ? <span className="font-normal text-fg-3">({subtasks.filter((s) => s.done).length}/{subtasks.length})</span> : null}</legend>

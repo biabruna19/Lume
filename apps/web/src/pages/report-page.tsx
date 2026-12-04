@@ -1,8 +1,7 @@
-import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Target } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
-import { EmptyState } from '@/components/ui/empty-state'
 import { PageHeader } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { usePaymentMethods } from '@/features/finance/accounts-store'
@@ -11,6 +10,7 @@ import { SpendingDonut } from '@/features/finance/spending-donut'
 import { openTransactionEditor } from '@/features/finance/transaction-editor-store'
 import { TransactionRow } from '@/features/finance/transaction-row'
 import { useTransactions } from '@/features/finance/transactions-store'
+import { GoalsMonthBlock } from '@/features/goals/goals-month-block'
 import { buildMonthlyReport, monthKey, monthName, monthTitle, shiftMonth, type MonthKey } from '@/features/report/monthly-report'
 import { printAsPdf } from '@/features/report/print'
 import { Block, EvolutionBars, Muted, RankList } from '@/features/report/report-blocks'
@@ -170,7 +170,7 @@ export function ReportPage() {
           </Block>
 
           <Block title="Metas financeiras">
-            <EmptyState icon={Target} title="Metas ainda não existem" description="O progresso das suas metas entra no fechamento quando elas chegarem." stage="Etapa 8" />
+            <GoalsMonthBlock month={month} />
           </Block>
         </div>
       </div>

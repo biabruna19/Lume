@@ -1,6 +1,7 @@
 import { eventsStore } from '@/features/agenda/events-store'
 import { accountsStore } from '@/features/finance/accounts-store'
 import { categoryMemory } from '@/features/finance/category-memory'
+import { goalsStore } from '@/features/goals/goals-store'
 import { transactionsStore } from '@/features/finance/transactions-store'
 import { habitsStore } from '@/features/planner/habits'
 import { notesStore } from '@/features/planner/notes-store'
@@ -21,6 +22,7 @@ export function clearLocalAccountData() {
   routinesStore.clear()
   notesStore.clear()
   eventsStore.clear()
+  goalsStore.clear()
   try {
     localStorage.removeItem(STORAGE_KEY)
   } catch {

@@ -7,6 +7,7 @@ import { transactionsStore } from '@/features/finance/transactions-store'
 import { defaultPreferences } from '@/features/preferences/preferences-storage'
 
 import { eventsStore } from '@/features/agenda/events-store'
+import { contributionsStore, goalsStore, projectsStore } from '@/features/goals/goals-store'
 import { habitLogs, habitsStore } from '@/features/planner/habits'
 import { notesStore } from '@/features/planner/notes-store'
 import { routineLogs, routinesStore } from '@/features/planner/routines'
@@ -14,6 +15,7 @@ import { listsStore, tasksStore } from '@/features/planner/tasks-store'
 
 import { PLANNER_KEYS, type CloudAccount, type CloudApi, type CloudCard, type CloudPreferences, type CloudTask, type CloudTaskList, type CloudTransaction, type PlannerTable } from './cloud-api'
 import { syncAgenda } from './agenda-sync'
+import { syncGoals } from './goals-sync'
 import { syncPlanner, syncPlannerExtras } from './planner-sync'
 import { finishPaymentMethods, localDay, pushPaymentMethods, reconcilePreferences, syncCategoryRules, syncMonthlyReports, syncTransactions } from './sync-engine'
 
@@ -93,6 +95,9 @@ function fakeCloud() {
       for (const t of list) {
         // como o gatilho do banco: a lista precisa existir
         if (t.list_id && !taskLists.has(t.list_id)) throw new Error('lista inválida')
+        // metas e projetos precisam já estar no banco (por isso sobem antes)
+        if (t.project_id && !table('projects').has(t.project_id)) throw new Error('projeto inválido')
+        if (t.goal_id && !table('goals').has(t.goal_id)) throw new Error('meta inválida')
         // o banco devolve o horário com segundos
         tasks.set(t.id, { ...t, due_time: t.due_time ? `${t.due_time}:00` : null })
       }
@@ -106,6 +111,8 @@ function fakeCloud() {
         // como o gatilho do banco: o registro do dia precisa do hábito/rotina
         if (t === 'habit_logs' && !table('habits').has(r.habit_id as string)) throw new Error('hábito inválido')
         if (t === 'routine_logs' && !table('routines').has(r.routine_id as string)) throw new Error('rotina inválida')
+        if (t === 'goals' && r.project_id && !table('projects').has(r.project_id as string)) throw new Error('projeto inválido')
+        if (t === 'goal_contributions' && table('goals').get(r.goal_id as string)?.kind !== 'financial') throw new Error('meta inválida')
         const withSeconds = t === 'routines' && r.start_time ? { ...r, start_time: `${r.start_time}:00` } : r
         table(t).set(keyOf(t, r), { ...withSeconds })
       }
@@ -491,5 +498,48 @@ describe('Agenda na nuvem', () => {
     await syncAgenda(cloud.api, eventsStore)
     expect(cloud.planner('calendar_events').get(d.id)?.deleted).toBe(true)
     expect(eventsStore.list().map((x) => x.title)).toEqual(['Conta de luz'])
+  })
+})
+
+describe('Metas e projetos na nuvem', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    goalsStore.reset()
+    tasksStore.reset()
+  })
+  const stores = { projects: projectsStore, goals: goalsStore, contributions: contributionsStore }
+
+  it('envia projeto, meta, aportes e tarefas ligadas (nessa ordem), baixa e apaga', async () => {
+    const cloud = fakeCloud()
+    const p = projectsStore.add({ name: 'Mudança', budgetCents: 300000, startsOn: '2026-12-01', endsOn: '2027-02-28' })
+    const g = goalsStore.add({ name: 'Caução do aluguel', kind: 'financial', targetCents: 450000, targetOn: '2027-02-01', projectId: p.id, steps: [{ id: 's1', title: 'Ver imóveis', done: false }] })
+    const c = contributionsStore.add({ goalId: g.id, amountCents: 50000, on: '2026-12-04' })
+    const t = tasksStore.add({ title: 'Separar caixas', projectId: p.id, goalId: g.id })
+    await syncGoals(cloud.api, stores)
+    await syncPlanner(cloud.api, { tasks: tasksStore, lists: listsStore })
+    expect(cloud.planner('goals').get(g.id)).toMatchObject({ project_id: p.id, target_cents: 450000, kind: 'financial' })
+    expect(cloud.planner('goal_contributions').get(c.id)).toMatchObject({ goal_id: g.id, amount_cents: 50000, contributed_on: '2026-12-04' })
+    expect(cloud.tasks.get(t.id)).toMatchObject({ project_id: p.id, goal_id: g.id })
+    expect(goalsStore.get(g.id)).toMatchObject({ synced: true, steps: [{ title: 'Ver imóveis' }] })
+
+    // outro aparelho recebe tudo
+    localStorage.clear()
+    goalsStore.reset()
+    tasksStore.reset()
+    await syncGoals(cloud.api, stores)
+    await syncPlanner(cloud.api, { tasks: tasksStore, lists: listsStore })
+    expect(projectsStore.get(p.id)).toMatchObject({ budgetCents: 300000, endsOn: '2027-02-28' })
+    expect(contributionsStore.list()).toHaveLength(1)
+    expect(tasksStore.get(t.id)).toMatchObject({ projectId: p.id, goalId: g.id })
+
+    // excluir a meta: aportes vão junto, a tarefa fica sem meta
+    goalsStore.remove(g.id)
+    await syncGoals(cloud.api, stores)
+    await syncPlanner(cloud.api, { tasks: tasksStore, lists: listsStore })
+    expect(cloud.planner('goals').get(g.id)!.deleted).toBe(true)
+    expect(cloud.planner('goal_contributions').get(c.id)!.deleted).toBe(true)
+    expect(cloud.tasks.get(t.id)).toMatchObject({ goal_id: null, project_id: p.id })
+    expect(goalsStore.list()).toHaveLength(0)
+    expect(contributionsStore.list()).toHaveLength(0)
   })
 })

@@ -13,7 +13,12 @@ import { openEvent } from './event-editor-store'
 import { kindIcon } from './event-style'
 import { eventsStore, kindLabel } from './events-store'
 
-const label = (it: AgendaItem) => (it.kind === 'task' ? 'Tarefa' : it.kind === 'statement' ? 'Fatura do cartão' : kindLabel[it.kind])
+const extraLabel: Record<string, string> = { task: 'Tarefa', statement: 'Fatura do cartão', goal: 'Prazo da meta', project_start: 'Início do projeto', project_end: 'Entrega do projeto' }
+const label = (it: AgendaItem) => extraLabel[it.kind] ?? kindLabel[it.kind as keyof typeof kindLabel]
+
+/** Itens que abrem uma página (fatura, meta, projeto) em vez de um editor. */
+const linkTo = (it: AgendaItem) =>
+  it.source === 'statement' ? `/financas/cartao/${it.refId}` : it.source === 'goal' ? `/metas/${it.refId}` : it.source === 'project' ? `/metas/projetos/${it.refId}` : null
 
 /**
  * Um item da Agenda (compromisso, tarefa com horário ou fatura).
@@ -42,7 +47,7 @@ export function AgendaItemRow({ item, today, showDay = false }: { item: AgendaIt
     item.location ? <span key="l" className="inline-flex min-w-0 items-center gap-0.5"><MapPin className="size-3 shrink-0" aria-hidden /><span className="truncate">{item.location}</span></span> : null,
     item.repeats ? <span key="r" className="inline-flex items-center"><Repeat className="size-3" aria-hidden /><span className="sr-only">Repete</span></span> : null,
     item.overdue ? <span key="o" className="font-medium text-[var(--lume-coral)]">Vencida</span> : null,
-    item.done && item.source !== 'task' ? <span key="ok" className="font-medium text-[var(--lume-chart-income)]">Paga</span> : null,
+    item.done && item.source !== 'task' ? <span key="ok" className="font-medium text-[var(--lume-chart-income)]">{item.source === 'goal' ? 'Concluída' : item.source === 'project' ? 'Concluído' : 'Paga'}</span> : null,
   ].filter(Boolean)
 
   const body = (
@@ -62,8 +67,8 @@ export function AgendaItemRow({ item, today, showDay = false }: { item: AgendaIt
     <LumeSurface radius="md" className="flex items-stretch gap-3 py-2.5 pl-3 pr-2">
       <span className="flex w-11 shrink-0 flex-col justify-center text-center">{time}</span>
       <span className="w-[3px] shrink-0 rounded-full" style={{ background: color }} aria-hidden />
-      {item.source === 'statement' ? (
-        <Link to={`/financas/cartao/${item.refId}`} aria-label={openLabel} className="flex min-w-0 flex-1 items-center gap-3 text-left">{body}</Link>
+      {linkTo(item) ? (
+        <Link to={linkTo(item)!} aria-label={openLabel} className="flex min-w-0 flex-1 items-center gap-3 text-left">{body}</Link>
       ) : (
         <button type="button" aria-label={openLabel} onClick={() => (item.source === 'task' ? openTaskEditor(item.refId) : openEvent(item.refId))}
           className="flex min-w-0 flex-1 items-center gap-3 text-left">

@@ -19,6 +19,9 @@ export type Task = {
   title: string
   notes: string
   listId: string | null
+  /** Projeto e meta a que a tarefa pertence (Etapa 8). */
+  projectId: string | null
+  goalId: string | null
   priority: Priority
   dueOn: Day | null
   /** "HH:MM" (só com data). */
@@ -50,6 +53,8 @@ function validTask(t: Task): boolean {
     typeof t.title === 'string' && t.title.trim().length > 0 && t.title.length <= LIMITS.title &&
     typeof t.notes === 'string' && t.notes.length <= LIMITS.notes &&
     (t.listId === null || typeof t.listId === 'string') &&
+    (t.projectId === null || typeof t.projectId === 'string') &&
+    (t.goalId === null || typeof t.goalId === 'string') &&
     [0, 1, 2, 3].includes(t.priority) &&
     (t.dueOn === null || isDay(t.dueOn)) &&
     (t.dueTime === null || (isTime(t.dueTime) && t.dueOn !== null)) &&
@@ -63,7 +68,11 @@ function validTask(t: Task): boolean {
 }
 
 function sanitizeTasks(raw: unknown): Task[] {
-  return Array.isArray(raw) ? raw.filter((t): t is Task => !!t && typeof t === 'object' && validTask(t as Task)) : []
+  if (!Array.isArray(raw)) return []
+  // tarefas salvas antes da Etapa 8 não têm projeto nem meta
+  return raw
+    .map((t) => (t && typeof t === 'object' ? { projectId: null, goalId: null, ...t } : t))
+    .filter((t): t is Task => !!t && typeof t === 'object' && validTask(t as Task))
 }
 function sanitizeLists(raw: unknown): TaskList[] {
   return Array.isArray(raw)
@@ -115,7 +124,7 @@ export const tasksStore = {
     const stamp = now.toISOString()
     const t = normalize(
       {
-        notes: '', listId: null, priority: 0, dueOn: null, dueTime: null, recurrence: null, subtasks: [],
+        notes: '', listId: null, projectId: null, goalId: null, priority: 0, dueOn: null, dueTime: null, recurrence: null, subtasks: [],
         position: initialPosition(input.priority ?? 0, now.getTime()),
         ...input,
         id: newId(), completedAt: null, nextId: null, createdAt: stamp, updatedAt: stamp,

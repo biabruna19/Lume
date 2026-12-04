@@ -17,6 +17,8 @@ export type PlannerStores = { tasks: Collection<Task>; lists: Collection<TaskLis
 const toCloudTask = (t: Task): CloudTask => ({
   id: t.id,
   list_id: t.listId,
+  project_id: t.projectId,
+  goal_id: t.goalId,
   title: t.title,
   notes: t.notes,
   priority: t.priority,
@@ -34,6 +36,8 @@ const toCloudTask = (t: Task): CloudTask => ({
 const fromCloudTask = (r: CloudTask): Omit<Task, 'synced'> => ({
   id: r.id,
   listId: r.list_id,
+  projectId: r.project_id ?? null,
+  goalId: r.goal_id ?? null,
   title: r.title,
   notes: r.notes ?? '',
   priority: r.priority as Priority,

@@ -7,24 +7,24 @@ import type { EntryType } from '@/features/finance/parse-entry'
 import { QuickEntry } from '@/features/finance/quick-entry'
 import { openNewEvent } from '@/features/agenda/event-editor-store'
 import { QuickEvent } from '@/features/agenda/quick-event'
+import { openNewGoal, openNewProject } from '@/features/goals/goal-editor-store'
 import { openNote } from '@/features/planner/note-editor-store'
 import { QuickTask } from '@/features/planner/quick-task'
 
-type Mode = EntryType | 'task' | 'note' | 'event'
+type Mode = EntryType | 'task' | 'note' | 'event' | 'goal' | 'project'
 type Action = { label: string; description: string; icon: LucideIcon; mode?: Mode; stage?: string }
 
 /**
- * Ação rápida (botão "+"). Despesa, entrada, tarefa, compromisso e nota já funcionam (escritas em
- * linguagem natural); as demais ficam desabilitadas indicando a etapa em que
- * chegam — nada é simulado.
+ * Ação rápida (botão "+"). Despesa, entrada, tarefa e compromisso são escritos em
+ * linguagem natural; meta, projeto e nota abrem o formulário direto.
  */
 const actions: Action[] = [
   { label: 'Registrar despesa', description: 'Ex.: "Mc Donalds - 80 reais"', icon: ArrowDownCircle, mode: 'expense' },
   { label: 'Registrar entrada', description: 'Ex.: "Recebi 1800 salário"', icon: ArrowUpCircle, mode: 'income' },
   { label: 'Criar tarefa', description: 'Ex.: "Ligar para o banco amanhã 15h"', icon: ListPlus, mode: 'task' },
   { label: 'Criar compromisso', description: 'Ex.: "Dentista sexta 15h"', icon: CalendarPlus, mode: 'event' },
-  { label: 'Criar meta', description: 'Objetivo pessoal ou financeiro', icon: Target, stage: 'Etapa 8' },
-  { label: 'Criar projeto', description: 'Tarefas e etapas agrupadas', icon: FolderPlus, stage: 'Etapa 8' },
+  { label: 'Criar meta', description: 'Objetivo pessoal ou financeiro', icon: Target, mode: 'goal' },
+  { label: 'Criar projeto', description: 'Tarefas e etapas agrupadas', icon: FolderPlus, mode: 'project' },
   { label: 'Adicionar nota', description: 'Um lembrete rápido em texto', icon: StickyNote, mode: 'note' },
 ]
 
@@ -51,7 +51,7 @@ export function QuickAddSheet({ open, initialMode, onClose }: { open: boolean; i
       }>
         {mode ? (
           <div className="pb-2">
-            {mode === 'task' ? <QuickTask defaultDue="hoje" autoFocus label="Tarefa" /> : mode === 'event' ? <EventQuick onClose={onClose} /> : mode === 'note' ? null : <QuickEntry key={mode} defaultType={mode} autoFocus />}
+            {mode === 'task' ? <QuickTask defaultDue="hoje" autoFocus label="Tarefa" /> : mode === 'event' ? <EventQuick onClose={onClose} /> : mode === 'note' || mode === 'goal' || mode === 'project' ? null : <QuickEntry key={mode} defaultType={mode} autoFocus />}
           </div>
         ) : (
           <ul className="space-y-2 pb-2">
@@ -60,7 +60,15 @@ export function QuickAddSheet({ open, initialMode, onClose }: { open: boolean; i
                 <button
                   type="button"
                   disabled={!m}
-                  onClick={() => (m === 'note' ? (onClose(), openNote('new')) : m && setMode(m))}
+                  onClick={() => {
+                    // estes abrem o próprio formulário
+                    const direct = { note: () => openNote('new'), goal: () => openNewGoal(), project: () => openNewProject() } as Partial<Record<Mode, () => void>>
+                    const open = m && direct[m]
+                    if (open) {
+                      onClose()
+                      open()
+                    } else if (m) setMode(m)
+                  }}
                   aria-label={m ? label : `${label}. Disponível na ${stage}.`}
                   className="flex w-full items-center gap-3 rounded-[var(--lume-radius-md)] border border-line px-3 py-2.5 text-left transition enabled:hover:border-line-strong enabled:hover:bg-surface-2 disabled:opacity-55">
                   <IconBadge icon={icon} size="sm" />

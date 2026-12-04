@@ -44,6 +44,8 @@ export type CloudTaskList = { id: string; name: string; color: string; position:
 export type CloudTask = {
   id: string
   list_id: string | null
+  project_id: string | null
+  goal_id: string | null
   title: string
   notes: string
   priority: number
@@ -78,11 +80,54 @@ export type CloudCalendarEvent = {
   created_at: string
   updated_at: string
 }
-/** Tabelas da 2ª parte do Planner e da Agenda, com a linha de cada uma. */
-export type PlannerRows = { habits: CloudHabit; habit_logs: CloudHabitLog; routines: CloudRoutine; routine_logs: CloudRoutineLog; notes: CloudNote; calendar_events: CloudCalendarEvent }
+export type CloudProject = {
+  id: string
+  name: string
+  description: string
+  color: string
+  budget_cents: number | null
+  starts_on: string | null
+  ends_on: string | null
+  notes: string
+  completed_at: string | null
+  archived_at: string | null
+  created_at: string
+  updated_at: string
+}
+export type CloudGoal = {
+  id: string
+  project_id: string | null
+  name: string
+  description: string
+  kind: string
+  icon: string
+  color: string
+  target_cents: number | null
+  budget_cents: number | null
+  target_on: string | null
+  steps: unknown
+  notes: string
+  completed_at: string | null
+  archived_at: string | null
+  created_at: string
+  updated_at: string
+}
+export type CloudContribution = { id: string; goal_id: string; amount_cents: number; contributed_on: string; note: string; created_at: string; updated_at: string }
+/** Tabelas da 2ª parte do Planner, da Agenda e das Metas, com a linha de cada uma. */
+export type PlannerRows = {
+  habits: CloudHabit
+  habit_logs: CloudHabitLog
+  routines: CloudRoutine
+  routine_logs: CloudRoutineLog
+  notes: CloudNote
+  calendar_events: CloudCalendarEvent
+  projects: CloudProject
+  goals: CloudGoal
+  goal_contributions: CloudContribution
+}
 export type PlannerTable = keyof PlannerRows
 /** Chave de cada tabela (o que identifica a linha ao criar ou atualizar). */
-export const PLANNER_KEYS: Record<PlannerTable, string> = { habits: 'id', habit_logs: 'habit_id,log_date', routines: 'id', routine_logs: 'routine_id,log_date', notes: 'id', calendar_events: 'id' }
+export const PLANNER_KEYS: Record<PlannerTable, string> = { habits: 'id', habit_logs: 'habit_id,log_date', routines: 'id', routine_logs: 'routine_id,log_date', notes: 'id', calendar_events: 'id', projects: 'id', goals: 'id', goal_contributions: 'id' }
 const PLANNER_COLUMNS: Record<PlannerTable, string> = {
   habits: 'id, name, icon, color, schedule, target, unit, position, archived_at, created_at',
   habit_logs: 'habit_id, log_date, value',
@@ -90,8 +135,12 @@ const PLANNER_COLUMNS: Record<PlannerTable, string> = {
   routine_logs: 'routine_id, log_date, done',
   notes: 'id, title, body, pinned, color, created_at, updated_at',
   calendar_events: 'id, title, kind, starts_on, start_time, ends_on, end_time, location, notes, recurrence_rule, amount_cents, done_dates, created_at, updated_at',
+  projects: 'id, name, description, color, budget_cents, starts_on, ends_on, notes, completed_at, archived_at, created_at, updated_at',
+  goals: 'id, project_id, name, description, kind, icon, color, target_cents, budget_cents, target_on, steps, notes, completed_at, archived_at, created_at, updated_at',
+  goal_contributions: 'id, goal_id, amount_cents, contributed_on, note, created_at, updated_at',
 }
-const SOFT_DELETE: PlannerTable[] = ['habits', 'routines', 'notes', 'calendar_events']
+export type SoftDeleteTable = 'habits' | 'routines' | 'notes' | 'calendar_events' | 'projects' | 'goals' | 'goal_contributions'
+const SOFT_DELETE: PlannerTable[] = ['habits', 'routines', 'notes', 'calendar_events', 'projects', 'goals', 'goal_contributions']
 
 export type CloudPreferences = {
   accent: AccentName
@@ -132,7 +181,7 @@ export interface CloudApi {
   /** Hábitos, rotinas (com registros do dia) e notas. */
   listPlanner<T extends PlannerTable>(table: T): Promise<PlannerRows[T][]>
   upsertPlanner<T extends PlannerTable>(table: T, rows: PlannerRows[T][]): Promise<void>
-  deletePlanner(table: 'habits' | 'routines' | 'notes' | 'calendar_events', ids: string[]): Promise<void>
+  deletePlanner(table: SoftDeleteTable, ids: string[]): Promise<void>
 }
 
 const fail = (error: { message: string } | null) => {
@@ -252,7 +301,7 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
       for (let from = 0; ; from += 1000) {
         const { data, error } = await sb
           .from('tasks')
-          .select('id, list_id, title, notes, priority, due_on, due_time, recurrence_rule, subtasks, completed_at, next_task_id, position, created_at, updated_at')
+          .select('id, list_id, project_id, goal_id, title, notes, priority, due_on, due_time, recurrence_rule, subtasks, completed_at, next_task_id, position, created_at, updated_at')
           .is('deleted_at', null)
           .order('created_at')
           .range(from, from + 999)

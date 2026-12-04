@@ -4,6 +4,7 @@ import { eventsStore } from '@/features/agenda/events-store'
 import { useAuth } from '@/features/auth/use-auth'
 import { accountsStore } from '@/features/finance/accounts-store'
 import { categoryMemory } from '@/features/finance/category-memory'
+import { contributionsStore, goalsStore, projectsStore } from '@/features/goals/goals-store'
 import { transactionsStore } from '@/features/finance/transactions-store'
 import { habitLogs, habitsStore } from '@/features/planner/habits'
 import { notesStore } from '@/features/planner/notes-store'
@@ -14,18 +15,20 @@ import { supabase } from '@/lib/supabase'
 
 import { supabaseCloudApi, type CloudApi } from './cloud-api'
 import { syncAgenda } from './agenda-sync'
+import { syncGoals } from './goals-sync'
 import { syncPlanner, syncPlannerExtras } from './planner-sync'
 import { reportsSent } from './reports-sent'
 import { finishPaymentMethods, pushPaymentMethods, reconcilePreferences, syncCategoryRules, syncMonthlyReports, syncTransactions, toCloudPreferences } from './sync-engine'
 import { CloudSyncContext, type CloudSyncStatus } from './use-cloud-sync'
 
+const goalStores = { projects: projectsStore, goals: goalsStore, contributions: contributionsStore }
 const plannerExtras = { habits: habitsStore, habitLogs, routines: routinesStore, routineLogs, notes: notesStore }
 
 /**
  * Liga os dados deste aparelho à conta:
  * 1. ao entrar, acerta as preferências (banco ↔ aparelho);
  * 2. envia contas, cartões e a fila de lançamentos e baixa os do banco;
- *    depois o Planner (tarefas, listas, hábitos, rotinas e notas), a Agenda e o retrato dos meses fechados (histórico);
+ *    depois metas e projetos, o Planner (tarefas, listas, hábitos, rotinas e notas), a Agenda e o retrato dos meses fechados (histórico);
  * 3. depois, a cada mudança (ou ao voltar a ter internet), sincroniza de novo.
  */
 export function CloudSync({ children }: { children: ReactNode }) {
@@ -56,6 +59,8 @@ export function CloudSync({ children }: { children: ReactNode }) {
           await syncTransactions(api, transactionsStore, accountsStore)
           await finishPaymentMethods(api, accountsStore)
           await syncCategoryRules(api, categoryMemory)
+          // metas e projetos antes das tarefas (que apontam para eles)
+          await syncGoals(api, goalStores)
           await syncPlanner(api, { tasks: tasksStore, lists: listsStore })
           await syncPlannerExtras(api, plannerExtras)
           await syncAgenda(api, eventsStore)
@@ -142,6 +147,12 @@ export function CloudSync({ children }: { children: ReactNode }) {
       timer = setTimeout(() => void runSync(), 600)
     }
     const unsubscribeEvents = eventsStore.subscribe(onEvents)
+    const onGoals = () => {
+      if (!Object.values(goalStores).some((x) => x.pending().length || x.pendingDeletes().length)) return
+      clearTimeout(timer)
+      timer = setTimeout(() => void runSync(), 600)
+    }
+    const unsubscribeGoals = Object.values(goalStores).map((x) => x.subscribe(onGoals))
     const onOnline = () => void runSync()
     window.addEventListener('online', onOnline)
     return () => {
@@ -153,6 +164,7 @@ export function CloudSync({ children }: { children: ReactNode }) {
       unsubscribeLists()
       unsubscribeExtras.forEach((u) => u())
       unsubscribeEvents()
+      unsubscribeGoals.forEach((u) => u())
       window.removeEventListener('online', onOnline)
     }
   }, [api, runSync])

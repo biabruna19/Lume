@@ -79,7 +79,7 @@ lume/
 │   │       │   ├── auth/         ⏳ Etapa 2
 │   │       │   ├── finance/      ⏳ Etapas 4–5
 │   │       │   ├── planner/      ⏳ Etapa 6
-│   │       │   ├── goals/        ⏳ Etapa 8
+│   │       │   ├── goals/        ✅ metas, projetos, aportes
 │   │       │   └── assistant/    ⏳ Etapa 10
 │   │       ├── lib/              ✅ utilitários puros (datas)
 │   │       ├── pages/            ✅ uma página por rota

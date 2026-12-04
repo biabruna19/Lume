@@ -1,6 +1,7 @@
 import type { CreditCard, PaymentMethod } from '@/features/finance/accounts-store'
 import { cardStatements } from '@/features/finance/card-cycle'
 import type { Transaction } from '@/features/finance/transactions-store'
+import type { Goal, Project } from '@/features/goals/goals-store'
 import { addDays, daysBetween, dayRange, toDate, type Day } from '@/features/planner/days'
 import { isDone } from '@/features/planner/views'
 import type { ListColor, Task } from '@/features/planner/tasks-store'
@@ -11,24 +12,24 @@ import { occurrenceStarts, type CalendarEvent, type EventKind } from './events-s
  * A Agenda une, sem copiar cadastros:
  *   - compromissos (calendar_events), já com as repetições expandidas;
  *   - tarefas com data e horário (Planner);
- *   - vencimentos das faturas dos cartões (calculados do ciclo do cartão).
- * Metas com prazo e eventos de projetos entram aqui na Etapa 8 (nova "fonte").
+ *   - vencimentos das faturas dos cartões (calculados do ciclo do cartão);
+ *   - prazos das metas e início/entrega dos projetos (não pausados).
  * Nada disso é gravado de novo: a lista é montada a cada vez.
  */
-export type AgendaSource = 'event' | 'task' | 'statement'
+export type AgendaSource = 'event' | 'task' | 'statement' | 'goal' | 'project'
 
 export type AgendaItem = {
   /** Único no dia (a mesma série aparece em vários dias). */
   key: string
   source: AgendaSource
-  /** Id do compromisso, da tarefa ou do cartão. */
+  /** Id do compromisso, da tarefa, do cartão, da meta ou do projeto. */
   refId: string
   day: Day
   /** null = dia inteiro. */
   time: string | null
   endTime: string | null
   title: string
-  kind: EventKind | 'task' | 'statement'
+  kind: EventKind | 'task' | 'statement' | 'goal' | 'project_start' | 'project_end'
   color: ListColor
   location?: string
   amountCents?: number | null
@@ -57,6 +58,9 @@ export const kindColor: Record<AgendaItem['kind'], ListColor> = {
   other: 'violeta',
   task: 'violeta',
   statement: 'laranja',
+  goal: 'verde',
+  project_start: 'azul',
+  project_end: 'azul',
 }
 
 export type AgendaSources = {
@@ -64,6 +68,8 @@ export type AgendaSources = {
   tasks: Task[]
   methods: PaymentMethod[]
   txs: Transaction[]
+  goals?: Goal[]
+  projects?: Project[]
 }
 
 const isCard = (m: PaymentMethod): m is CreditCard => m.kind === 'card'
@@ -135,6 +141,22 @@ export function agendaByDay(src: AgendaSources, from: Day, to: Day, today: Day):
           statement: s.key,
         })
       }
+    }
+  }
+
+  for (const g of src.goals ?? []) {
+    if (!g.targetOn || g.archivedAt || g.targetOn < from || g.targetOn > to) continue
+    push({ key: `g:${g.id}`, source: 'goal', refId: g.id, day: g.targetOn, time: null, endTime: null, title: g.name, kind: 'goal', color: g.color, done: !!g.completedAt, overdue: false })
+  }
+
+  for (const p of src.projects ?? []) {
+    if (p.archivedAt) continue
+    const marks: [Day | null, 'project_start' | 'project_end'][] = [[p.startsOn, 'project_start'], [p.endsOn, 'project_end']]
+    for (const [day, kind] of marks) {
+      if (!day || day < from || day > to) continue
+      // início some quando o projeto acaba (só a entrega fica como registro)
+      if (kind === 'project_start' && p.completedAt) continue
+      push({ key: `p:${p.id}:${kind}`, source: 'project', refId: p.id, day, time: null, endTime: null, title: p.name, kind, color: p.color, done: !!p.completedAt, overdue: false })
     }
   }
 

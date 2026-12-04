@@ -209,3 +209,9 @@ arrastar tarefas para reordenar e acompanhamento de produtividade da semana.
 Agenda integrada: compromissos de vários tipos (escritos como se fala ou pelo formulário),
 repetição, vencimentos com "paga", visões dia/semana/mês e a união automática com tarefas
 com horário e faturas dos cartões, sem copiar cadastros. Próximos compromissos no Início.
+
+## 23. "Vamos para os próximos passos" (Etapa 8, Metas e projetos)
+
+Metas financeiras (aportes, quanto guardar por mês/semana, simulação) e pessoais (etapas e
+tarefas), projetos com tarefas e subtarefas, orçamento e entrega. Prazos e entregas aparecem
+na Agenda; metas em andamento no Início; aportes do mês no fechamento.

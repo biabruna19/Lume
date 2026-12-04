@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 
 import { LumeBackground } from '@/components/visual/LumeBackground'
-import { TransactionEditorHost } from '@/features/finance/transaction-editor'
+import { LazyTransactionEditor } from '@/features/finance/transaction-editor-lazy'
 import { LazyEventEditor } from '@/features/agenda/event-editor-lazy'
-import { NoteEditorHost } from '@/features/planner/note-editor'
-import { TaskEditorHost } from '@/features/planner/task-editor'
+import { LazyGoalEditor } from '@/features/goals/goal-editor-lazy'
+import { LazyNoteEditor, LazyTaskEditor } from '@/features/planner/editors-lazy'
 
 import { BottomNav } from './bottom-nav'
 import { QuickAddSheet } from './quick-add-sheet'
@@ -31,10 +31,11 @@ export function AppShell() {
       </main>
       <BottomNav onQuickAdd={() => openQuickAdd()} />
       <QuickAddSheet open={quickAdd.open} initialMode={quickAdd.mode} onClose={() => setQuickAdd({ open: false })} />
-      <TransactionEditorHost />
-      <TaskEditorHost />
-      <NoteEditorHost />
+      <LazyTransactionEditor />
+      <LazyTaskEditor />
+      <LazyNoteEditor />
       <LazyEventEditor />
+      <LazyGoalEditor />
       {/* nova tela começa do topo; voltar devolve a posição anterior */}
       <ScrollRestoration />
     </div>

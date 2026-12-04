@@ -45,7 +45,7 @@ export function AgendaPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Agenda" subtitle="Compromissos, tarefas com horário e vencimentos."
+      <PageHeader title="Agenda" subtitle="Compromissos, tarefas com horário, vencimentos e prazos."
         action={
           <button type="button" onClick={() => openNewEvent({ startsOn: selected })}
             className="lume-grad-button inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full px-4 text-lume-body font-medium text-white shadow-[var(--lume-shadow-glow)]">
@@ -147,7 +147,7 @@ function DayView({ selected, today, onSelect, nav }: { selected: Day; today: Day
       {items.length ? (
         <ItemList items={items} today={today} />
       ) : (
-        <EmptyState icon={CalendarClock} title="Nada marcado" description="Compromissos, tarefas com horário e vencimentos deste dia aparecem aqui." />
+        <EmptyState icon={CalendarClock} title="Nada marcado" description="Compromissos, tarefas com horário, vencimentos e prazos deste dia aparecem aqui." />
       )}
       {untimed ? (
         <Link to={selected === today ? '/planner' : '/planner?ver=semana'} className="flex min-h-11 items-center gap-2 rounded-[var(--lume-radius-md)] border border-dashed border-line px-4 text-lume-body text-fg-2 hover:text-fg">

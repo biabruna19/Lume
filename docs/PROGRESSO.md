@@ -1,5 +1,37 @@
 # Progresso do LUME
 
+## Etapa 8: Metas e projetos ✅ no código (04/12/2026)
+
+### Implementado
+- **Metas financeiras**: valor a juntar, prazo (com atalhos de 3, 6 e 12 meses), categoria
+  (viagem, compra, reserva, curso, mudança, projeto, saúde, outra), descrição e observações.
+  **Aportes e retiradas** com data e observação; o progresso vem da soma deles.
+- **Quanto guardar**: por mês e por semana até o prazo (centavos inteiros, arredondando para
+  cima para sempre alcançar a meta). **Simulação** "se eu guardar X por semana/mês": em quanto
+  tempo chega e se cabe no prazo. Com 2 meses ou mais de aportes, mostra também o ritmo recente.
+- **Metas pessoais**: progresso por **etapas** (checklist) e **tarefas ligadas**; orçamento opcional.
+- **Projetos**: tarefas com subtarefas (as do Planner, ligadas ao projeto), início e entrega,
+  orçamento e metas ligadas (mostra quanto já foi guardado para o projeto).
+- Concluir, reabrir, pausar e excluir (excluir não apaga tarefas: elas ficam no Planner).
+- **Tarefas**: o editor ganhou os campos Projeto e Meta.
+- **Agenda**: prazos das metas e início/entrega dos projetos aparecem sozinhos (sem cópia).
+- **Início**: "Metas em andamento". **Fechamento mensal**: quanto foi guardado em cada meta.
+- **"+" → Criar meta / Criar projeto** (todas as ações rápidas funcionam agora).
+- **Sincronização**: metas e projetos sobem antes das tarefas, que apontam para eles.
+  Migração `20261204030000_metas_projetos.sql` (`projects`, `goals`, `goal_contributions`,
+  `tasks.project_id`/`goal_id`) + 12 testes de segurança.
+- Os editores de tarefa, nota e lançamento passaram a carregar só quando abertos.
+
+### Resultados
+`tsc -b` ok · `oxlint` 0 avisos · `vitest` 150/150 · `test:db` 84/84 · `vite build` ok (app inicial 499 kB).
+Conferido na tela (celular e computador, escuro e claro), sem rolagem lateral.
+
+### Limitações
+- Um aporte **não cria lançamento** nas Finanças (nem o contrário): é o registro do que você
+  separou para a meta. Ligar aporte a um lançamento/conta fica para depois.
+- O gasto real de um projeto ainda não é somado a partir das Finanças (o orçamento é informado).
+- Avisos de prazo de meta: com as notificações (Etapa 9).
+
 ## Etapa 7: Agenda integrada ✅ no código (04/12/2026)
 
 ### Implementado

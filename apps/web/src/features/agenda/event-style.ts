@@ -1,4 +1,4 @@
-import { Bell, CalendarCheck, CalendarDays, CreditCard, Gift, ListChecks, Plane, Receipt, Stethoscope, Users, type LucideIcon } from 'lucide-react'
+import { Bell, CalendarCheck, CalendarDays, CreditCard, Flag, FolderKanban, Gift, ListChecks, Plane, Receipt, Stethoscope, Target, Users, type LucideIcon } from 'lucide-react'
 
 import type { AgendaItem } from './agenda-items'
 
@@ -13,4 +13,7 @@ export const kindIcon: Record<AgendaItem['kind'], LucideIcon> = {
   other: CalendarDays,
   task: ListChecks,
   statement: CreditCard,
+  goal: Target,
+  project_start: FolderKanban,
+  project_end: Flag,
 }

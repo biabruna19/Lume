@@ -129,7 +129,7 @@ auth.users 1─1 profiles
 **Agenda sem duplicar cadastros:** tarefas com horário, faturas de cartão e metas com prazo **não**
 são copiadas para `calendar_events`. A união é feita no app (`features/agenda/agenda-items.ts`),
 que junta `calendar_events`, `tasks` (com `due_on` + `due_time`) e as faturas calculadas pelo
-ciclo de cada cartão (`cards` + `transactions`). Na Etapa 8 entram `goals` e projetos.
+ciclo de cada cartão (`cards` + `transactions`), além dos prazos de `goals` e das datas de `projects`.
 *Implementado (Etapa 7):* `calendar_events` usa `starts_on`/`start_time`/`ends_on`/`end_time`
 (datas e horários locais, como `tasks`) em vez de `starts_at`/`ends_at`; contas a pagar avulsas
 são compromissos do tipo `bill` com `amount_cents` e `done_dates` (ocorrências pagas);
@@ -171,6 +171,14 @@ do assistente, histórico de alterações).
 > sempre lidas e salvas juntas; e o prazo é `due_on` (date) + `due_time` (time), sem fuso,
 > já que "sexta às 15h" vale em qualquer lugar. `next_task_id` liga uma tarefa recorrente
 > concluída à próxima ocorrência. `project_id`/`goal_id` entram com Metas e projetos (Etapa 8).
+
+> ✅ **Metas e projetos (Etapa 8):** em vez de `status`, `goals` e `projects` têm `completed_at`
+> e `archived_at` (pausado), como hábitos e rotinas. `goals.kind` = `financial` (exige
+> `target_cents`; progresso pelos aportes) ou `personal` (progresso por `steps` jsonb + tarefas;
+> `budget_cents` opcional). Ganharam `icon`, `color`, `steps` e `notes`. `goal_contributions`
+> aceita valor negativo (retirada), só em meta financeira (gatilho), sem `transaction_id` por
+> enquanto. `projects` ganhou `color` e `notes`. `tasks.project_id`/`goal_id` com gatilho de
+> "mesma pessoa", como `list_id`.
 
 > ✅ **Hábitos, rotinas e notas (Etapa 6, 2ª parte):** `habits` guarda a frequência como texto
 > curto (`daily`, `days:1,3,5`, `weekly:3`) em vez de RRULE, porque "3 vezes por semana em

@@ -406,3 +406,76 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok: sem login não lê a agenda';
 end $$;
 reset role;
+
+-- ── Etapa 8: Metas e projetos ──
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+insert into public.projects (id, user_id, name, color, budget_cents, starts_on, ends_on)
+values ('bbbbbbbb-0000-0000-0000-00000000000b', auth.uid(), 'Mudança', 'azul', 300000, '2026-12-01', '2027-02-28');
+insert into public.goals (id, user_id, project_id, name, kind, icon, color, target_cents, target_on, steps)
+values ('cccccccc-0000-0000-0000-00000000000c', auth.uid(), 'bbbbbbbb-0000-0000-0000-00000000000b', 'Caução', 'financial', 'move', 'verde', 450000, '2027-02-01', '[{"id":"s1","title":"Ver imóveis","done":false}]');
+insert into public.goals (id, user_id, name, kind, icon, color, budget_cents)
+values ('dddddddd-0000-0000-0000-00000000000d', auth.uid(), 'Curso de inglês', 'personal', 'course', 'rosa', 180000);
+insert into public.goal_contributions (user_id, goal_id, amount_cents, contributed_on) values (auth.uid(), 'cccccccc-0000-0000-0000-00000000000c', 50000, '2026-12-04');
+insert into public.goal_contributions (user_id, goal_id, amount_cents, contributed_on, note) values (auth.uid(), 'cccccccc-0000-0000-0000-00000000000c', -10000, '2026-12-05', 'retirada');
+insert into public.tasks (user_id, title, project_id, goal_id) values (auth.uid(), 'Separar caixas', 'bbbbbbbb-0000-0000-0000-00000000000b', 'cccccccc-0000-0000-0000-00000000000c');
+select pg_temp.check((select sum(amount_cents) from public.goal_contributions) = 40000, 'C cria projeto, metas, aportes e tarefa ligada');
+do $$ begin
+  insert into public.goals (user_id, name, kind, icon, color) values (auth.uid(), 'x', 'financial', 'other', 'azul');
+  raise exception 'FALHOU: meta financeira sem valor';
+exception when check_violation then raise notice 'ok: meta financeira precisa do valor a juntar';
+end $$;
+do $$ begin
+  insert into public.goal_contributions (user_id, goal_id, amount_cents, contributed_on) values (auth.uid(), 'dddddddd-0000-0000-0000-00000000000d', 100, '2026-12-04');
+  raise exception 'FALHOU: aporte em meta pessoal';
+exception when insufficient_privilege then raise notice 'ok: aporte só em meta financeira';
+end $$;
+do $$ begin
+  insert into public.goal_contributions (user_id, goal_id, amount_cents, contributed_on) values (auth.uid(), 'cccccccc-0000-0000-0000-00000000000c', 0, '2026-12-04');
+  raise exception 'FALHOU: aporte zerado';
+exception when check_violation then raise notice 'ok: aporte de valor zero é recusado';
+end $$;
+do $$ begin
+  insert into public.projects (user_id, name, color, starts_on, ends_on) values (auth.uid(), 'x', 'azul', '2027-01-10', '2027-01-01');
+  raise exception 'FALHOU: projeto com entrega antes do início';
+exception when check_violation then raise notice 'ok: projeto com entrega antes do início é recusado';
+end $$;
+reset role;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+set role authenticated;
+select pg_temp.check((select count(*) from public.goals) + (select count(*) from public.projects) + (select count(*) from public.goal_contributions) = 0, 'D não vê metas, projetos nem aportes de C');
+update public.goals set name = 'invadido';
+update public.projects set name = 'invadido';
+delete from public.goal_contributions;
+do $$ begin
+  insert into public.tasks (user_id, title, goal_id) values (auth.uid(), 'x', 'cccccccc-0000-0000-0000-00000000000c');
+  raise exception 'FALHOU: D ligou tarefa à meta de C';
+exception when insufficient_privilege then raise notice 'ok: D não liga tarefa à meta de C';
+end $$;
+do $$ begin
+  insert into public.tasks (user_id, title, project_id) values (auth.uid(), 'x', 'bbbbbbbb-0000-0000-0000-00000000000b');
+  raise exception 'FALHOU: D ligou tarefa ao projeto de C';
+exception when insufficient_privilege then raise notice 'ok: D não liga tarefa ao projeto de C';
+end $$;
+do $$ begin
+  insert into public.goals (user_id, project_id, name, kind, icon, color) values (auth.uid(), 'bbbbbbbb-0000-0000-0000-00000000000b', 'x', 'personal', 'other', 'azul');
+  raise exception 'FALHOU: D ligou meta ao projeto de C';
+exception when insufficient_privilege then raise notice 'ok: D não liga meta ao projeto de C';
+end $$;
+do $$ begin
+  insert into public.goal_contributions (user_id, goal_id, amount_cents, contributed_on) values (auth.uid(), 'cccccccc-0000-0000-0000-00000000000c', 100, '2026-12-04');
+  raise exception 'FALHOU: D fez aporte na meta de C';
+exception when insufficient_privilege then raise notice 'ok: D não faz aporte na meta de C';
+end $$;
+reset role;
+select pg_temp.check((select count(*) from public.goals where name = 'Caução') = 1 and (select count(*) from public.goal_contributions) = 2, 'D não alterou metas nem apagou aportes de C');
+
+select pg_temp.as_user('');
+set role anon;
+do $$ begin
+  perform 1 from public.goals;
+  raise exception 'FALHOU: anon leu metas';
+exception when insufficient_privilege then raise notice 'ok: sem login não lê metas';
+end $$;
+reset role;

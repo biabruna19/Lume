@@ -46,6 +46,8 @@ export const router = createBrowserRouter([
           { path: 'financas/fechamento', lazy: page(() => import('@/pages/report-page'), 'ReportPage') },
           { path: 'financas/cartao/:id', lazy: page(() => import('@/pages/card-page'), 'CardPage') },
           { path: 'metas', lazy: page(() => import('@/pages/goals-page'), 'GoalsPage') },
+          { path: 'metas/projetos/:id', lazy: page(() => import('@/pages/project-page'), 'ProjectPage') },
+          { path: 'metas/:id', lazy: page(() => import('@/pages/goal-page'), 'GoalPage') },
           { path: 'perfil', lazy: page(() => import('@/pages/profile-page'), 'ProfilePage') },
         ],
       },

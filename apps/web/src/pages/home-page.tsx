@@ -1,4 +1,4 @@
-import { ChartNoAxesColumnIncreasing, ChevronRight, Heart, Lightbulb, Sparkles, Target } from 'lucide-react'
+import { ChartNoAxesColumnIncreasing, ChevronRight, Heart, Lightbulb, Sparkles } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 
@@ -15,6 +15,7 @@ import { balanceCents, balanceTrendPct, monthlyExpenses, monthPeriod, openingTot
 import { openTransactionEditor } from '@/features/finance/transaction-editor-store'
 import { TransactionRow } from '@/features/finance/transaction-row'
 import { useTransactions } from '@/features/finance/transactions-store'
+import { GoalsSummary } from '@/features/goals/goals-summary'
 import { Shortcuts } from '@/features/home/shortcuts'
 import { MyDay } from '@/features/planner/my-day'
 import { monthKey, monthName } from '@/features/report/monthly-report'
@@ -96,8 +97,8 @@ export function HomePage() {
             <UpcomingAgenda />
           </section>
           <section className="animate-rise space-y-3" style={delay(340)}>
-            <SectionTitle action={<SeeAll to="/metas" />}>Metas</SectionTitle>
-            <EmptyState icon={Target} title="Nenhuma meta ainda" description="Acompanhe o progresso dos seus objetivos." stage="Etapa 8" />
+            <SectionTitle action={<SeeAll to="/metas" />}>Metas em andamento</SectionTitle>
+            <GoalsSummary />
           </section>
           <section className="animate-rise space-y-3" style={delay(390)}>
             <SectionTitle>Sugestões</SectionTitle>
