@@ -1,11 +1,11 @@
-import { Check, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import { Field } from '@/components/ui/field'
 import { Sheet } from '@/components/ui/sheet'
 import { LumeButton } from '@/components/visual/LumeButton'
 
-import { listColorValue } from './task-style'
+import { ColorPicker } from './color-picker'
 import { LIMITS, LIST_COLORS, listsStore, type ListColor, type TaskList } from './tasks-store'
 
 /** Criar / editar / excluir lista personalizada. */
@@ -35,18 +35,7 @@ function ListForm({ list, onDone }: { list?: TaskList; onDone: (id: string | nul
   return (
     <form onSubmit={save} className="space-y-4 pb-2">
       <Field label="Nome" value={name} maxLength={LIMITS.listName} onChange={(e) => { setName(e.target.value); setError('') }} placeholder="Ex.: Casa, Trabalho, Faculdade" autoFocus required />
-      <fieldset>
-        <legend className="mb-2 text-lume-body font-medium">Cor</legend>
-        <div className="flex flex-wrap gap-2.5">
-          {LIST_COLORS.map((c) => (
-            <button key={c} type="button" onClick={() => setColor(c)} aria-pressed={color === c} aria-label={c}
-              className={`grid size-10 place-items-center rounded-full transition ${color === c ? 'ring-2 ring-fg ring-offset-2 ring-offset-surface' : ''}`}
-              style={{ background: listColorValue[c] }}>
-              {color === c ? <Check className="size-4 text-white" strokeWidth={3} aria-hidden /> : null}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <ColorPicker value={color} onChange={setColor} />
       {error ? <p role="alert" className="text-lume-body text-[var(--lume-danger)]">{error}</p> : null}
       <LumeButton type="submit" className="w-full">{list ? 'Salvar' : 'Criar lista'}</LumeButton>
       {list ? (

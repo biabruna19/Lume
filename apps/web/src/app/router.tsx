@@ -1,15 +1,7 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 
 import { AppShell } from '@/components/layout/app-shell'
-import { AgendaPage } from '@/pages/agenda-page'
-import { AuthPage } from '@/pages/auth-page'
-import { FinancesPage } from '@/pages/finances-page'
-import { GoalsPage } from '@/pages/goals-page'
 import { HomePage } from '@/pages/home-page'
-import { NewPasswordPage } from '@/pages/new-password-page'
-import { OnboardingPage } from '@/pages/onboarding-page'
-import { ProfilePage } from '@/pages/profile-page'
-import { WelcomePage } from '@/pages/welcome-page'
 
 import { OnlyBeforeSetup, RequireAccountForSetup, RequireSetup } from './route-guards'
 
@@ -22,18 +14,22 @@ const designPreview: RouteObject[] =
     ? [{ path: '/demo', lazy: async () => ({ Component: (await import('@/pages/demo-page')).DemoPage }) }]
     : []
 
-/** Planner, fechamento e cartão carregam só quando abertos (app inicial menor). */
+/** Telas além do Início carregam só quando abertas (app inicial menor; tudo fica no cache offline). */
+const page =
+  <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
+  async () => ({ Component: (await load())[name] })
+
 export const router = createBrowserRouter([
   ...designPreview,
   {
     element: <OnlyBeforeSetup />,
     children: [
-      { path: '/bem-vindo', element: <WelcomePage /> },
-      { path: '/entrar', element: <AuthPage /> },
+      { path: '/bem-vindo', lazy: page(() => import('@/pages/welcome-page'), 'WelcomePage') },
+      { path: '/entrar', lazy: page(() => import('@/pages/auth-page'), 'AuthPage') },
     ],
   },
-  { element: <RequireAccountForSetup />, children: [{ path: '/configurar', element: <OnboardingPage /> }] },
-  { path: '/nova-senha', element: <NewPasswordPage /> },
+  { element: <RequireAccountForSetup />, children: [{ path: '/configurar', lazy: page(() => import('@/pages/onboarding-page'), 'OnboardingPage') }] },
+  { path: '/nova-senha', lazy: page(() => import('@/pages/new-password-page'), 'NewPasswordPage') },
   {
     element: <RequireSetup />,
     children: [
@@ -41,13 +37,16 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: [
           { index: true, element: <HomePage /> },
-          { path: 'planner', lazy: async () => ({ Component: (await import('@/pages/planner-page')).PlannerPage }) },
-          { path: 'agenda', element: <AgendaPage /> },
-          { path: 'financas', element: <FinancesPage /> },
-          { path: 'financas/fechamento', lazy: async () => ({ Component: (await import('@/pages/report-page')).ReportPage }) },
-          { path: 'financas/cartao/:id', lazy: async () => ({ Component: (await import('@/pages/card-page')).CardPage }) },
-          { path: 'metas', element: <GoalsPage /> },
-          { path: 'perfil', element: <ProfilePage /> },
+          { path: 'planner', lazy: page(() => import('@/pages/planner-page'), 'PlannerPage') },
+          { path: 'planner/habitos', lazy: page(() => import('@/pages/habits-page'), 'HabitsPage') },
+          { path: 'planner/rotinas', lazy: page(() => import('@/pages/routines-page'), 'RoutinesPage') },
+          { path: 'planner/notas', lazy: page(() => import('@/pages/notes-page'), 'NotesPage') },
+          { path: 'agenda', lazy: page(() => import('@/pages/agenda-page'), 'AgendaPage') },
+          { path: 'financas', lazy: page(() => import('@/pages/finances-page'), 'FinancesPage') },
+          { path: 'financas/fechamento', lazy: page(() => import('@/pages/report-page'), 'ReportPage') },
+          { path: 'financas/cartao/:id', lazy: page(() => import('@/pages/card-page'), 'CardPage') },
+          { path: 'metas', lazy: page(() => import('@/pages/goals-page'), 'GoalsPage') },
+          { path: 'perfil', lazy: page(() => import('@/pages/profile-page'), 'ProfilePage') },
         ],
       },
     ],

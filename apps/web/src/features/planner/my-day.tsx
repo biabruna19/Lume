@@ -1,10 +1,11 @@
-import { AlertCircle, CircleCheckBig, Plus } from 'lucide-react'
+import { AlertCircle, CircleCheckBig, Plus, Repeat } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
 import { EmptyState } from '@/components/ui/empty-state'
 
 import { dayOf } from './days'
+import { habitIsDoneOn, indexLogs, isDue, useHabitLogs, useHabits } from './habits'
 import { openNewTask, openTaskEditor } from './task-editor-store'
 import { TaskItem } from './task-row'
 import { useTaskLists, useTasks } from './tasks-store'
@@ -21,6 +22,9 @@ export function MyDay() {
   const late = overdue(tasks, today).length
   const p = progress(todays)
   const shown = todays.slice(0, MAX)
+  const habits = useHabits().filter((h) => !h.archivedAt && isDue(h, today))
+  const idx = indexLogs(useHabitLogs())
+  const habitsDone = habits.filter((h) => habitIsDoneOn(idx, h, today)).length
 
   return (
     <div className="space-y-2">
@@ -43,6 +47,12 @@ export function MyDay() {
       ) : (
         <EmptyState icon={CircleCheckBig} title="Nada planejado para hoje" description="Suas tarefas do dia aparecem aqui." />
       )}
+      {habits.length ? (
+        <Link to="/planner" className="flex items-center gap-1.5 px-1 text-lume-aux text-fg-2 hover:text-fg">
+          <Repeat className="size-4 text-accent-2" aria-hidden />
+          Hábitos de hoje: <b className="font-semibold text-fg">{habitsDone} de {habits.length}</b>
+        </Link>
+      ) : null}
       <button type="button" onClick={() => openNewTask({ dueOn: today })} className="inline-flex min-h-9 items-center gap-1 rounded-full px-1 text-lume-aux font-medium text-accent-2 hover:text-fg">
         <Plus className="size-3.5" aria-hidden /> Nova tarefa para hoje
       </button>

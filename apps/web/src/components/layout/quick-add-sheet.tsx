@@ -5,13 +5,14 @@ import { IconBadge } from '@/components/ui/icon-badge'
 import { Sheet } from '@/components/ui/sheet'
 import type { EntryType } from '@/features/finance/parse-entry'
 import { QuickEntry } from '@/features/finance/quick-entry'
+import { openNote } from '@/features/planner/note-editor-store'
 import { QuickTask } from '@/features/planner/quick-task'
 
-type Mode = EntryType | 'task'
+type Mode = EntryType | 'task' | 'note'
 type Action = { label: string; description: string; icon: LucideIcon; mode?: Mode; stage?: string }
 
 /**
- * Ação rápida (botão "+"). Despesa, entrada e tarefa já funcionam (escritas em
+ * Ação rápida (botão "+"). Despesa, entrada, tarefa e nota já funcionam (escritas em
  * linguagem natural); as demais ficam desabilitadas indicando a etapa em que
  * chegam — nada é simulado.
  */
@@ -22,7 +23,7 @@ const actions: Action[] = [
   { label: 'Criar compromisso', description: 'Evento com data e hora', icon: CalendarPlus, stage: 'Etapa 7' },
   { label: 'Criar meta', description: 'Objetivo pessoal ou financeiro', icon: Target, stage: 'Etapa 8' },
   { label: 'Criar projeto', description: 'Tarefas e etapas agrupadas', icon: FolderPlus, stage: 'Etapa 8' },
-  { label: 'Adicionar nota', description: 'Um lembrete rápido em texto', icon: StickyNote, stage: 'Etapa 6 · 2ª parte' },
+  { label: 'Adicionar nota', description: 'Um lembrete rápido em texto', icon: StickyNote, mode: 'note' },
 ]
 
 export function QuickAddSheet({ open, initialMode, onClose }: { open: boolean; initialMode?: EntryType; onClose: () => void }) {
@@ -48,8 +49,7 @@ export function QuickAddSheet({ open, initialMode, onClose }: { open: boolean; i
       }>
         {mode ? (
           <div className="pb-2">
-            {mode === 'task' ? <QuickTask defaultDue="hoje" autoFocus label="Tarefa" /> : <QuickEntry key={mode} defaultType={mode} autoFocus />}
-
+            {mode === 'task' ? <QuickTask defaultDue="hoje" autoFocus label="Tarefa" /> : mode === 'note' ? null : <QuickEntry key={mode} defaultType={mode} autoFocus />}
           </div>
         ) : (
           <ul className="space-y-2 pb-2">
@@ -58,7 +58,7 @@ export function QuickAddSheet({ open, initialMode, onClose }: { open: boolean; i
                 <button
                   type="button"
                   disabled={!m}
-                  onClick={() => m && setMode(m)}
+                  onClick={() => (m === 'note' ? (onClose(), openNote('new')) : m && setMode(m))}
                   aria-label={m ? label : `${label}. Disponível na ${stage}.`}
                   className="flex w-full items-center gap-3 rounded-[var(--lume-radius-md)] border border-line px-3 py-2.5 text-left transition enabled:hover:border-line-strong enabled:hover:bg-surface-2 disabled:opacity-55">
                   <IconBadge icon={icon} size="sm" />

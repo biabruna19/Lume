@@ -57,6 +57,25 @@ export type CloudTask = {
   created_at: string
   updated_at: string
 }
+export type CloudHabit = { id: string; name: string; icon: string; color: string; schedule: string; target: number; unit: string; position: number; archived_at: string | null; created_at: string }
+export type CloudHabitLog = { habit_id: string; log_date: string; value: number }
+export type CloudRoutine = { id: string; name: string; start_time: string | null; days: number[]; steps: unknown; color: string; position: number; archived_at: string | null; created_at: string }
+export type CloudRoutineLog = { routine_id: string; log_date: string; done: unknown }
+export type CloudNote = { id: string; title: string; body: string; pinned: boolean; color: string | null; created_at: string; updated_at: string }
+/** Tabelas da 2ª parte do Planner, com a linha de cada uma. */
+export type PlannerRows = { habits: CloudHabit; habit_logs: CloudHabitLog; routines: CloudRoutine; routine_logs: CloudRoutineLog; notes: CloudNote }
+export type PlannerTable = keyof PlannerRows
+/** Chave de cada tabela (o que identifica a linha ao criar ou atualizar). */
+export const PLANNER_KEYS: Record<PlannerTable, string> = { habits: 'id', habit_logs: 'habit_id,log_date', routines: 'id', routine_logs: 'routine_id,log_date', notes: 'id' }
+const PLANNER_COLUMNS: Record<PlannerTable, string> = {
+  habits: 'id, name, icon, color, schedule, target, unit, position, archived_at, created_at',
+  habit_logs: 'habit_id, log_date, value',
+  routines: 'id, name, start_time, days, steps, color, position, archived_at, created_at',
+  routine_logs: 'routine_id, log_date, done',
+  notes: 'id, title, body, pinned, color, created_at, updated_at',
+}
+const SOFT_DELETE: PlannerTable[] = ['habits', 'routines', 'notes']
+
 export type CloudPreferences = {
   accent: AccentName
   color_mode: ColorModePreference
@@ -93,6 +112,10 @@ export interface CloudApi {
   listTasks(): Promise<CloudTask[]>
   upsertTasks(rows: CloudTask[]): Promise<void>
   deleteTasks(ids: string[]): Promise<void>
+  /** Hábitos, rotinas (com registros do dia) e notas. */
+  listPlanner<T extends PlannerTable>(table: T): Promise<PlannerRows[T][]>
+  upsertPlanner<T extends PlannerTable>(table: T, rows: PlannerRows[T][]): Promise<void>
+  deletePlanner(table: 'habits' | 'routines' | 'notes', ids: string[]): Promise<void>
 }
 
 const fail = (error: { message: string } | null) => {
@@ -229,6 +252,27 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
     async deleteTasks(ids) {
       if (!ids.length) return
       const { error } = await sb.from('tasks').update({ deleted_at: new Date().toISOString() }).in('id', ids)
+      fail(error)
+    },
+    async listPlanner(table) {
+      const rows: unknown[] = []
+      for (let from = 0; ; from += 1000) {
+        let q = sb.from(table).select(PLANNER_COLUMNS[table])
+        if (SOFT_DELETE.includes(table)) q = q.is('deleted_at', null)
+        const { data, error } = await q.order(PLANNER_KEYS[table].split(',')[0]).range(from, from + 999)
+        fail(error)
+        rows.push(...(data ?? []))
+        if (!data || data.length < 1000) return rows as never
+      }
+    },
+    async upsertPlanner(table, rows) {
+      if (!rows.length) return
+      const { error } = await sb.from(table).upsert(rows.map((r) => ({ ...r, user_id: userId })), { onConflict: PLANNER_KEYS[table] })
+      fail(error)
+    },
+    async deletePlanner(table, ids) {
+      if (!ids.length) return
+      const { error } = await sb.from(table).update({ deleted_at: new Date().toISOString() }).in('id', ids)
       fail(error)
     },
     async deleteCards(ids) {

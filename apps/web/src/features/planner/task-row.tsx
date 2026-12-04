@@ -9,7 +9,7 @@ import { ListDot, PriorityFlag } from './task-meta'
 import { tasksStore, type Priority, type Task, type TaskList } from './tasks-store'
 
 /** Linha de tarefa (prancha "Meu Dia"): caixa de seleção arredondada, título e detalhes. */
-export function TaskRow({ title, meta, done, onToggle, onOpen, priority = 0 }: { title: string; meta: ReactNode; done: boolean; onToggle: () => void; onOpen?: () => void; priority?: Priority }) {
+export function TaskRow({ title, meta, done, onToggle, onOpen, priority = 0, handle }: { title: string; meta: ReactNode; done: boolean; onToggle: () => void; onOpen?: () => void; priority?: Priority; handle?: ReactNode }) {
   const body = (
     <>
       <p className={`truncate text-lume-card font-medium ${done ? 'text-fg-2 line-through decoration-fg-3' : ''}`}>{title}</p>
@@ -17,7 +17,8 @@ export function TaskRow({ title, meta, done, onToggle, onOpen, priority = 0 }: {
     </>
   )
   return (
-    <LumeSurface radius="md" className="flex items-center gap-3.5 px-4 py-3">
+    <LumeSurface radius="md" className={`flex items-center gap-3.5 py-3 pr-4 ${handle ? 'pl-2' : 'pl-4'}`}>
+      {handle}
       <button type="button" role="checkbox" aria-checked={done} aria-label={title} onClick={onToggle}
         className={`grid size-[1.375rem] shrink-0 place-items-center rounded-[0.45rem] border-[1.5px] transition active:scale-90 ${done ? 'lume-grad-button border-transparent' : 'border-accent-2/70'}`}>
         {done ? <Check className="size-3.5 text-white" strokeWidth={3} aria-hidden /> : null}
@@ -35,7 +36,7 @@ export function TaskRow({ title, meta, done, onToggle, onOpen, priority = 0 }: {
 }
 
 /** Tarefa real do Planner: mostra só os detalhes que existem. */
-export function TaskItem({ task, lists, today, showDate = false, onOpen }: { task: Task; lists: TaskList[]; today: Day; showDate?: boolean; onOpen: (id: string) => void }) {
+export function TaskItem({ task, lists, today, showDate = false, onOpen, handle }: { task: Task; lists: TaskList[]; today: Day; showDate?: boolean; onOpen: (id: string) => void; handle?: ReactNode }) {
   const list = lists.find((l) => l.id === task.listId)
   const subDone = task.subtasks.filter((s) => s.done).length
   const late = !task.completedAt && task.dueOn !== null && task.dueOn < today
@@ -49,6 +50,6 @@ export function TaskItem({ task, lists, today, showDate = false, onOpen }: { tas
   ].filter(Boolean)
   return (
     <TaskRow title={task.title} meta={meta.length ? meta : null} done={!!task.completedAt} priority={task.priority}
-      onToggle={() => tasksStore.toggleDone(task.id)} onOpen={() => onOpen(task.id)} />
+      onToggle={() => tasksStore.toggleDone(task.id)} onOpen={() => onOpen(task.id)} handle={handle} />
   )
 }

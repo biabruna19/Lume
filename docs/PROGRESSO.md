@@ -1,5 +1,35 @@
 # Progresso do LUME
 
+## Etapa 6 (2ª parte): hábitos, rotinas, notas e produtividade ✅ no código (04/12/2026)
+
+### Implementado
+- **Planner com quatro seções**: Tarefas, Hábitos, Rotinas e Notas.
+- **Hábitos**: frequência (todo dia, dias da semana ou N vezes por semana), meta do dia com
+  unidade ("8 copos": cada toque soma um), ícone e cor. Sequência atual, taxa dos últimos
+  30 dias e histórico de 6 semanas (toque num dia para corrigir). Pausar mantém o
+  histórico. Modelos para começar (água, leitura, estudo, treino, sono) só preenchem o
+  formulário.
+- **Rotinas**: nome, horário, dias e passos (reordenáveis). Nos dias escolhidos aparecem na
+  aba Hoje com os passos para marcar e o progresso.
+- **Notas**: título opcional, texto, cor, fixar no topo e busca sem acento. Também pelo "+".
+- **Reordenar arrastando** tarefas sem horário (toque ou mouse; no teclado, ↑ e ↓) e hábitos.
+  Tarefa nova entra conforme a prioridade (alta no topo); com horário, a hora manda.
+- **Produtividade** (aba Semana): concluídas por dia, comparação com a semana anterior,
+  % no prazo e % dos hábitos cumpridos.
+- Aba Hoje e "Meu Dia" mostram rotinas e hábitos do dia.
+- **Sincronização** de hábitos, registros, rotinas e notas. Migração
+  `20261204010000_habitos_rotinas_notas.sql` + 11 testes de segurança.
+- Telas além do Início carregam sob demanda (app inicial: 474 kB).
+
+### Resultados
+`tsc -b` ok · `oxlint` 0 avisos · `vitest` 126/126 · `test:db` 63/63 · `vite build` ok.
+Conferido na tela (celular e computador, escuro e claro), sem rolagem lateral.
+
+### Limitações
+- **Lembretes** de tarefas, hábitos e rotinas: com as notificações (Etapa 9).
+- Arrastar tarefa para outro dia: por enquanto, pelo editor (data) ou "Mover para hoje".
+- Ao ligar o Supabase: rodar as **6** migrações, na ordem do nome.
+
 ## Etapa 6 (1ª parte): Planner — tarefas e listas ✅ no código (04/12/2026)
 
 ### Implementado

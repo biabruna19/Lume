@@ -166,3 +166,9 @@ do assistente, histórico de alterações).
 > sempre lidas e salvas juntas; e o prazo é `due_on` (date) + `due_time` (time), sem fuso,
 > já que "sexta às 15h" vale em qualquer lugar. `next_task_id` liga uma tarefa recorrente
 > concluída à próxima ocorrência. `project_id`/`goal_id` entram com Metas e projetos (Etapa 8).
+
+> ✅ **Hábitos, rotinas e notas (Etapa 6, 2ª parte):** `habits` guarda a frequência como texto
+> curto (`daily`, `days:1,3,5`, `weekly:3`) em vez de RRULE, porque "3 vezes por semana em
+> qualquer dia" não cabe em RRULE. `habit_logs` e `routine_logs` têm chave (item, dia) e
+> nunca são apagados, só zerados: dois aparelhos não brigam por exclusão. Os passos da
+> rotina ficam em `routines.steps` (jsonb), sem a tabela `routine_items`. `notes` como no desenho.

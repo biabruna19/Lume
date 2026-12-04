@@ -199,3 +199,8 @@ Planner com tarefas de verdade: criar escrevendo ("Academia toda segunda 7h"), e
 concluir, subtarefas, observações, prioridades, listas personalizadas, repetição,
 reagendar atrasadas e visões Hoje, Semana e Mês. O "Meu Dia" do Início mostra as tarefas.
 
+## 21. "Vamos para os próximos passos" (Etapa 6, 2ª parte)
+
+Hábitos (frequência, meta do dia, sequência e histórico), rotinas com passos, notas,
+arrastar tarefas para reordenar e acompanhamento de produtividade da semana.
+

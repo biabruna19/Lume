@@ -75,12 +75,18 @@ function sanitizeLists(raw: unknown): TaskList[] {
     : []
 }
 
-/** Com data primeiro; no dia, as com horário (em ordem), depois por prioridade. */
+/**
+ * Com data primeiro; no dia, as com horário (em ordem) e depois as outras na ordem
+ * escolhida (arrastando). Uma tarefa nova entra conforme a prioridade: alta no topo.
+ */
 export function compareTasks(a: Task, b: Task) {
   if (a.dueOn !== b.dueOn) return a.dueOn === null ? 1 : b.dueOn === null ? -1 : a.dueOn < b.dueOn ? -1 : 1
   if (a.dueTime !== b.dueTime) return a.dueTime === null ? 1 : b.dueTime === null ? -1 : a.dueTime < b.dueTime ? -1 : 1
-  return b.priority - a.priority || a.position - b.position || a.createdAt.localeCompare(b.createdAt)
+  return a.position - b.position || a.createdAt.localeCompare(b.createdAt)
 }
+
+/** Posição inicial: mais nova no fim, mas acima das de prioridade menor. */
+const initialPosition = (priority: Priority, now = Date.now()) => now - priority * 10_000_000_000_000
 
 const tasks = localCollection<Task>('lume.tasks.v1', sanitizeTasks, compareTasks)
 const lists = localCollection<TaskList>('lume.task-lists.v1', sanitizeLists, (a, b) => a.position - b.position || a.name.localeCompare(b.name, 'pt-BR'))
@@ -109,7 +115,8 @@ export const tasksStore = {
     const stamp = now.toISOString()
     const t = normalize(
       {
-        notes: '', listId: null, priority: 0, dueOn: null, dueTime: null, recurrence: null, subtasks: [], position: Date.now(),
+        notes: '', listId: null, priority: 0, dueOn: null, dueTime: null, recurrence: null, subtasks: [],
+        position: initialPosition(input.priority ?? 0, now.getTime()),
         ...input,
         id: newId(), completedAt: null, nextId: null, createdAt: stamp, updatedAt: stamp,
       },
@@ -121,7 +128,20 @@ export const tasksStore = {
   update(id: string, patch: Partial<Omit<Task, 'id' | 'createdAt' | 'synced'>>, now = new Date()) {
     const t = tasks.get(id)
     if (!t) return
-    tasks.patch([normalize({ ...t, ...patch, updatedAt: now.toISOString() }, dayOf(now))])
+    const next = { ...t, ...patch, updatedAt: now.toISOString() }
+    // mudou a prioridade: reposiciona como se fosse nova
+    if (patch.priority !== undefined && patch.priority !== t.priority && patch.position === undefined) next.position = initialPosition(patch.priority, now.getTime())
+    tasks.patch([normalize(next, dayOf(now))])
+  },
+  /**
+   * Reordenar arrastando: `ids` é a lista visível (mesmo dia, sem horário, pendentes)
+   * já na ordem nova. Renumera só esse grupo, mantendo a faixa de posições dele.
+   */
+  reorder(ids: string[]) {
+    const group = ids.map((id) => tasks.get(id)).filter((t): t is Task => !!t)
+    if (group.length < 2) return
+    const base = Math.min(...group.map((t) => t.position))
+    tasks.patch(group.flatMap((t, i) => (t.position === base + i * 1000 ? [] : [{ ...t, position: base + i * 1000 }])))
   },
   /** Concluir / reabrir. Recorrente: concluir cria a próxima; reabrir a desfaz se ainda não foi mexida. */
   toggleDone(id: string, now = new Date()) {

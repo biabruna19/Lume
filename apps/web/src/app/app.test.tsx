@@ -71,6 +71,16 @@ describe('app configurado', () => {
     expect(screen.getByRole('button', { name: /Criar tarefa/ })).toBeEnabled()
   })
 
+  it('adicionar nota pela ação rápida', async () => {
+    setup()
+    renderAt('/')
+    fireEvent.click(await screen.findByRole('button', { name: 'Ação rápida' }))
+    fireEvent.click(screen.getByRole('button', { name: /Adicionar nota/ }))
+    fireEvent.change(await screen.findByLabelText('Texto da nota'), { target: { value: 'Senha do wi-fi está na geladeira' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Criar nota' }))
+    expect(JSON.parse(localStorage.getItem('lume.notes.v1')!)[0]).toMatchObject({ body: 'Senha do wi-fi está na geladeira' })
+  })
+
   it('criar tarefa pela ação rápida: aparece no Meu Dia e pode ser concluída', async () => {
     setup()
     renderAt('/')

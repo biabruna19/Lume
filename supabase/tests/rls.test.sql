@@ -290,3 +290,67 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok: sem login não lê tarefas';
 end $$;
 reset role;
+
+-- ── Etapa 6 (2ª parte): hábitos, rotinas e notas ──
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+insert into public.habits (id, user_id, name, icon, color, schedule, target, unit)
+values ('88888888-8888-8888-8888-888888888888', auth.uid(), 'Beber água', 'water', 'azul', 'daily', 8, 'copos');
+insert into public.habit_logs (habit_id, user_id, log_date, value) values ('88888888-8888-8888-8888-888888888888', auth.uid(), '2026-12-04', 3);
+insert into public.habit_logs (habit_id, user_id, log_date, value) values ('88888888-8888-8888-8888-888888888888', auth.uid(), '2026-12-04', 5)
+  on conflict (habit_id, log_date) do update set value = excluded.value;
+select pg_temp.check((select value from public.habit_logs) = 5, 'C registra hábito; reenviar o dia atualiza sem duplicar');
+insert into public.routines (id, user_id, name, start_time, days, steps, color)
+values ('99999999-9999-9999-9999-999999999999', auth.uid(), 'Manhã', '06:30', '{1,2,3,4,5}', '[{"id":"a","title":"Alongar"}]', 'rosa');
+insert into public.routine_logs (routine_id, user_id, log_date, done) values ('99999999-9999-9999-9999-999999999999', auth.uid(), '2026-12-04', '["a"]');
+insert into public.notes (user_id, title, body, pinned) values (auth.uid(), 'Ideias', 'Viagem em julho', true);
+select pg_temp.check((select count(*) from public.routines) = 1 and (select count(*) from public.notes) = 1, 'C cria rotina, registro do dia e nota');
+do $$ begin
+  insert into public.habits (user_id, name, icon, color, schedule) values (auth.uid(), 'x', 'water', 'azul', 'weekly:9');
+  raise exception 'FALHOU: frequência inválida';
+exception when check_violation then raise notice 'ok: frequência de hábito inválida recusada';
+end $$;
+do $$ begin
+  insert into public.routines (user_id, name, days, steps, color) values (auth.uid(), 'x', '{1}', '[]', 'rosa');
+  raise exception 'FALHOU: rotina sem passos';
+exception when check_violation then raise notice 'ok: rotina precisa de passos';
+end $$;
+do $$ begin
+  insert into public.routines (user_id, name, days, steps, color) values (auth.uid(), 'x', '{8}', '[{"id":"a","title":"x"}]', 'rosa');
+  raise exception 'FALHOU: dia inválido';
+exception when check_violation then raise notice 'ok: dia da semana inválido recusado';
+end $$;
+do $$ begin
+  insert into public.notes (user_id, title, body) values (auth.uid(), ' ', ' ');
+  raise exception 'FALHOU: nota vazia';
+exception when check_violation then raise notice 'ok: nota vazia recusada';
+end $$;
+reset role;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+set role authenticated;
+select pg_temp.check((select count(*) from public.habits) + (select count(*) from public.habit_logs) + (select count(*) from public.routines)
+  + (select count(*) from public.routine_logs) + (select count(*) from public.notes) = 0, 'D não vê hábitos, rotinas, registros nem notas de C');
+update public.notes set body = 'invadido';
+delete from public.habit_logs;
+do $$ begin
+  insert into public.habit_logs (habit_id, user_id, log_date, value) values ('88888888-8888-8888-8888-888888888888', auth.uid(), '2026-12-05', 1);
+  raise exception 'FALHOU: D registrou no hábito de C';
+exception when insufficient_privilege then raise notice 'ok: D não registra no hábito de C';
+end $$;
+do $$ begin
+  insert into public.routine_logs (routine_id, user_id, log_date) values ('99999999-9999-9999-9999-999999999999', auth.uid(), '2026-12-05');
+  raise exception 'FALHOU: D registrou na rotina de C';
+exception when insufficient_privilege then raise notice 'ok: D não registra na rotina de C';
+end $$;
+reset role;
+select pg_temp.check((select body from public.notes) = 'Viagem em julho' and (select count(*) from public.habit_logs) = 1, 'D não alterou nota nem apagou registros de C');
+
+select pg_temp.as_user('');
+set role anon;
+do $$ begin
+  perform 1 from public.notes;
+  raise exception 'FALHOU: anon leu notas';
+exception when insufficient_privilege then raise notice 'ok: sem login não lê notas';
+end $$;
+reset role;

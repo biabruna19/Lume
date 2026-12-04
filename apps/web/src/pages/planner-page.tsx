@@ -7,10 +7,16 @@ import { PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { MonthCalendar } from '@/features/agenda/month-calendar'
 import { addDays, dayOf, toDate, type Day } from '@/features/planner/days'
+import { indexLogs, useHabitLogs, useHabits } from '@/features/planner/habits'
 import { ListSheet } from '@/features/planner/list-sheet'
+import { PlannerNav } from '@/features/planner/planner-nav'
+import { ProductivityCard } from '@/features/planner/productivity-card'
+import { weekStats } from '@/features/planner/productivity'
+import { TodayRoutinesAndHabits } from '@/features/planner/today-extras'
 import { QuickTask } from '@/features/planner/quick-task'
 import { openNewTask, openTaskEditor } from '@/features/planner/task-editor-store'
 import { ListDot } from '@/features/planner/task-meta'
+import { ReorderList } from '@/features/planner/reorder-list'
 import { TaskItem } from '@/features/planner/task-row'
 import { tasksStore, useTaskLists, useTasks, type Task, type TaskList } from '@/features/planner/tasks-store'
 import { checklistOrder, filterByList, groupByDay, monthDays, overdue, progress, tasksOn, undated, weekDays, type Progress } from '@/features/planner/views'
@@ -46,7 +52,10 @@ export function PlannerPage() {
 
   return (
     <div className="space-y-5 lg:max-w-3xl">
-      <PageHeader title="Planner" subtitle="Tarefas, listas e checklists." />
+      <div className="space-y-2">
+        <PageHeader title="Planner" />
+        <PlannerNav />
+      </div>
       <QuickTask key={`${view}-${defaultDue}`} defaultDue={defaultDue} />
 
       <div role="tablist" aria-label="Visualização" className="grid grid-cols-3 gap-1 rounded-full border border-line bg-surface p-1">
@@ -111,19 +120,21 @@ function TodayView({ tasks, lists, today, open }: ViewProps) {
         {todays.length ? (
           <>
             <ProgressBar p={progress(todays)} label="de hoje" />
-            <TaskStack tasks={todays} lists={lists} today={today} open={open} />
+            <TaskStack tasks={todays} lists={lists} today={today} open={open} reorder />
           </>
         ) : (
           <EmptyState icon={CircleCheckBig} title="Nada planejado para hoje" description='Escreva acima, por exemplo "Mercado 18h" ou "Ler 20 páginas".' />
         )}
       </section>
 
+      <TodayRoutinesAndHabits today={today} />
+
       {inbox.length ? (
         <section className="space-y-2.5">
           <SectionTitle>
             <span className="inline-flex items-center gap-1.5"><Inbox className="size-5 text-fg-3" aria-hidden /> Sem data <span className="font-normal text-fg-3">({inbox.length})</span></span>
           </SectionTitle>
-          <TaskStack tasks={inbox} lists={lists} today={today} open={open} />
+          <TaskStack tasks={inbox} lists={lists} today={today} open={open} reorder />
         </section>
       ) : null}
     </div>
@@ -137,6 +148,8 @@ const rangeLabel = (from: Day, to: Day) => {
 
 function WeekView({ tasks, lists, today, anchor, setAnchor, open, listId }: ViewProps & { anchor: Day; setAnchor: (d: Day) => void; listId: string | null }) {
   const days = weekDays(anchor)
+  const habits = useHabits()
+  const idx = indexLogs(useHabitLogs())
   const groups = groupByDay(tasks, days, { today })
   const isCurrent = days.includes(today)
   const late = isCurrent ? overdue(tasks, today).length : 0
@@ -156,10 +169,11 @@ function WeekView({ tasks, lists, today, anchor, setAnchor, open, listId }: View
                 <Plus className="size-4" aria-hidden />
               </button>
             </div>
-            {list.length ? <TaskStack tasks={list} lists={lists} today={today} open={open} /> : <p className="rounded-[var(--lume-radius-md)] border border-dashed border-line px-4 py-2.5 text-lume-aux text-fg-3">Nada planejado</p>}
+            {list.length ? <TaskStack tasks={list} lists={lists} today={today} open={open} reorder /> : <p className="rounded-[var(--lume-radius-md)] border border-dashed border-line px-4 py-2.5 text-lume-aux text-fg-3">Nada planejado</p>}
           </section>
         ))}
       </div>
+      {days[0] <= today ? <ProductivityCard stats={weekStats(tasks, habits, idx, days, today)} today={today} /> : null}
     </div>
   )
 }
@@ -188,7 +202,7 @@ function MonthView({ tasks, lists, today, selected, setSelected, open, listId }:
           </button>
         </div>
         {dayTasks.length ? (
-          <TaskStack tasks={dayTasks} lists={lists} today={today} open={open} />
+          <TaskStack tasks={dayTasks} lists={lists} today={today} open={open} reorder />
         ) : (
           <EmptyState icon={CircleCheckBig} title="Nenhuma tarefa neste dia" description="Toque em um dia do calendário para ver ou planejar." />
         )}
@@ -203,15 +217,31 @@ const dayTitle = (day: Day, today: Day) => {
   return day === today ? `Hoje · ${base}` : day === addDays(today, 1) ? `Amanhã · ${base}` : base
 }
 
-function TaskStack({ tasks, lists, today, open, showDate }: ViewProps & { showDate?: boolean }) {
+/**
+ * Lista de tarefas. Com `reorder`, as pendentes sem horário podem ser arrastadas
+ * (as com horário seguem a hora; as concluídas ficam no fim).
+ */
+function TaskStack({ tasks, lists, today, open, showDate, reorder = false }: ViewProps & { showDate?: boolean; reorder?: boolean }) {
+  const item = (t: Task, handle?: React.ReactNode) => <TaskItem task={t} lists={lists} today={today} onOpen={open} showDate={showDate} handle={handle} />
+  const plain = (list: Task[]) =>
+    list.length ? (
+      <ul className="space-y-2">
+        {list.map((t) => <li key={t.id}>{item(t)}</li>)}
+      </ul>
+    ) : null
+  const movable = reorder ? tasks.filter((t) => !t.completedAt && !t.dueTime) : []
+  if (movable.length < 2) return plain(tasks)
+  const move = (id: string, to: number) => {
+    const ids = movable.map((t) => t.id).filter((x) => x !== id)
+    ids.splice(to, 0, id)
+    tasksStore.reorder(ids)
+  }
   return (
-    <ul className="space-y-2">
-      {tasks.map((t) => (
-        <li key={t.id}>
-          <TaskItem task={t} lists={lists} today={today} onOpen={open} showDate={showDate} />
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-2">
+      {plain(tasks.filter((t) => !t.completedAt && t.dueTime))}
+      <ReorderList items={movable} label={(t) => t.title} onMove={move} render={(t, handle) => item(t, handle)} />
+      {plain(tasks.filter((t) => t.completedAt))}
+    </div>
   )
 }
 

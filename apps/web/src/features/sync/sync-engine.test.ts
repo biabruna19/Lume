@@ -6,10 +6,13 @@ import { parseEntry } from '@/features/finance/parse-entry'
 import { transactionsStore } from '@/features/finance/transactions-store'
 import { defaultPreferences } from '@/features/preferences/preferences-storage'
 
+import { habitLogs, habitsStore } from '@/features/planner/habits'
+import { notesStore } from '@/features/planner/notes-store'
+import { routineLogs, routinesStore } from '@/features/planner/routines'
 import { listsStore, tasksStore } from '@/features/planner/tasks-store'
 
-import type { CloudAccount, CloudApi, CloudCard, CloudPreferences, CloudTask, CloudTaskList, CloudTransaction } from './cloud-api'
-import { syncPlanner } from './planner-sync'
+import { PLANNER_KEYS, type CloudAccount, type CloudApi, type CloudCard, type CloudPreferences, type CloudTask, type CloudTaskList, type CloudTransaction, type PlannerTable } from './cloud-api'
+import { syncPlanner, syncPlannerExtras } from './planner-sync'
 import { finishPaymentMethods, localDay, pushPaymentMethods, reconcilePreferences, syncCategoryRules, syncMonthlyReports, syncTransactions } from './sync-engine'
 
 /** Servidor em memória com as mesmas regras do banco: client_id único e exclusão lógica. */
@@ -21,6 +24,10 @@ function fakeCloud() {
   const reports = new Map<string, unknown>()
   const taskLists = new Map<string, CloudTaskList & { deleted?: boolean }>()
   const tasks = new Map<string, CloudTask & { deleted?: boolean }>()
+  // 2ª parte do Planner: uma tabela em memória por nome, com a chave do banco
+  const planner = new Map<PlannerTable, Map<string, Record<string, unknown> & { deleted?: boolean }>>()
+  const table = (t: PlannerTable) => planner.get(t) ?? planner.set(t, new Map()).get(t)!
+  const keyOf = (t: PlannerTable, r: Record<string, unknown>) => PLANNER_KEYS[t].split(',').map((k) => r[k]).join('|')
   let prefs: CloudPreferences = { accent: 'roxo', color_mode: 'dark', hide_balance: false, onboarding_completed: false, display_name: '' }
   const calls = { insert: 0, savePrefs: 0 }
   let failInsert = false
@@ -91,6 +98,19 @@ function fakeCloud() {
     deleteTasks: async (ids) => {
       for (const id of ids) tasks.get(id)!.deleted = true
     },
+    listPlanner: async (t) => [...table(t).values()].filter((r) => !r.deleted) as never,
+    upsertPlanner: async (t, rows) => {
+      for (const r of rows as Record<string, unknown>[]) {
+        // como o gatilho do banco: o registro do dia precisa do hábito/rotina
+        if (t === 'habit_logs' && !table('habits').has(r.habit_id as string)) throw new Error('hábito inválido')
+        if (t === 'routine_logs' && !table('routines').has(r.routine_id as string)) throw new Error('rotina inválida')
+        const withSeconds = t === 'routines' && r.start_time ? { ...r, start_time: `${r.start_time}:00` } : r
+        table(t).set(keyOf(t, r), { ...withSeconds })
+      }
+    },
+    deletePlanner: async (t, ids) => {
+      for (const id of ids) table(t).get(id)!.deleted = true
+    },
   }
   return {
     api,
@@ -101,6 +121,7 @@ function fakeCloud() {
     reports,
     taskLists,
     tasks,
+    planner: table,
     calls,
     setPrefs: (p: Partial<CloudPreferences>) => (prefs = { ...prefs, ...p }),
     getPrefs: () => prefs,
@@ -385,5 +406,57 @@ describe('Planner na nuvem', () => {
     tasksStore.reset()
     await syncPlanner(cloud.api, stores)
     expect(tasksStore.list().map((t) => t.id)).toEqual([b.id])
+  })
+})
+
+describe('hábitos, rotinas e notas na nuvem', () => {
+  const stores = { habits: habitsStore, habitLogs, routines: routinesStore, routineLogs, notes: notesStore }
+  beforeEach(() => {
+    localStorage.clear()
+    habitsStore.reset()
+    routinesStore.reset()
+    notesStore.reset()
+  })
+
+  it('envia tudo, registros do dia sem duplicar, e outro aparelho recebe', async () => {
+    const cloud = fakeCloud()
+    const h = habitsStore.add({ name: 'Beber água', icon: 'water', color: 'azul', schedule: { kind: 'daily' }, target: 8, unit: 'copos' })
+    habitLogs.set(h.id, '2026-12-04', 3)
+    const r = routinesStore.add({ name: 'Manhã', time: '06:30', days: [1, 2, 3, 4, 5], steps: [{ title: 'Alongar' }], color: 'rosa' })
+    routineLogs.toggle(r.id, r.steps[0].id, '2026-12-04')
+    notesStore.add({ title: 'Ideias', body: 'Viagem' })
+    await syncPlannerExtras(cloud.api, stores)
+    habitLogs.set(h.id, '2026-12-04', 5)
+    await syncPlannerExtras(cloud.api, stores)
+    expect(cloud.planner('habit_logs').size).toBe(1)
+    expect([...cloud.planner('habit_logs').values()][0]).toMatchObject({ value: 5 })
+    expect(habitLogs.pending()).toHaveLength(0)
+
+    localStorage.clear()
+    habitsStore.reset()
+    routinesStore.reset()
+    notesStore.reset()
+    await syncPlannerExtras(cloud.api, stores)
+    expect(habitsStore.list()[0]).toMatchObject({ name: 'Beber água', target: 8, unit: 'copos', synced: true })
+    expect(habitLogs.value(h.id, '2026-12-04')).toBe(5)
+    expect(routinesStore.get(r.id)).toMatchObject({ time: '06:30', days: [1, 2, 3, 4, 5] })
+    expect(routineLogs.done(r.id, '2026-12-04')).toEqual([r.steps[0].id])
+    expect(notesStore.list()[0]).toMatchObject({ title: 'Ideias', body: 'Viagem' })
+  })
+
+  it('excluir hábito: o registro não volta para o aparelho', async () => {
+    const cloud = fakeCloud()
+    const h = habitsStore.add({ name: 'Ler', icon: 'book', color: 'violeta', schedule: { kind: 'daily' }, target: 1, unit: '' })
+    habitLogs.set(h.id, '2026-12-04', 1)
+    const n = notesStore.add({ body: 'apagar' })
+    await syncPlannerExtras(cloud.api, stores)
+    habitsStore.remove(h.id)
+    notesStore.remove(n.id)
+    await syncPlannerExtras(cloud.api, stores)
+    expect(cloud.planner('habits').get(h.id)?.deleted).toBe(true)
+    expect(cloud.planner('notes').get(n.id)?.deleted).toBe(true)
+    expect(habitsStore.list()).toHaveLength(0)
+    expect(habitLogs.list()).toHaveLength(0)
+    expect(notesStore.list()).toHaveLength(0)
   })
 })
