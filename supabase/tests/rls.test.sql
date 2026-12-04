@@ -354,3 +354,55 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok: sem login não lê notas';
 end $$;
 reset role;
+
+-- ── Etapa 7: Agenda ──
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+insert into public.calendar_events (id, user_id, title, kind, starts_on, start_time, ends_on, end_time)
+values ('aaaaaaaa-0000-0000-0000-00000000000a', auth.uid(), 'Dentista', 'medical', '2026-12-11', '15:00', '2026-12-11', '16:00');
+insert into public.calendar_events (user_id, title, kind, starts_on, ends_on, recurrence_rule, amount_cents, done_dates)
+values (auth.uid(), 'Conta de luz', 'bill', '2026-12-10', '2026-12-10', 'FREQ=MONTHLY;BYMONTHDAY=10', 18000, '{2026-12-10}');
+select pg_temp.check((select count(*) from public.calendar_events) = 2, 'C cria compromisso e vencimento que repete');
+do $$ begin
+  insert into public.calendar_events (user_id, title, kind, starts_on, start_time, ends_on, end_time) values (auth.uid(), 'x', 'meeting', '2026-12-11', '15:00', '2026-12-11', '14:00');
+  raise exception 'FALHOU: fim antes do início';
+exception when check_violation then raise notice 'ok: compromisso que termina antes de começar é recusado';
+end $$;
+do $$ begin
+  insert into public.calendar_events (user_id, title, kind, starts_on, ends_on) values (auth.uid(), 'x', 'trip', '2026-12-11', '2026-12-10');
+  raise exception 'FALHOU: período invertido';
+exception when check_violation then raise notice 'ok: viagem com volta antes da ida é recusada';
+end $$;
+do $$ begin
+  insert into public.calendar_events (user_id, title, kind, starts_on, ends_on, amount_cents) values (auth.uid(), 'x', 'meeting', '2026-12-11', '2026-12-11', 100);
+  raise exception 'FALHOU: valor fora de vencimento';
+exception when check_violation then raise notice 'ok: valor só em vencimentos';
+end $$;
+do $$ begin
+  insert into public.calendar_events (user_id, title, kind, starts_on, ends_on, source) values (auth.uid(), 'x', 'other', '2026-12-11', '2026-12-11', 'google');
+  raise exception 'FALHOU: evento externo sem id';
+exception when check_violation then raise notice 'ok: evento do Google precisa do id externo';
+end $$;
+reset role;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+set role authenticated;
+select pg_temp.check((select count(*) from public.calendar_events) = 0, 'D não vê a agenda de C');
+update public.calendar_events set title = 'invadido';
+delete from public.calendar_events;
+do $$ begin
+  insert into public.calendar_events (user_id, title, kind, starts_on, ends_on) values ('00000000-0000-0000-0000-00000000000c', 'x', 'other', '2026-12-11', '2026-12-11');
+  raise exception 'FALHOU: D criou na agenda de C';
+exception when insufficient_privilege then raise notice 'ok: D não cria compromisso na agenda de C';
+end $$;
+reset role;
+select pg_temp.check((select count(*) from public.calendar_events where title = 'Dentista') = 1, 'D não alterou nem apagou a agenda de C');
+
+select pg_temp.as_user('');
+set role anon;
+do $$ begin
+  perform 1 from public.calendar_events;
+  raise exception 'FALHOU: anon leu a agenda';
+exception when insufficient_privilege then raise notice 'ok: sem login não lê a agenda';
+end $$;
+reset role;

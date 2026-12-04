@@ -204,3 +204,8 @@ reagendar atrasadas e visões Hoje, Semana e Mês. O "Meu Dia" do Início mostra
 Hábitos (frequência, meta do dia, sequência e histórico), rotinas com passos, notas,
 arrastar tarefas para reordenar e acompanhamento de produtividade da semana.
 
+## 22. "Continue" (Etapa 7, Agenda)
+
+Agenda integrada: compromissos de vários tipos (escritos como se fala ou pelo formulário),
+repetição, vencimentos com "paga", visões dia/semana/mês e a união automática com tarefas
+com horário e faturas dos cartões, sem copiar cadastros. Próximos compromissos no Início.

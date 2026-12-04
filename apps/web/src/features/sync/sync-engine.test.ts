@@ -6,12 +6,14 @@ import { parseEntry } from '@/features/finance/parse-entry'
 import { transactionsStore } from '@/features/finance/transactions-store'
 import { defaultPreferences } from '@/features/preferences/preferences-storage'
 
+import { eventsStore } from '@/features/agenda/events-store'
 import { habitLogs, habitsStore } from '@/features/planner/habits'
 import { notesStore } from '@/features/planner/notes-store'
 import { routineLogs, routinesStore } from '@/features/planner/routines'
 import { listsStore, tasksStore } from '@/features/planner/tasks-store'
 
 import { PLANNER_KEYS, type CloudAccount, type CloudApi, type CloudCard, type CloudPreferences, type CloudTask, type CloudTaskList, type CloudTransaction, type PlannerTable } from './cloud-api'
+import { syncAgenda } from './agenda-sync'
 import { syncPlanner, syncPlannerExtras } from './planner-sync'
 import { finishPaymentMethods, localDay, pushPaymentMethods, reconcilePreferences, syncCategoryRules, syncMonthlyReports, syncTransactions } from './sync-engine'
 
@@ -458,5 +460,36 @@ describe('hábitos, rotinas e notas na nuvem', () => {
     expect(habitsStore.list()).toHaveLength(0)
     expect(habitLogs.list()).toHaveLength(0)
     expect(notesStore.list()).toHaveLength(0)
+  })
+})
+
+describe('Agenda na nuvem', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    eventsStore.reset()
+  })
+
+  it('envia compromissos sem duplicar, baixa e apaga', async () => {
+    const cloud = fakeCloud()
+    const e = eventsStore.add({ title: 'Conta de luz', kind: 'bill', startsOn: '2026-12-10', recurrence: 'FREQ=MONTHLY;BYMONTHDAY=10', amountCents: 18000 })
+    const d = eventsStore.add({ title: 'Dentista', kind: 'medical', startsOn: '2026-12-11', startTime: '15:00', endTime: '16:00' })
+    await syncAgenda(cloud.api, eventsStore)
+    eventsStore.togglePaid(e.id, '2026-12-10')
+    await syncAgenda(cloud.api, eventsStore)
+    expect(cloud.planner('calendar_events').size).toBe(2)
+    expect(cloud.planner('calendar_events').get(e.id)).toMatchObject({ done_dates: ['2026-12-10'], amount_cents: 18000 })
+    expect(eventsStore.get(d.id)).toMatchObject({ synced: true, startTime: '15:00', endTime: '16:00' })
+
+    // o banco devolve "15:00:00"; outro aparelho recebe igual
+    cloud.planner('calendar_events').get(d.id)!.start_time = '15:00:00'
+    eventsStore.reset()
+    localStorage.clear()
+    await syncAgenda(cloud.api, eventsStore)
+    expect(eventsStore.get(d.id)).toMatchObject({ startTime: '15:00', title: 'Dentista' })
+
+    eventsStore.remove(d.id)
+    await syncAgenda(cloud.api, eventsStore)
+    expect(cloud.planner('calendar_events').get(d.id)?.deleted).toBe(true)
+    expect(eventsStore.list().map((x) => x.title)).toEqual(['Conta de luz'])
   })
 })

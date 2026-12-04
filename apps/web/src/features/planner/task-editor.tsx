@@ -5,9 +5,10 @@ import { Field, SelectField } from '@/components/ui/field'
 import { Sheet } from '@/components/ui/sheet'
 import { LumeButton } from '@/components/visual/LumeButton'
 
-import { addDays, dayOf, weekday, type Day } from './days'
+import { addDays, dayOf, weekday } from './days'
 import { newId } from './local-collection'
-import { describeRecurrence, everyDay, parseRRule, toRRule, type Recurrence } from './recurrence'
+import { describeRecurrence, everyDay, parseRRule, toRRule } from './recurrence'
+import { repeatOf, ruleFor, type Repeat } from './repeat-options'
 import { priorityLabel } from './task-style'
 import { closeTaskEditor, useTaskEditorTarget } from './task-editor-store'
 import { LIMITS, tasksStore, useTaskLists, type Priority, type Subtask, type Task, type TaskInput } from './tasks-store'
@@ -22,34 +23,6 @@ export function TaskEditorHost() {
       {open ? <TaskForm key={task?.id ?? 'new'} task={task} draft={target && 'draft' in target ? target.draft : {}} onDone={closeTaskEditor} /> : null}
     </Sheet>
   )
-}
-
-type Repeat = 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly' | 'custom'
-
-function repeatOf(rule: string | null): Repeat {
-  const r = parseRRule(rule)
-  if (!r) return 'none'
-  if (r.interval !== 1) return 'custom'
-  if (r.freq === 'daily') return 'daily'
-  if (r.freq === 'weekly') return r.byDay?.join() === '1,2,3,4,5' ? 'weekdays' : !r.byDay || r.byDay.length === 1 ? 'weekly' : 'custom'
-  return r.freq
-}
-
-function ruleFor(repeat: Repeat, day: Day): Recurrence | null {
-  switch (repeat) {
-    case 'daily':
-      return { freq: 'daily', interval: 1 }
-    case 'weekdays':
-      return { freq: 'weekly', interval: 1, byDay: [1, 2, 3, 4, 5] }
-    case 'weekly':
-      return { freq: 'weekly', interval: 1, byDay: [weekday(day)] }
-    case 'monthly':
-      return { freq: 'monthly', interval: 1, byMonthDay: Number(day.slice(8)) }
-    case 'yearly':
-      return { freq: 'yearly', interval: 1, byMonthDay: Number(day.slice(8)) }
-    default:
-      return null
-  }
 }
 
 function TaskForm({ task, draft, onDone }: { task?: Task; draft: Partial<TaskInput>; onDone: () => void }) {

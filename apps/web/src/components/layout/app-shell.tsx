@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 
 import { LumeBackground } from '@/components/visual/LumeBackground'
 import { TransactionEditorHost } from '@/features/finance/transaction-editor'
+import { LazyEventEditor } from '@/features/agenda/event-editor-lazy'
 import { NoteEditorHost } from '@/features/planner/note-editor'
 import { TaskEditorHost } from '@/features/planner/task-editor'
 
@@ -33,6 +34,7 @@ export function AppShell() {
       <TransactionEditorHost />
       <TaskEditorHost />
       <NoteEditorHost />
+      <LazyEventEditor />
       {/* nova tela começa do topo; voltar devolve a posição anterior */}
       <ScrollRestoration />
     </div>

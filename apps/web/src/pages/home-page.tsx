@@ -1,4 +1,4 @@
-import { CalendarClock, ChartNoAxesColumnIncreasing, ChevronRight, Heart, Lightbulb, Sparkles, Target } from 'lucide-react'
+import { ChartNoAxesColumnIncreasing, ChevronRight, Heart, Lightbulb, Sparkles, Target } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 
@@ -7,6 +7,7 @@ import { NotificationsButton } from '@/components/layout/notifications-button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { SectionTitle, SeeAll } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
+import { UpcomingAgenda } from '@/features/agenda/upcoming'
 import { BalanceCard } from '@/features/finance/balance-card'
 import { QuickEntry } from '@/features/finance/quick-entry'
 import { usePaymentMethods } from '@/features/finance/accounts-store'
@@ -92,7 +93,7 @@ export function HomePage() {
           </section>
           <section className="animate-rise space-y-3" style={delay(290)}>
             <SectionTitle action={<SeeAll to="/agenda" />}>Próximos compromissos</SectionTitle>
-            <EmptyState icon={CalendarClock} title="Nenhum compromisso" description="Eventos e vencimentos dos próximos dias." stage="Agenda · Etapa 7" />
+            <UpcomingAgenda />
           </section>
           <section className="animate-rise space-y-3" style={delay(340)}>
             <SectionTitle action={<SeeAll to="/metas" />}>Metas</SectionTitle>

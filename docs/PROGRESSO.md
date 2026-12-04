@@ -1,5 +1,36 @@
 # Progresso do LUME
 
+## Etapa 7: Agenda integrada ✅ no código (04/12/2026)
+
+### Implementado
+- **Compromissos** com tipo: compromisso, reunião, consulta, viagem, data importante,
+  lembrete, vencimento e evento. Data, dia inteiro ou horário de início/fim, vários dias
+  (viagens), local, observações e repetição (todo dia, dias úteis, semanal, mensal, anual).
+- **Criar escrevendo**: "Dentista segunda 15h", "Reunião amanhã 9h às 10h30",
+  "Aniversário da mãe 12/03" (repete todo ano), "Conta de luz todo dia 10 R$ 180".
+  O tipo é reconhecido pelas palavras; mostra como entendeu antes de salvar.
+- **Vencimentos** com valor e "marcar como paga" em cada ocorrência; não pagos depois da
+  data aparecem como vencidos.
+- **Visões Dia, Semana e Mês** (calendário com ponto nos dias com pendências).
+- **Agenda integrada, sem duplicar cadastros**: une compromissos, tarefas com horário
+  (concluir direto na agenda) e vencimentos das faturas dos cartões (valor que falta pagar;
+  tocar abre o cartão). Na visão do dia, as tarefas sem horário viram um atalho para o Planner.
+- **Início**: "Próximos compromissos" dos próximos 7 dias (contas vencidas primeiro).
+- **"+" → Criar compromisso** escrevendo ou pelo formulário completo.
+- **Sincronização** dos compromissos. Migração `20261204020000_agenda.sql` (tabela
+  `calendar_events`, já com `source`/`external_event_id` para o Google Calendar) + 9 testes de segurança.
+
+### Resultados
+`tsc -b` ok · `oxlint` 0 avisos · `vitest` 138/138 · `test:db` 72/72 · `vite build` ok (app inicial 494 kB).
+Conferido na tela (celular e computador, escuro e claro), sem rolagem lateral.
+
+### Limitações
+- Editar ou excluir **uma só ocorrência** de um compromisso que repete ainda não existe
+  (vale para a série toda).
+- Marcar um vencimento como pago não lança a despesa automaticamente (registre pelo "+").
+- **Metas com prazo e eventos de projetos** entram na agenda com a Etapa 8; **lembretes
+  com aviso** (notificação), na Etapa 9; **Google Calendar**, numa etapa futura (o banco já está preparado).
+
 ## Etapa 6 (2ª parte): hábitos, rotinas, notas e produtividade ✅ no código (04/12/2026)
 
 ### Implementado

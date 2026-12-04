@@ -126,9 +126,14 @@ auth.users 1─1 profiles
 | `projects` | `name`, `description`, `budget_cents?`, `starts_on?`, `ends_on?`, `status` |
 | `notes` | `title?`, `body`, `pinned`, `linked_entity_type?`, `linked_entity_id?` |
 
-**Agenda sem duplicar cadastros:** contas a pagar, tarefas com horário e metas com prazo **não**
-são copiadas para `calendar_events`. A agenda é uma *view* (`agenda_items`) que une
-`calendar_events`, `tasks` (com `due_at`), `bills` (`due_on`) e `goals` (`target_on`).
+**Agenda sem duplicar cadastros:** tarefas com horário, faturas de cartão e metas com prazo **não**
+são copiadas para `calendar_events`. A união é feita no app (`features/agenda/agenda-items.ts`),
+que junta `calendar_events`, `tasks` (com `due_on` + `due_time`) e as faturas calculadas pelo
+ciclo de cada cartão (`cards` + `transactions`). Na Etapa 8 entram `goals` e projetos.
+*Implementado (Etapa 7):* `calendar_events` usa `starts_on`/`start_time`/`ends_on`/`end_time`
+(datas e horários locais, como `tasks`) em vez de `starts_at`/`ends_at`; contas a pagar avulsas
+são compromissos do tipo `bill` com `amount_cents` e `done_dates` (ocorrências pagas);
+`source` + `external_calendar_id` + `external_event_id` preparam a integração com o Google Calendar.
 
 ### Notificações, assistente e auditoria
 

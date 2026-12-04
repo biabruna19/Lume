@@ -66,7 +66,8 @@ describe('app configurado', () => {
     setup()
     renderAt('/')
     fireEvent.click(await screen.findByRole('button', { name: 'Ação rápida' }))
-    expect(screen.getByRole('button', { name: /Criar compromisso/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Criar meta/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Criar compromisso/ })).toBeEnabled()
     expect(screen.getByRole('button', { name: /Registrar despesa/ })).toBeEnabled()
     expect(screen.getByRole('button', { name: /Criar tarefa/ })).toBeEnabled()
   })
@@ -94,6 +95,32 @@ describe('app configurado', () => {
     fireEvent.click(box)
     expect(screen.getByRole('checkbox', { name: 'Comprar pão' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByText(/1 de 1/)).toBeInTheDocument()
+  })
+
+  it('criar compromisso pela ação rápida: aparece na Agenda e nos próximos do Início', async () => {
+    setup()
+    renderAt('/')
+    fireEvent.click(await screen.findByRole('button', { name: 'Ação rápida' }))
+    fireEvent.click(screen.getByRole('button', { name: /Criar compromisso/ }))
+    const input = screen.getByPlaceholderText(/Dentista sexta 15h/)
+    fireEvent.change(input, { target: { value: 'Reunião amanhã 9h às 10h' } })
+    expect(screen.getByText('09:00–10:00')).toBeInTheDocument()
+    fireEvent.submit(input.closest('form')!)
+    expect(JSON.parse(localStorage.getItem('lume.events.v1')!)[0]).toMatchObject({ title: 'Reunião', kind: 'meeting', startTime: '09:00', endTime: '10:00' })
+    expect(await screen.findByRole('button', { name: 'Abrir Reunião' })).toBeInTheDocument()
+  })
+
+  it('agenda: novo compromisso pelo formulário e visão da semana', async () => {
+    setup()
+    renderAt('/agenda')
+    fireEvent.click(await screen.findByRole('button', { name: 'Novo' }))
+    fireEvent.change(await screen.findByLabelText('Título'), { target: { value: 'Aniversário da Ana' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Data importante' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Criar compromisso' }))
+    expect(JSON.parse(localStorage.getItem('lume.events.v1')!)[0]).toMatchObject({ kind: 'important_date', startTime: null, recurrence: expect.stringMatching(/^FREQ=YEARLY/) })
+    expect(await screen.findAllByRole('button', { name: 'Abrir Aniversário da Ana' })).not.toHaveLength(0)
+    fireEvent.click(screen.getByRole('tab', { name: 'Semana' }))
+    expect(screen.getByRole('region', { name: 'Semana' })).toBeInTheDocument()
   })
 
   it('lançamento rápido no Início salva a despesa e atualiza o saldo', async () => {
