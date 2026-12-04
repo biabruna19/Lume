@@ -1,5 +1,36 @@
 # Progresso do LUME
 
+## Etapa 6 (1ª parte): Planner — tarefas e listas ✅ no código (04/12/2026)
+
+### Implementado
+- **Criar tarefa escrevendo** (Planner, ação rápida "+" e Início): "Ligar para o banco
+  amanhã às 15h", "Academia toda segunda e quarta 7h", "Pagar aluguel todo dia 10 !alta",
+  "Comprar pão #Casa". Mostra como entendeu antes de salvar; dá para desfazer.
+- **Editor**: título, data, horário, prioridade (nenhuma/baixa/média/alta), lista,
+  repetir (todo dia, dias úteis, semanal, mensal, anual), subtarefas, observações, excluir.
+- **Repetição**: ao concluir, nasce a próxima ocorrência (a concluída fica no histórico);
+  desmarcar desfaz. Mensal no dia 31 continua no 31 depois de fevereiro. Concluir uma
+  diária atrasada não cria outra já atrasada.
+- **Visões**: Hoje (atrasadas com "Mover para hoje", checklist do dia com progresso, sem
+  data), Semana (dom–sáb, navegável, "+" por dia) e Mês (calendário com marcação dos dias
+  com pendências).
+- **Listas personalizadas** com cor; filtro por lista em todas as visões. Excluir a lista
+  não apaga as tarefas.
+- **Início → Meu Dia**: tarefas de hoje (até 5), atrasadas e progresso.
+- **Sincronização**: `tasks` e `task_lists` no Supabase; uma alteração feita durante o
+  envio não se perde. Migração `20261204000000_planner_tarefas.sql` + 12 testes de segurança.
+
+### Resultados
+`tsc -b` ok · `oxlint` 0 avisos · `vitest` 109/109 · `test:db` 52/52 · `vite build` ok.
+Conferido na tela (celular e computador, escuro e claro), sem rolagem lateral.
+
+### Limitações (2ª parte da Etapa 6)
+- Hábitos, rotinas e notas avulsas.
+- Reordenar arrastando (hoje a ordem é data → horário → prioridade).
+- Histórico de produtividade além do progresso de cada visão.
+- **Lembretes** precisam de notificações reais: chegam na Etapa 9 (nada é simulado).
+- Ao ligar o Supabase: rodar as **5** migrações, na ordem do nome.
+
 ## Etapa 5 (2ª parte): pagamento de fatura, transferências e histórico ✅ no código (03/12/2026)
 
 ### Implementado

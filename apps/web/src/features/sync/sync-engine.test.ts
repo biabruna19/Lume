@@ -6,7 +6,10 @@ import { parseEntry } from '@/features/finance/parse-entry'
 import { transactionsStore } from '@/features/finance/transactions-store'
 import { defaultPreferences } from '@/features/preferences/preferences-storage'
 
-import type { CloudAccount, CloudApi, CloudCard, CloudPreferences, CloudTransaction } from './cloud-api'
+import { listsStore, tasksStore } from '@/features/planner/tasks-store'
+
+import type { CloudAccount, CloudApi, CloudCard, CloudPreferences, CloudTask, CloudTaskList, CloudTransaction } from './cloud-api'
+import { syncPlanner } from './planner-sync'
 import { finishPaymentMethods, localDay, pushPaymentMethods, reconcilePreferences, syncCategoryRules, syncMonthlyReports, syncTransactions } from './sync-engine'
 
 /** Servidor em memória com as mesmas regras do banco: client_id único e exclusão lógica. */
@@ -16,6 +19,8 @@ function fakeCloud() {
   const accounts = new Map<string, CloudAccount & { deleted?: boolean }>()
   const cards = new Map<string, CloudCard & { deleted?: boolean }>()
   const reports = new Map<string, unknown>()
+  const taskLists = new Map<string, CloudTaskList & { deleted?: boolean }>()
+  const tasks = new Map<string, CloudTask & { deleted?: boolean }>()
   let prefs: CloudPreferences = { accent: 'roxo', color_mode: 'dark', hide_balance: false, onboarding_completed: false, display_name: '' }
   const calls = { insert: 0, savePrefs: 0 }
   let failInsert = false
@@ -67,6 +72,25 @@ function fakeCloud() {
     deleteCards: async (ids) => {
       for (const id of ids) cards.get(id)!.deleted = true
     },
+    listTaskLists: async () => [...taskLists.values()].filter((l) => !l.deleted),
+    upsertTaskLists: async (list) => {
+      for (const l of list) taskLists.set(l.id, l)
+    },
+    deleteTaskLists: async (ids) => {
+      for (const id of ids) taskLists.get(id)!.deleted = true
+    },
+    listTasks: async () => [...tasks.values()].filter((t) => !t.deleted),
+    upsertTasks: async (list) => {
+      for (const t of list) {
+        // como o gatilho do banco: a lista precisa existir
+        if (t.list_id && !taskLists.has(t.list_id)) throw new Error('lista inválida')
+        // o banco devolve o horário com segundos
+        tasks.set(t.id, { ...t, due_time: t.due_time ? `${t.due_time}:00` : null })
+      }
+    },
+    deleteTasks: async (ids) => {
+      for (const id of ids) tasks.get(id)!.deleted = true
+    },
   }
   return {
     api,
@@ -75,6 +99,8 @@ function fakeCloud() {
     accounts,
     cards,
     reports,
+    taskLists,
+    tasks,
     calls,
     setPrefs: (p: Partial<CloudPreferences>) => (prefs = { ...prefs, ...p }),
     getPrefs: () => prefs,
@@ -289,5 +315,75 @@ describe('preferências ao entrar', () => {
     const cloud = fakeCloud()
     cloud.setPrefs({ display_name: 'Ana' })
     expect(await reconcilePreferences(cloud.api, defaultPreferences)).toEqual({ displayName: 'Ana' })
+  })
+})
+
+describe('Planner na nuvem', () => {
+  const stores = { tasks: tasksStore, lists: listsStore }
+  beforeEach(() => {
+    localStorage.clear()
+    tasksStore.reset()
+  })
+
+  it('envia listas e tarefas, sem duplicar ao reenviar', async () => {
+    const cloud = fakeCloud()
+    const l = listsStore.add('Casa', 'verde')
+    const t = tasksStore.add({ title: 'Academia', listId: l.id, dueOn: '2026-12-07', dueTime: '07:00', recurrence: 'FREQ=WEEKLY;BYDAY=MO', subtasks: [{ id: 's', title: 'Alongar', done: false }] })
+    await syncPlanner(cloud.api, stores)
+    await syncPlanner(cloud.api, stores)
+    expect(cloud.tasks.size).toBe(1)
+    expect(cloud.taskLists.size).toBe(1)
+    expect(tasksStore.get(t.id)).toMatchObject({ synced: true, dueTime: '07:00', listId: l.id, subtasks: [{ title: 'Alongar' }] })
+    expect(tasksStore.pending()).toHaveLength(0)
+  })
+
+  it('concluir recorrente sobe as duas tarefas; excluir lista solta as tarefas', async () => {
+    const cloud = fakeCloud()
+    const l = listsStore.add('Trabalho')
+    const t = tasksStore.add({ title: 'Relatório', listId: l.id, dueOn: '2026-12-03', recurrence: 'FREQ=MONTHLY;BYMONTHDAY=3' })
+    await syncPlanner(cloud.api, stores)
+    tasksStore.toggleDone(t.id, new Date(2026, 11, 3, 9))
+    listsStore.remove(l.id)
+    await syncPlanner(cloud.api, stores)
+    const rows = [...cloud.tasks.values()]
+    expect(rows).toHaveLength(2)
+    expect(rows.every((r) => r.list_id === null)).toBe(true)
+    expect(rows.find((r) => r.id === t.id)?.completed_at).toBeTruthy()
+    expect(rows.find((r) => r.id !== t.id)?.due_on).toBe('2027-01-03')
+    expect(cloud.taskLists.get(l.id)?.deleted).toBe(true)
+    expect(listsStore.list()).toHaveLength(0)
+  })
+
+  it('mudança feita durante o envio não se perde', async () => {
+    const cloud = fakeCloud()
+    const t = tasksStore.add({ title: 'Ler' })
+    const upsert = cloud.api.upsertTasks
+    cloud.api.upsertTasks = async (rows) => {
+      await upsert(rows)
+      // a pessoa marca a tarefa enquanto o envio acontece
+      tasksStore.toggleDone(t.id)
+    }
+    await syncPlanner(cloud.api, stores)
+    expect(tasksStore.get(t.id)).toMatchObject({ synced: false })
+    expect(tasksStore.get(t.id)?.completedAt).toBeTruthy()
+    cloud.api.upsertTasks = upsert
+    await syncPlanner(cloud.api, stores)
+    expect(cloud.tasks.get(t.id)?.completed_at).toBeTruthy()
+    expect(tasksStore.get(t.id)?.synced).toBe(true)
+  })
+
+  it('exclusão vai para o banco e outro aparelho recebe as tarefas', async () => {
+    const cloud = fakeCloud()
+    const a = tasksStore.add({ title: 'A' })
+    const b = tasksStore.add({ title: 'B' })
+    await syncPlanner(cloud.api, stores)
+    tasksStore.remove(a.id)
+    await syncPlanner(cloud.api, stores)
+    expect(cloud.tasks.get(a.id)?.deleted).toBe(true)
+    // "outro aparelho": começa vazio e baixa
+    localStorage.clear()
+    tasksStore.reset()
+    await syncPlanner(cloud.api, stores)
+    expect(tasksStore.list().map((t) => t.id)).toEqual([b.id])
   })
 })

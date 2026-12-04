@@ -192,3 +192,10 @@ A responsável pelo produto precisa fornecer:
 3. Forma de login: **e-mail e senha**, **link mágico por e-mail**, ou os dois.
 
 > ⚠️ Este repositório está **público**. Não coloque chaves, senhas nem dados pessoais nele.
+
+## 20. "Vamos para os próximos passos" (Etapa 6, 1ª parte)
+
+Planner com tarefas de verdade: criar escrevendo ("Academia toda segunda 7h"), editar,
+concluir, subtarefas, observações, prioridades, listas personalizadas, repetição,
+reagendar atrasadas e visões Hoje, Semana e Mês. O "Meu Dia" do Início mostra as tarefas.
+

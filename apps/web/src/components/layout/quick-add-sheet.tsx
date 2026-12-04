@@ -5,26 +5,28 @@ import { IconBadge } from '@/components/ui/icon-badge'
 import { Sheet } from '@/components/ui/sheet'
 import type { EntryType } from '@/features/finance/parse-entry'
 import { QuickEntry } from '@/features/finance/quick-entry'
+import { QuickTask } from '@/features/planner/quick-task'
 
-type Action = { label: string; description: string; icon: LucideIcon; mode?: EntryType; stage?: string }
+type Mode = EntryType | 'task'
+type Action = { label: string; description: string; icon: LucideIcon; mode?: Mode; stage?: string }
 
 /**
- * Ação rápida (botão "+"). Despesa e entrada já funcionam (lançamento em
+ * Ação rápida (botão "+"). Despesa, entrada e tarefa já funcionam (escritas em
  * linguagem natural); as demais ficam desabilitadas indicando a etapa em que
  * chegam — nada é simulado.
  */
 const actions: Action[] = [
   { label: 'Registrar despesa', description: 'Ex.: "Mc Donalds - 80 reais"', icon: ArrowDownCircle, mode: 'expense' },
   { label: 'Registrar entrada', description: 'Ex.: "Recebi 1800 salário"', icon: ArrowUpCircle, mode: 'income' },
-  { label: 'Criar tarefa', description: 'Para hoje ou depois', icon: ListPlus, stage: 'Etapa 6' },
+  { label: 'Criar tarefa', description: 'Ex.: "Ligar para o banco amanhã 15h"', icon: ListPlus, mode: 'task' },
   { label: 'Criar compromisso', description: 'Evento com data e hora', icon: CalendarPlus, stage: 'Etapa 7' },
   { label: 'Criar meta', description: 'Objetivo pessoal ou financeiro', icon: Target, stage: 'Etapa 8' },
   { label: 'Criar projeto', description: 'Tarefas e etapas agrupadas', icon: FolderPlus, stage: 'Etapa 8' },
-  { label: 'Adicionar nota', description: 'Um lembrete rápido em texto', icon: StickyNote, stage: 'Etapa 6' },
+  { label: 'Adicionar nota', description: 'Um lembrete rápido em texto', icon: StickyNote, stage: 'Etapa 6 · 2ª parte' },
 ]
 
 export function QuickAddSheet({ open, initialMode, onClose }: { open: boolean; initialMode?: EntryType; onClose: () => void }) {
-  const [mode, setMode] = useState<EntryType | undefined>(initialMode)
+  const [mode, setMode] = useState<Mode | undefined>(initialMode)
   const [lastOpen, setLastOpen] = useState(open)
   // ao abrir, começa no modo pedido (ou na lista de ações)
   if (open !== lastOpen) {
@@ -36,7 +38,7 @@ export function QuickAddSheet({ open, initialMode, onClose }: { open: boolean; i
     <Sheet
       open={open}
       onClose={onClose}
-      title={mode === 'expense' ? 'Registrar despesa' : mode === 'income' ? 'Registrar entrada' : 'Ação rápida'}
+      title={mode === 'expense' ? 'Registrar despesa' : mode === 'income' ? 'Registrar entrada' : mode === 'task' ? 'Criar tarefa' : 'Ação rápida'}
       leading={
         mode ? (
           <button type="button" onClick={() => setMode(undefined)} aria-label="Voltar às ações" className="-ml-2 grid size-10 place-items-center rounded-full text-fg-2 hover:bg-surface-2">
@@ -46,7 +48,7 @@ export function QuickAddSheet({ open, initialMode, onClose }: { open: boolean; i
       }>
         {mode ? (
           <div className="pb-2">
-            <QuickEntry key={mode} defaultType={mode} autoFocus />
+            {mode === 'task' ? <QuickTask defaultDue="hoje" autoFocus label="Tarefa" /> : <QuickEntry key={mode} defaultType={mode} autoFocus />}
 
           </div>
         ) : (

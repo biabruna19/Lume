@@ -160,3 +160,9 @@ do assistente, histórico de alterações).
 > tipo. As faturas continuam calculadas no app a partir das compras e pagamentos, então
 > nunca ficam fora de sincronia. `monthly_reports` guarda o retrato de cada mês fechado
 > (`snapshot` jsonb, sem a lista de lançamentos), um por pessoa e mês.
+
+> ✅ **Planner (Etapa 6, 1ª parte):** `task_lists` e `tasks` como no desenho, com duas
+> diferenças: subtarefas ficam dentro da tarefa (`subtasks` jsonb, até 50), porque são
+> sempre lidas e salvas juntas; e o prazo é `due_on` (date) + `due_time` (time), sem fuso,
+> já que "sexta às 15h" vale em qualquer lugar. `next_task_id` liga uma tarefa recorrente
+> concluída à próxima ocorrência. `project_id`/`goal_id` entram com Metas e projetos (Etapa 8).

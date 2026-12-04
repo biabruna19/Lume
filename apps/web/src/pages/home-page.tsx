@@ -1,4 +1,4 @@
-import { CalendarClock, ChartNoAxesColumnIncreasing, ChevronRight, CircleCheckBig, Heart, Lightbulb, Sparkles, Target } from 'lucide-react'
+import { CalendarClock, ChartNoAxesColumnIncreasing, ChevronRight, Heart, Lightbulb, Sparkles, Target } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 
@@ -15,6 +15,7 @@ import { openTransactionEditor } from '@/features/finance/transaction-editor-sto
 import { TransactionRow } from '@/features/finance/transaction-row'
 import { useTransactions } from '@/features/finance/transactions-store'
 import { Shortcuts } from '@/features/home/shortcuts'
+import { MyDay } from '@/features/planner/my-day'
 import { monthKey, monthName } from '@/features/report/monthly-report'
 import { usePreferences } from '@/features/preferences/use-preferences'
 import { formatCents } from '@/lib/money'
@@ -87,7 +88,7 @@ export function HomePage() {
         <div className="space-y-7">
           <section className="animate-rise space-y-3" style={delay(240)}>
             <SectionTitle action={<SeeAll to="/planner" />}>Meu Dia</SectionTitle>
-            <EmptyState icon={CircleCheckBig} title="Nada planejado para hoje" description="Suas tarefas do dia aparecem aqui." stage="Planner · Etapa 6" />
+            <MyDay />
           </section>
           <section className="animate-rise space-y-3" style={delay(290)}>
             <SectionTitle action={<SeeAll to="/agenda" />}>Próximos compromissos</SectionTitle>

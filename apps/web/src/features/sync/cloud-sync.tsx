@@ -4,10 +4,12 @@ import { useAuth } from '@/features/auth/use-auth'
 import { accountsStore } from '@/features/finance/accounts-store'
 import { categoryMemory } from '@/features/finance/category-memory'
 import { transactionsStore } from '@/features/finance/transactions-store'
+import { listsStore, tasksStore } from '@/features/planner/tasks-store'
 import { usePreferences } from '@/features/preferences/use-preferences'
 import { supabase } from '@/lib/supabase'
 
 import { supabaseCloudApi, type CloudApi } from './cloud-api'
+import { syncPlanner } from './planner-sync'
 import { reportsSent } from './reports-sent'
 import { finishPaymentMethods, pushPaymentMethods, reconcilePreferences, syncCategoryRules, syncMonthlyReports, syncTransactions, toCloudPreferences } from './sync-engine'
 import { CloudSyncContext, type CloudSyncStatus } from './use-cloud-sync'
@@ -16,7 +18,7 @@ import { CloudSyncContext, type CloudSyncStatus } from './use-cloud-sync'
  * Liga os dados deste aparelho à conta:
  * 1. ao entrar, acerta as preferências (banco ↔ aparelho);
  * 2. envia contas, cartões e a fila de lançamentos e baixa os do banco;
- *    depois guarda o retrato dos meses fechados (histórico);
+ *    depois tarefas e listas do Planner e o retrato dos meses fechados (histórico);
  * 3. depois, a cada mudança (ou ao voltar a ter internet), sincroniza de novo.
  */
 export function CloudSync({ children }: { children: ReactNode }) {
@@ -47,6 +49,7 @@ export function CloudSync({ children }: { children: ReactNode }) {
           await syncTransactions(api, transactionsStore, accountsStore)
           await finishPaymentMethods(api, accountsStore)
           await syncCategoryRules(api, categoryMemory)
+          await syncPlanner(api, { tasks: tasksStore, lists: listsStore })
           // histórico mensal: falhar aqui não atrapalha o resto
           await syncMonthlyReports(api, transactionsStore.list(), accountsStore.list(), reportsSent).catch(() => {})
         } while (again.current)
@@ -88,7 +91,7 @@ export function CloudSync({ children }: { children: ReactNode }) {
     }
   }, [api, update])
 
-  // 2 e 3. lançamentos
+  // 2 e 3. lançamentos, contas e Planner
   useEffect(() => {
     if (!api) return
     let timer: ReturnType<typeof setTimeout> | undefined = setTimeout(() => void runSync(), 0)
@@ -110,6 +113,13 @@ export function CloudSync({ children }: { children: ReactNode }) {
       timer = setTimeout(() => void runSync(), 600)
     }
     const unsubscribeMethods = accountsStore.subscribe(onMethods)
+    const onPlanner = () => {
+      if (!tasksStore.pending().length && !tasksStore.pendingDeletes().length && !listsStore.pending().length && !listsStore.pendingDeletes().length) return
+      clearTimeout(timer)
+      timer = setTimeout(() => void runSync(), 600)
+    }
+    const unsubscribeTasks = tasksStore.subscribe(onPlanner)
+    const unsubscribeLists = listsStore.subscribe(onPlanner)
     const onOnline = () => void runSync()
     window.addEventListener('online', onOnline)
     return () => {
@@ -117,6 +127,8 @@ export function CloudSync({ children }: { children: ReactNode }) {
       unsubscribe()
       unsubscribeRules()
       unsubscribeMethods()
+      unsubscribeTasks()
+      unsubscribeLists()
       window.removeEventListener('online', onOnline)
     }
   }, [api, runSync])

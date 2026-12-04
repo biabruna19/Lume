@@ -66,8 +66,24 @@ describe('app configurado', () => {
     setup()
     renderAt('/')
     fireEvent.click(await screen.findByRole('button', { name: 'Ação rápida' }))
-    expect(screen.getByRole('button', { name: /Criar tarefa/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Criar compromisso/ })).toBeDisabled()
     expect(screen.getByRole('button', { name: /Registrar despesa/ })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /Criar tarefa/ })).toBeEnabled()
+  })
+
+  it('criar tarefa pela ação rápida: aparece no Meu Dia e pode ser concluída', async () => {
+    setup()
+    renderAt('/')
+    fireEvent.click(await screen.findByRole('button', { name: 'Ação rápida' }))
+    fireEvent.click(screen.getByRole('button', { name: /Criar tarefa/ }))
+    const input = screen.getByPlaceholderText(/Ligar para o banco/)
+    fireEvent.change(input, { target: { value: 'Comprar pão 18h' } })
+    fireEvent.submit(input.closest('form')!)
+    const box = await screen.findByRole('checkbox', { name: 'Comprar pão' })
+    expect(screen.getByText('18:00')).toBeInTheDocument()
+    fireEvent.click(box)
+    expect(screen.getByRole('checkbox', { name: 'Comprar pão' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByText(/1 de 1/)).toBeInTheDocument()
   })
 
   it('lançamento rápido no Início salva a despesa e atualiza o saldo', async () => {

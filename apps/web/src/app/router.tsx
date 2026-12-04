@@ -3,14 +3,11 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppShell } from '@/components/layout/app-shell'
 import { AgendaPage } from '@/pages/agenda-page'
 import { AuthPage } from '@/pages/auth-page'
-import { CardPage } from '@/pages/card-page'
 import { FinancesPage } from '@/pages/finances-page'
 import { GoalsPage } from '@/pages/goals-page'
 import { HomePage } from '@/pages/home-page'
 import { NewPasswordPage } from '@/pages/new-password-page'
 import { OnboardingPage } from '@/pages/onboarding-page'
-import { PlannerPage } from '@/pages/planner-page'
-import { ReportPage } from '@/pages/report-page'
 import { ProfilePage } from '@/pages/profile-page'
 import { WelcomePage } from '@/pages/welcome-page'
 
@@ -25,6 +22,7 @@ const designPreview: RouteObject[] =
     ? [{ path: '/demo', lazy: async () => ({ Component: (await import('@/pages/demo-page')).DemoPage }) }]
     : []
 
+/** Planner, fechamento e cartão carregam só quando abertos (app inicial menor). */
 export const router = createBrowserRouter([
   ...designPreview,
   {
@@ -43,11 +41,11 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: [
           { index: true, element: <HomePage /> },
-          { path: 'planner', element: <PlannerPage /> },
+          { path: 'planner', lazy: async () => ({ Component: (await import('@/pages/planner-page')).PlannerPage }) },
           { path: 'agenda', element: <AgendaPage /> },
           { path: 'financas', element: <FinancesPage /> },
-          { path: 'financas/fechamento', element: <ReportPage /> },
-          { path: 'financas/cartao/:id', element: <CardPage /> },
+          { path: 'financas/fechamento', lazy: async () => ({ Component: (await import('@/pages/report-page')).ReportPage }) },
+          { path: 'financas/cartao/:id', lazy: async () => ({ Component: (await import('@/pages/card-page')).CardPage }) },
           { path: 'metas', element: <GoalsPage /> },
           { path: 'perfil', element: <ProfilePage /> },
         ],

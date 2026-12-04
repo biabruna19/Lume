@@ -9,10 +9,12 @@ type Props = {
   onSelectDay: (day: Date) => void
   /** Passado pela página para manter o render puro. */
   today: Date
+  /** Quantos itens há no dia (mostra um ponto). */
+  marks?: (date: Date) => number
 }
 
 /** Calendário mensal (dom–sáb). Dia selecionado preenchido na cor do tema; hoje com contorno. */
-export function MonthCalendar({ month, selected, onChangeMonth, onSelectDay, today }: Props) {
+export function MonthCalendar({ month, selected, onChangeMonth, onSelectDay, today, marks }: Props) {
   const weeks = buildMonthGrid(month)
   return (
     <section aria-label="Calendário">
@@ -39,6 +41,7 @@ export function MonthCalendar({ month, selected, onChangeMonth, onSelectDay, tod
         {weeks.flat().map(({ date, inMonth }) => {
           const isSelected = isSameDay(date, selected)
           const isToday = isSameDay(date, today)
+          const count = inMonth && marks ? marks(date) : 0
           return (
             <div key={date.toISOString()} role="gridcell" className="flex justify-center">
               <button
@@ -46,8 +49,8 @@ export function MonthCalendar({ month, selected, onChangeMonth, onSelectDay, tod
                 onClick={() => onSelectDay(date)}
                 aria-pressed={isSelected}
                 aria-current={isToday ? 'date' : undefined}
-                aria-label={`${weekdayNames[date.getDay()]}, ${date.getDate()} de ${monthNames[date.getMonth()]}`}
-                className={`inline-flex size-10 items-center justify-center rounded-[var(--lume-radius-sm)] text-lume-body font-medium transition ${
+                aria-label={`${weekdayNames[date.getDay()]}, ${date.getDate()} de ${monthNames[date.getMonth()]}${count ? `, ${count} ${count === 1 ? 'pendente' : 'pendentes'}` : ''}`}
+                className={`relative inline-flex size-10 items-center justify-center rounded-[var(--lume-radius-sm)] text-lume-body font-medium transition ${
                   isSelected
                     ? 'bg-accent text-on-accent font-semibold shadow-[var(--lume-shadow-glow)]'
                     : isToday
@@ -57,6 +60,7 @@ export function MonthCalendar({ month, selected, onChangeMonth, onSelectDay, tod
                         : 'text-fg-3'
                 }`}>
                 {date.getDate()}
+                {count ? <span aria-hidden className={`absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full ${isSelected ? 'bg-on-accent' : 'bg-accent-mid'}`} /> : null}
               </button>
             </div>
           )

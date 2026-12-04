@@ -231,3 +231,62 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok: D não transfere para a conta de C';
 end $$;
 reset role;
+
+-- ── Etapa 6: Planner (tarefas e listas) ──
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+insert into public.task_lists (id, user_id, name, color) values ('66666666-6666-6666-6666-666666666666', auth.uid(), 'Casa', 'verde');
+insert into public.tasks (id, user_id, list_id, title, priority, due_on, due_time, recurrence_rule, subtasks)
+values ('77777777-7777-7777-7777-777777777777', auth.uid(), '66666666-6666-6666-6666-666666666666', 'Academia', 2, '2026-12-07', '07:00',
+        'FREQ=WEEKLY;BYDAY=MO,WE', '[{"id":"s1","title":"Alongar","done":false}]');
+select pg_temp.check((select count(*) from public.tasks) = 1, 'C cria tarefa com lista, horário, repetição e subtarefas');
+do $$ begin
+  insert into public.tasks (user_id, title, due_time) values (auth.uid(), 'x', '10:00');
+  raise exception 'FALHOU: horário sem data';
+exception when check_violation then raise notice 'ok: horário exige data';
+end $$;
+do $$ begin
+  insert into public.tasks (user_id, title, recurrence_rule) values (auth.uid(), 'x', 'FREQ=DAILY');
+  raise exception 'FALHOU: repetição sem data';
+exception when check_violation then raise notice 'ok: repetição exige data';
+end $$;
+do $$ begin
+  insert into public.tasks (user_id, title, due_on, recurrence_rule) values (auth.uid(), 'x', current_date, 'FREQ=SECONDLY');
+  raise exception 'FALHOU: regra inválida';
+exception when check_violation then raise notice 'ok: regra de repetição inválida recusada';
+end $$;
+do $$ begin
+  insert into public.tasks (user_id, title, priority) values (auth.uid(), '   ', 0);
+  raise exception 'FALHOU: tarefa sem título';
+exception when check_violation then raise notice 'ok: tarefa precisa de título';
+end $$;
+reset role;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+set role authenticated;
+select pg_temp.check((select count(*) from public.tasks) = 0, 'D não vê tarefas de C');
+select pg_temp.check((select count(*) from public.task_lists) = 0, 'D não vê listas de C');
+update public.tasks set title = 'invadido';
+delete from public.task_lists;
+do $$ begin
+  insert into public.tasks (user_id, list_id, title) values (auth.uid(), '66666666-6666-6666-6666-666666666666', 'x');
+  raise exception 'FALHOU: D usou lista de C';
+exception when insufficient_privilege then raise notice 'ok: D não coloca tarefa na lista de C';
+end $$;
+do $$ begin
+  insert into public.tasks (user_id, title) values ('00000000-0000-0000-0000-00000000000c', 'x');
+  raise exception 'FALHOU: D criou tarefa em nome de C';
+exception when insufficient_privilege then raise notice 'ok: D não cria tarefa em nome de C';
+end $$;
+reset role;
+select pg_temp.check((select title from public.tasks where id = '77777777-7777-7777-7777-777777777777') = 'Academia', 'D não alterou a tarefa de C');
+select pg_temp.check((select count(*) from public.task_lists) = 1, 'D não apagou a lista de C');
+
+select pg_temp.as_user('');
+set role anon;
+do $$ begin
+  perform 1 from public.tasks;
+  raise exception 'FALHOU: anon leu tarefas';
+exception when insufficient_privilege then raise notice 'ok: sem login não lê tarefas';
+end $$;
+reset role;

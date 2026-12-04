@@ -40,6 +40,23 @@ export type CloudCard = {
   due_day: number
   created_at: string
 }
+export type CloudTaskList = { id: string; name: string; color: string; position: number; created_at: string }
+export type CloudTask = {
+  id: string
+  list_id: string | null
+  title: string
+  notes: string
+  priority: number
+  due_on: string | null
+  due_time: string | null
+  recurrence_rule: string | null
+  subtasks: unknown
+  completed_at: string | null
+  next_task_id: string | null
+  position: number
+  created_at: string
+  updated_at: string
+}
 export type CloudPreferences = {
   accent: AccentName
   color_mode: ColorModePreference
@@ -69,6 +86,13 @@ export interface CloudApi {
   deleteCards(ids: string[]): Promise<void>
   /** Histórico: um retrato por mês fechado (criar ou atualizar). */
   upsertMonthlyReports(rows: CloudMonthlyReport[]): Promise<void>
+  /** Planner: o id nasce no aparelho e é o mesmo no banco. */
+  listTaskLists(): Promise<CloudTaskList[]>
+  upsertTaskLists(rows: CloudTaskList[]): Promise<void>
+  deleteTaskLists(ids: string[]): Promise<void>
+  listTasks(): Promise<CloudTask[]>
+  upsertTasks(rows: CloudTask[]): Promise<void>
+  deleteTasks(ids: string[]): Promise<void>
 }
 
 const fail = (error: { message: string } | null) => {
@@ -166,6 +190,45 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
       const { error } = await sb
         .from('monthly_reports')
         .upsert(rows.map((r) => ({ ...r, user_id: userId, generated_at: new Date().toISOString() })), { onConflict: 'user_id,month' })
+      fail(error)
+    },
+    async listTaskLists() {
+      const { data, error } = await sb.from('task_lists').select('id, name, color, position, created_at').is('deleted_at', null)
+      fail(error)
+      return (data ?? []) as CloudTaskList[]
+    },
+    async upsertTaskLists(rows) {
+      if (!rows.length) return
+      const { error } = await sb.from('task_lists').upsert(rows.map((r) => ({ ...r, user_id: userId })), { onConflict: 'id' })
+      fail(error)
+    },
+    async deleteTaskLists(ids) {
+      if (!ids.length) return
+      const { error } = await sb.from('task_lists').update({ deleted_at: new Date().toISOString() }).in('id', ids)
+      fail(error)
+    },
+    async listTasks() {
+      const rows: CloudTask[] = []
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await sb
+          .from('tasks')
+          .select('id, list_id, title, notes, priority, due_on, due_time, recurrence_rule, subtasks, completed_at, next_task_id, position, created_at, updated_at')
+          .is('deleted_at', null)
+          .order('created_at')
+          .range(from, from + 999)
+        fail(error)
+        rows.push(...((data ?? []) as CloudTask[]))
+        if (!data || data.length < 1000) return rows
+      }
+    },
+    async upsertTasks(rows) {
+      if (!rows.length) return
+      const { error } = await sb.from('tasks').upsert(rows.map((r) => ({ ...r, user_id: userId })), { onConflict: 'id' })
+      fail(error)
+    },
+    async deleteTasks(ids) {
+      if (!ids.length) return
+      const { error } = await sb.from('tasks').update({ deleted_at: new Date().toISOString() }).in('id', ids)
       fail(error)
     },
     async deleteCards(ids) {
