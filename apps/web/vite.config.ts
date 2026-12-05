@@ -42,6 +42,8 @@ export default defineConfig({
         // Só os subconjuntos latinos das fontes vão para o cache offline.
         globIgnores: ['**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*'],
         navigateFallback: '/index.html',
+        // avisos no celular: eventos "push" e "notificationclick"
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

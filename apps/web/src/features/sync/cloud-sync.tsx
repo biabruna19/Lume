@@ -4,8 +4,9 @@ import { eventsStore } from '@/features/agenda/events-store'
 import { useAuth } from '@/features/auth/use-auth'
 import { accountsStore } from '@/features/finance/accounts-store'
 import { categoryMemory } from '@/features/finance/category-memory'
-import { contributionsStore, goalsStore, projectsStore } from '@/features/goals/goals-store'
 import { transactionsStore } from '@/features/finance/transactions-store'
+import { contributionsStore, goalsStore, projectsStore } from '@/features/goals/goals-store'
+import { settingsStore } from '@/features/notifications/settings'
 import { habitLogs, habitsStore } from '@/features/planner/habits'
 import { notesStore } from '@/features/planner/notes-store'
 import { routineLogs, routinesStore } from '@/features/planner/routines'
@@ -13,14 +14,10 @@ import { listsStore, tasksStore } from '@/features/planner/tasks-store'
 import { usePreferences } from '@/features/preferences/use-preferences'
 import { supabase } from '@/lib/supabase'
 
-import { supabaseCloudApi, type CloudApi } from './cloud-api'
-import { syncAgenda } from './agenda-sync'
-import { syncGoals } from './goals-sync'
-import { syncPlanner, syncPlannerExtras } from './planner-sync'
-import { reportsSent } from './reports-sent'
-import { finishPaymentMethods, pushPaymentMethods, reconcilePreferences, syncCategoryRules, syncMonthlyReports, syncTransactions, toCloudPreferences } from './sync-engine'
+import type { CloudApi } from './cloud-api'
 import { CloudSyncContext, type CloudSyncStatus } from './use-cloud-sync'
 
+type Runner = typeof import('./sync-runner')
 const goalStores = { projects: projectsStore, goals: goalsStore, contributions: contributionsStore }
 const plannerExtras = { habits: habitsStore, habitLogs, routines: routinesStore, routineLogs, notes: notesStore }
 
@@ -35,9 +32,20 @@ export function CloudSync({ children }: { children: ReactNode }) {
   const { session } = useAuth()
   const { preferences, update } = usePreferences()
   const userId = session?.user.id ?? null
-  const api = useMemo<CloudApi | null>(() => (supabase && userId ? supabaseCloudApi(supabase, userId) : null), [userId])
+  const hasAccount = !!(supabase && userId)
+  // o módulo que conversa com o servidor chega sob demanda (só com conta)
+  const [runner, setRunner] = useState<Runner | null>(null)
+  useEffect(() => {
+    if (!hasAccount || runner) return
+    let alive = true
+    import('./sync-runner').then((m) => alive && setRunner(m)).catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [hasAccount, runner])
+  const api = useMemo<CloudApi | null>(() => (runner && supabase && userId ? runner.createApi(supabase, userId) : null), [runner, userId])
 
-  const [status, setStatus] = useState<CloudSyncStatus>(api ? 'starting' : 'off')
+  const [status, setStatus] = useState<CloudSyncStatus>(hasAccount ? 'starting' : 'off')
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null)
   const [prefsReady, setPrefsReady] = useState(false)
   const running = useRef<Promise<void> | null>(null)
@@ -55,17 +63,7 @@ export function CloudSync({ children }: { children: ReactNode }) {
       try {
         do {
           again.current = false
-          await pushPaymentMethods(api, accountsStore)
-          await syncTransactions(api, transactionsStore, accountsStore)
-          await finishPaymentMethods(api, accountsStore)
-          await syncCategoryRules(api, categoryMemory)
-          // metas e projetos antes das tarefas (que apontam para eles)
-          await syncGoals(api, goalStores)
-          await syncPlanner(api, { tasks: tasksStore, lists: listsStore })
-          await syncPlannerExtras(api, plannerExtras)
-          await syncAgenda(api, eventsStore)
-          // histórico mensal: falhar aqui não atrapalha o resto
-          await syncMonthlyReports(api, transactionsStore.list(), accountsStore.list(), reportsSent).catch(() => {})
+          await runner!.syncAll(api)
         } while (again.current)
         setStatus('synced')
         setLastSyncedAt(new Date())
@@ -76,14 +74,14 @@ export function CloudSync({ children }: { children: ReactNode }) {
       }
     })()
     return running.current
-  }, [api])
+  }, [api, runner])
 
   // ao trocar de conta: começa do zero
   const [prevApi, setPrevApi] = useState(api)
   if (prevApi !== api) {
     setPrevApi(api)
     setPrefsReady(false)
-    setStatus(api ? 'starting' : 'off')
+    setStatus(api || hasAccount ? 'starting' : 'off')
   }
 
   // 1. preferências ao entrar
@@ -96,14 +94,14 @@ export function CloudSync({ children }: { children: ReactNode }) {
     if (!api) return
     let alive = true
     lastSent.current = null
-    reconcilePreferences(api, prefsAtLogin.current)
+    runner!.reconcilePreferences(api, prefsAtLogin.current)
       .then((patch) => alive && patch && update(patch))
       .catch(() => {})
       .finally(() => alive && setPrefsReady(true))
     return () => {
       alive = false
     }
-  }, [api, update])
+  }, [api, runner, update])
 
   // 2 e 3. lançamentos, contas e Planner
   useEffect(() => {
@@ -153,6 +151,13 @@ export function CloudSync({ children }: { children: ReactNode }) {
       timer = setTimeout(() => void runSync(), 600)
     }
     const unsubscribeGoals = Object.values(goalStores).map((x) => x.subscribe(onGoals))
+    // hábitos marcados também mudam os avisos do dia (já cobertos acima); aqui, as preferências
+    const onSettings = () => {
+      if (!settingsStore.dirty()) return
+      clearTimeout(timer)
+      timer = setTimeout(() => void runSync(), 600)
+    }
+    const unsubscribeSettings = settingsStore.subscribe(onSettings)
     const onOnline = () => void runSync()
     window.addEventListener('online', onOnline)
     return () => {
@@ -165,6 +170,7 @@ export function CloudSync({ children }: { children: ReactNode }) {
       unsubscribeExtras.forEach((u) => u())
       unsubscribeEvents()
       unsubscribeGoals.forEach((u) => u())
+      unsubscribeSettings()
       window.removeEventListener('online', onOnline)
     }
   }, [api, runSync])
@@ -172,7 +178,7 @@ export function CloudSync({ children }: { children: ReactNode }) {
   // preferências alteradas depois de entrar vão para a conta
   useEffect(() => {
     if (!api || !prefsReady) return
-    const payload = toCloudPreferences(preferences)
+    const payload = runner!.toCloudPreferences(preferences)
     const key = JSON.stringify(payload)
     if (lastSent.current === null) {
       lastSent.current = key
@@ -186,11 +192,11 @@ export function CloudSync({ children }: { children: ReactNode }) {
       })
     }, 500)
     return () => clearTimeout(t)
-  }, [api, prefsReady, preferences])
+  }, [api, runner, prefsReady, preferences])
 
   const value = useMemo(
-    () => ({ status: api && !prefsReady ? ('starting' as const) : status, lastSyncedAt, syncNow: () => void runSync() }),
-    [api, prefsReady, status, lastSyncedAt, runSync],
+    () => ({ status: hasAccount && !prefsReady ? ('starting' as const) : status, lastSyncedAt, syncNow: () => void runSync() }),
+    [hasAccount, prefsReady, status, lastSyncedAt, runSync],
   )
   return <CloudSyncContext.Provider value={value}>{children}</CloudSyncContext.Provider>
 }

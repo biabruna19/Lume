@@ -215,3 +215,10 @@ com horário e faturas dos cartões, sem copiar cadastros. Próximos compromisso
 Metas financeiras (aportes, quanto guardar por mês/semana, simulação) e pessoais (etapas e
 tarefas), projetos com tarefas e subtarefas, orçamento e entrega. Prazos e entregas aparecem
 na Agenda; metas em andamento no Início; aportes do mês no fechamento.
+
+## 24. "Continue" (Etapa 9, Notificações)
+
+Central de avisos no sino (contas, compromissos, tarefas, hábitos, metas, limites de gastos,
+resumo semanal e fechamento mensal), preferências de antecedência e frequência e avisos no
+celular por Web Push, com envio pelo Supabase (Edge Function + agendador). O push em aparelho
+real depende da configuração das chaves e da função (passo a passo no `07`).

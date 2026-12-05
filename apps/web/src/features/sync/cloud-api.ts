@@ -142,6 +142,9 @@ const PLANNER_COLUMNS: Record<PlannerTable, string> = {
 export type SoftDeleteTable = 'habits' | 'routines' | 'notes' | 'calendar_events' | 'projects' | 'goals' | 'goal_contributions'
 const SOFT_DELETE: PlannerTable[] = ['habits', 'routines', 'notes', 'calendar_events', 'projects', 'goals', 'goal_contributions']
 
+export type CloudPushSubscription = { endpoint: string; p256dh: string; auth: string; user_agent: string }
+export type CloudScheduled = { key: string; kind: string; title: string; body: string; url: string; scheduled_for: string }
+
 export type CloudPreferences = {
   accent: AccentName
   color_mode: ColorModePreference
@@ -182,6 +185,18 @@ export interface CloudApi {
   listPlanner<T extends PlannerTable>(table: T): Promise<PlannerRows[T][]>
   upsertPlanner<T extends PlannerTable>(table: T, rows: PlannerRows[T][]): Promise<void>
   deletePlanner(table: SoftDeleteTable, ids: string[]): Promise<void>
+  /** Notificações: preferências (uma linha), aparelhos com push e a agenda de avisos. */
+  loadNotificationSettings(): Promise<{ settings: unknown; updated_at: string } | null>
+  saveNotificationSettings(settings: unknown, updatedAt: string): Promise<void>
+  savePushSubscription(sub: CloudPushSubscription): Promise<void>
+  revokePushSubscription(endpoint: string): Promise<void>
+  /** Quantos aparelhos da conta ainda recebem avisos. */
+  countPushSubscriptions(): Promise<number>
+  /** Chaves dos avisos ainda não enviados. */
+  listScheduled(): Promise<string[]>
+  upsertScheduled(rows: CloudScheduled[]): Promise<void>
+  /** Apaga avisos que não valem mais (os já enviados ficam). */
+  deleteScheduled(keys: string[]): Promise<void>
 }
 
 const fail = (error: { message: string } | null) => {
@@ -340,6 +355,45 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
       if (!ids.length) return
       const { error } = await sb.from(table).update({ deleted_at: new Date().toISOString() }).in('id', ids)
       fail(error)
+    },
+    async loadNotificationSettings() {
+      const { data, error } = await sb.from('notification_settings').select('settings, updated_at').maybeSingle()
+      fail(error)
+      return data
+    },
+    async saveNotificationSettings(settings, updatedAt) {
+      const { error } = await sb.from('notification_settings').upsert({ user_id: userId, settings, updated_at: updatedAt }, { onConflict: 'user_id' })
+      fail(error)
+    },
+    async savePushSubscription(sub) {
+      const { error } = await sb.from('push_subscriptions').upsert({ ...sub, user_id: userId, revoked_at: null }, { onConflict: 'user_id,endpoint' })
+      fail(error)
+    },
+    async revokePushSubscription(endpoint) {
+      const { error } = await sb.from('push_subscriptions').update({ revoked_at: new Date().toISOString() }).eq('endpoint', endpoint)
+      fail(error)
+    },
+    async countPushSubscriptions() {
+      const { count, error } = await sb.from('push_subscriptions').select('id', { count: 'exact', head: true }).is('revoked_at', null)
+      fail(error)
+      return count ?? 0
+    },
+    async listScheduled() {
+      const { data, error } = await sb.from('notifications').select('key').is('sent_at', null).limit(1000)
+      fail(error)
+      return (data ?? []).map((r) => r.key as string)
+    },
+    async upsertScheduled(rows) {
+      if (!rows.length) return
+      const { error } = await sb.from('notifications').upsert(rows.map((r) => ({ ...r, user_id: userId })), { onConflict: 'user_id,key' })
+      fail(error)
+    },
+    async deleteScheduled(keys) {
+      // em lotes, para não estourar o tamanho do endereço
+      for (let i = 0; i < keys.length; i += 100) {
+        const { error } = await sb.from('notifications').delete().is('sent_at', null).in('key', keys.slice(i, i + 100))
+        fail(error)
+      }
     },
     async deleteCards(ids) {
       if (!ids.length) return

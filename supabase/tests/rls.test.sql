@@ -479,3 +479,55 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok: sem login não lê metas';
 end $$;
 reset role;
+
+-- ── Etapa 9: Notificações ──
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values (auth.uid(), 'https://push.exemplo.test/abc', 'chave', 'segredo');
+insert into public.notification_settings (user_id, settings) values (auth.uid(), '{"bills":{"on":true}}');
+insert into public.notifications (user_id, key, kind, title, body, url, scheduled_for)
+values (auth.uid(), 'bill:x:pre', 'bill', 'Vence amanhã', 'Conta de luz', '/agenda', now() + interval '1 day')
+on conflict (user_id, key) do update set title = excluded.title, scheduled_for = excluded.scheduled_for;
+insert into public.notifications (user_id, key, kind, title, body, url, scheduled_for)
+values (auth.uid(), 'bill:x:pre', 'bill', 'Vence amanhã', 'Conta de luz · R$ 180,00', '/agenda', now() + interval '1 day')
+on conflict (user_id, key) do update set body = excluded.body;
+select pg_temp.check((select count(*) from public.notifications) = 1, 'C agenda um aviso; reenviar a mesma chave não duplica');
+do $$ begin
+  update public.notifications set sent_at = now();
+  raise exception 'FALHOU: app marcou como enviado';
+exception when insufficient_privilege then raise notice 'ok: o app não marca aviso como enviado (só o servidor)';
+end $$;
+do $$ begin
+  insert into public.notifications (user_id, key, kind, title, url, scheduled_for) values (auth.uid(), 'y', 'bill', 'x', 'https://golpe.test', now());
+  raise exception 'FALHOU: link externo';
+exception when check_violation then raise notice 'ok: aviso só leva para dentro do app';
+end $$;
+do $$ begin
+  insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values (auth.uid(), 'http://inseguro.test', 'k', 'a');
+  raise exception 'FALHOU: endpoint sem https';
+exception when check_violation then raise notice 'ok: assinatura de push só com https';
+end $$;
+reset role;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+set role authenticated;
+select pg_temp.check((select count(*) from public.notifications) + (select count(*) from public.push_subscriptions) + (select count(*) from public.notification_settings) = 0, 'D não vê avisos, aparelhos nem preferências de C');
+update public.notification_settings set settings = '{}';
+delete from public.push_subscriptions;
+delete from public.notifications;
+do $$ begin
+  insert into public.notifications (user_id, key, kind, title, scheduled_for) values ('00000000-0000-0000-0000-00000000000c', 'z', 'bill', 'golpe', now());
+  raise exception 'FALHOU: D agendou aviso para C';
+exception when insufficient_privilege then raise notice 'ok: D não agenda aviso para C';
+end $$;
+reset role;
+select pg_temp.check((select count(*) from public.notifications) = 1 and (select count(*) from public.push_subscriptions) = 1 and (select settings ? 'bills' from public.notification_settings), 'D não apagou nem alterou nada de C');
+
+select pg_temp.as_user('');
+set role anon;
+do $$ begin
+  perform 1 from public.push_subscriptions;
+  raise exception 'FALHOU: anon leu assinaturas';
+exception when insufficient_privilege then raise notice 'ok: sem login não lê assinaturas de push';
+end $$;
+reset role;

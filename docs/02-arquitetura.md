@@ -80,6 +80,7 @@ lume/
 │   │       │   ├── finance/      ⏳ Etapas 4–5
 │   │       │   ├── planner/      ⏳ Etapa 6
 │   │       │   ├── goals/        ✅ metas, projetos, aportes
+│   │       │   ├── notifications/ ✅ central de avisos, preferências, agenda de envio, Web Push
 │   │       │   └── assistant/    ⏳ Etapa 10
 │   │       ├── lib/              ✅ utilitários puros (datas)
 │   │       ├── pages/            ✅ uma página por rota
@@ -113,3 +114,16 @@ lume/
 | `/perfil` | Perfil, temas, modo | depois do onboarding |
 
 Na Etapa 2, "depois do onboarding" passa a significar "com sessão autenticada".
+
+## Notificações (Etapa 9)
+
+Ainda não há servidor próprio (`apps/api`); os avisos funcionam assim:
+
+1. **Sino**: o app calcula os avisos na hora, a partir dos dados do aparelho (`alerts.ts`).
+2. **Agenda de envio**: com avisos no celular ativados, o app calcula os dos próximos 14 dias
+   (`schedule.ts`) e sincroniza com a tabela `notifications` (cria, atualiza e apaga pela `key`).
+3. **Envio**: o `pg_cron` do Supabase chama a Edge Function `supabase/functions/send-notifications`
+   a cada 5 minutos; ela envia por Web Push (VAPID) e marca `sent_at`. As regras puras ficam em
+   `plan.ts` e são testadas pelo Vitest do app.
+4. **Aparelho**: `public/push-sw.js` (importado pelo service worker do PWA) mostra o aviso e abre
+   a tela certa ao tocar.

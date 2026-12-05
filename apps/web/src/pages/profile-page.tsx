@@ -1,4 +1,6 @@
+import { Bell, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 
 import { LumeLogo } from '@/components/visual/LumeLogo'
 import { Card } from '@/components/ui/card'
@@ -44,6 +46,17 @@ export function ProfilePage() {
         <SectionTitle>Sua conta</SectionTitle>
         <AccountCard />
       </section>
+
+      <Link to="/perfil/notificacoes" className="block">
+        <Card className="flex items-center gap-3 transition hover:border-line-strong">
+          <Bell className="size-5 text-accent-2" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block text-lume-card font-medium">Notificações</span>
+            <span className="block text-lume-body text-fg-2">Avisos no celular, antecedência e frequência</span>
+          </span>
+          <ChevronRight className="size-4 text-fg-3" aria-hidden />
+        </Card>
+      </Link>
 
       <section className="space-y-3">
         <SectionTitle>Nossos temas</SectionTitle>

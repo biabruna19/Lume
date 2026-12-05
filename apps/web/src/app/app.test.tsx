@@ -1,9 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
 import { TX_STORAGE_KEY } from '@/features/finance/transactions-store'
 import { AuthProvider } from '@/features/auth/auth-context'
+import { settingsStore } from '@/features/notifications/settings'
+import { tasksStore } from '@/features/planner/tasks-store'
 import { PreferencesProvider } from '@/features/preferences/preferences-context'
 import { STORAGE_KEY } from '@/features/preferences/preferences-storage'
 
@@ -201,6 +203,30 @@ describe('app configurado', () => {
 
     fireEvent.change(input, { target: { value: 'padaria sol 9' } })
     expect(await screen.findByRole('combobox', { name: 'Categoria' })).toHaveValue('Lazer')
+  })
+
+  it('sino mostra os avisos e as preferências salvam neste aparelho', async () => {
+    setup()
+    settingsStore.reset()
+    tasksStore.reset()
+    const y = new Date(Date.now() - 86_400_000)
+    tasksStore.add({ title: 'Renovar documento', dueOn: `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}` })
+    const memory = renderAt('/')
+    fireEvent.click((await screen.findAllByRole('button', { name: /^Notificações: \d+ nova/ }, { timeout: 4000 }))[0])
+    expect((await screen.findAllByText(/tarefas? atrasadas?/))[0]).toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole('link', { name: /Preferências de avisos/ })[0])
+    await waitFor(() => expect(memory.state.location.pathname).toBe('/perfil/notificacoes'))
+    // já visto: o ponto some
+    expect(screen.getAllByRole('button', { name: 'Notificações' })[0]).toBeInTheDocument()
+
+    const tasks = await screen.findByRole('switch', { name: 'Tarefas com horário' })
+    expect(tasks).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(tasks)
+    expect(tasks).toHaveAttribute('aria-checked', 'false')
+    fireEvent.change(screen.getAllByLabelText('Avisar')[0], { target: { value: '3' } })
+    expect(JSON.parse(localStorage.getItem('lume.notification-settings.v1')!)).toMatchObject({ tasks: { on: false }, bills: { daysBefore: 3 } })
+    // sem conta: explica em vez de um botão que não funciona
+    expect(screen.queryByRole('button', { name: 'Ativar neste aparelho' })).not.toBeInTheDocument()
   })
 
   it('não volta para a abertura depois do onboarding', async () => {

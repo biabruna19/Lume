@@ -1,5 +1,42 @@
 # Progresso do LUME
 
+## Etapa 9: Notificações ✅ no código (05/12/2026). Falta conferir o push nos aparelhos.
+
+### Implementado
+- **Central de avisos (sino)** com dados reais: contas atrasadas e a vencer (faturas incluídas),
+  compromissos e tarefas de hoje, tarefas atrasadas, hábitos que faltam (depois do horário
+  escolhido), prazos de metas, limite de gastos do mês (80% e 100%), uso do limite dos cartões,
+  resumo da semana e fechamento do mês. Ponto no sino só para o que é novo; tocar leva à tela certa.
+- **Preferências** (Perfil → Notificações): liga/desliga cada tipo, **antecedência** (contas,
+  compromissos, tarefas, metas), **frequência** dos lembretes de conta atrasada (todo dia, a cada
+  3 dias, uma vez, não lembrar), horários, dia do resumo semanal e limite de gastos do mês.
+  Ficam no aparelho e, com conta, valem em todos os aparelhos (`notification_settings`).
+- **Avisos no celular (Web Push, VAPID)**: "Ativar neste aparelho" pede permissão e registra o
+  aparelho; "Testar aqui" mostra um aviso; "Desativar". iPhone/iPad: explica que precisa do app
+  instalado (iOS 16.4+). Sair da conta desliga os avisos deste aparelho.
+- **Agenda de envio**: o app calcula os avisos dos próximos 14 dias e guarda em `notifications`
+  (chave única por aviso: reenviar não duplica; pagou a conta ou concluiu a tarefa, o aviso
+  pendente é apagado). Só é gravada quando a conta ativou avisos no celular.
+- **Edge Function `send-notifications`** (Supabase): a cada 5 minutos envia o que chegou na hora,
+  marca como enviado, não envia o que atrasou mais de 2 h, desativa aparelhos que não existem mais
+  e apaga enviados com mais de 30 dias. Protegida pelo segredo do agendador; a chave privada VAPID
+  fica só nos segredos do Supabase.
+- Migração `20261205000000_notificacoes.sql` (`push_subscriptions`, `notifications`,
+  `notification_settings`) + testes de segurança (o app não consegue marcar `sent_at`).
+- A camada de sincronização passou a ser baixada só com conta (app inicial menor).
+
+### Resultados
+`tsc -b` ok · `oxlint` 0 avisos · `vitest` 161/161 · `test:db` 92/92 · `vite build` ok (app inicial 496 kB).
+Conferido na tela (celular escuro e computador claro), sem erros no console.
+
+### Limitações
+- **O push não foi testado em aparelho real** aqui: depende de configurar as chaves VAPID, a
+  função e o agendador (ver `07-contas-e-deploy.md`, seção 4). O sino já funciona.
+- A agenda de envio é refeita quando o app abre ou os dados mudam: quem passar mais de 14 dias
+  sem abrir o app deixa de receber até abrir de novo.
+- Um hábito marcado **sem internet** só cancela o lembrete quando sincronizar.
+- Os horários seguem o fuso do aparelho que montou a agenda.
+
 ## Etapa 8: Metas e projetos ✅ no código (04/12/2026)
 
 ### Implementado
@@ -30,7 +67,7 @@ Conferido na tela (celular e computador, escuro e claro), sem rolagem lateral.
 - Um aporte **não cria lançamento** nas Finanças (nem o contrário): é o registro do que você
   separou para a meta. Ligar aporte a um lançamento/conta fica para depois.
 - O gasto real de um projeto ainda não é somado a partir das Finanças (o orçamento é informado).
-- Avisos de prazo de meta: com as notificações (Etapa 9).
+- Avisos de prazo de meta: ✅ na Etapa 9.
 
 ## Etapa 7: Agenda integrada ✅ no código (04/12/2026)
 

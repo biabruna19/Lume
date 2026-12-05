@@ -7,15 +7,19 @@ import { transactionsStore } from '@/features/finance/transactions-store'
 import { defaultPreferences } from '@/features/preferences/preferences-storage'
 
 import { eventsStore } from '@/features/agenda/events-store'
+import { buildSchedule } from '@/features/notifications/schedule'
+import { settingsStore } from '@/features/notifications/settings'
+import { currentSources } from '@/features/notifications/sources'
 import { contributionsStore, goalsStore, projectsStore } from '@/features/goals/goals-store'
 import { habitLogs, habitsStore } from '@/features/planner/habits'
 import { notesStore } from '@/features/planner/notes-store'
 import { routineLogs, routinesStore } from '@/features/planner/routines'
 import { listsStore, tasksStore } from '@/features/planner/tasks-store'
 
-import { PLANNER_KEYS, type CloudAccount, type CloudApi, type CloudCard, type CloudPreferences, type CloudTask, type CloudTaskList, type CloudTransaction, type PlannerTable } from './cloud-api'
+import { PLANNER_KEYS, type CloudPushSubscription, type CloudScheduled, type CloudAccount, type CloudApi, type CloudCard, type CloudPreferences, type CloudTask, type CloudTaskList, type CloudTransaction, type PlannerTable } from './cloud-api'
 import { syncAgenda } from './agenda-sync'
 import { syncGoals } from './goals-sync'
+import { resetScheduleSignature, syncNotificationSettings, syncSchedule } from './notifications-sync'
 import { syncPlanner, syncPlannerExtras } from './planner-sync'
 import { finishPaymentMethods, localDay, pushPaymentMethods, reconcilePreferences, syncCategoryRules, syncMonthlyReports, syncTransactions } from './sync-engine'
 
@@ -32,6 +36,12 @@ function fakeCloud() {
   const planner = new Map<PlannerTable, Map<string, Record<string, unknown> & { deleted?: boolean }>>()
   const table = (t: PlannerTable) => planner.get(t) ?? planner.set(t, new Map()).get(t)!
   const keyOf = (t: PlannerTable, r: Record<string, unknown>) => PLANNER_KEYS[t].split(',').map((k) => r[k]).join('|')
+  const notify = {
+    settings: null as { settings: unknown; updated_at: string } | null,
+    subs: new Map<string, CloudPushSubscription & { revoked: boolean }>(),
+    scheduled: new Map<string, CloudScheduled & { sent: boolean }>(),
+    calls: 0,
+  }
   let prefs: CloudPreferences = { accent: 'roxo', color_mode: 'dark', hide_balance: false, onboarding_completed: false, display_name: '' }
   const calls = { insert: 0, savePrefs: 0 }
   let failInsert = false
@@ -120,6 +130,26 @@ function fakeCloud() {
     deletePlanner: async (t, ids) => {
       for (const id of ids) table(t).get(id)!.deleted = true
     },
+    loadNotificationSettings: async () => notify.settings,
+    saveNotificationSettings: async (settings, updated_at) => {
+      notify.settings = { settings, updated_at }
+    },
+    savePushSubscription: async (sub) => {
+      notify.subs.set(sub.endpoint, { ...sub, revoked: false })
+    },
+    revokePushSubscription: async (endpoint) => {
+      const sub = notify.subs.get(endpoint)
+      if (sub) sub.revoked = true
+    },
+    countPushSubscriptions: async () => [...notify.subs.values()].filter((x) => !x.revoked).length,
+    listScheduled: async () => [...notify.scheduled.values()].filter((n) => !n.sent).map((n) => n.key),
+    upsertScheduled: async (list) => {
+      notify.calls++
+      for (const n of list) notify.scheduled.set(n.key, { ...n, sent: notify.scheduled.get(n.key)?.sent ?? false })
+    },
+    deleteScheduled: async (keys) => {
+      for (const k of keys) if (!notify.scheduled.get(k)?.sent) notify.scheduled.delete(k)
+    },
   }
   return {
     api,
@@ -131,6 +161,7 @@ function fakeCloud() {
     taskLists,
     tasks,
     planner: table,
+    notify,
     calls,
     setPrefs: (p: Partial<CloudPreferences>) => (prefs = { ...prefs, ...p }),
     getPrefs: () => prefs,
@@ -541,5 +572,54 @@ describe('Metas e projetos na nuvem', () => {
     expect(cloud.tasks.get(t.id)).toMatchObject({ goal_id: null, project_id: p.id })
     expect(goalsStore.list()).toHaveLength(0)
     expect(contributionsStore.list()).toHaveLength(0)
+  })
+})
+
+describe('Avisos na nuvem', () => {
+  beforeEach(() => {
+    eventsStore.reset()
+    settingsStore.reset()
+    resetScheduleSignature()
+  })
+  const now = new Date(2026, 11, 4, 10)
+
+  it('preferências: mudança local sobe; sem mudança, vale a da conta', async () => {
+    const cloud = fakeCloud()
+    settingsStore.update({ bills: { daysBefore: 3 } }, now)
+    await syncNotificationSettings(cloud.api, settingsStore)
+    expect(cloud.notify.settings?.settings).toMatchObject({ bills: { daysBefore: 3 } })
+    expect(settingsStore.dirty()).toBe(false)
+    // outro aparelho mudou na conta
+    cloud.notify.settings = { settings: { ...settingsStore.get(), bills: { ...settingsStore.get().bills, daysBefore: 7 } }, updated_at: new Date(2026, 11, 5).toISOString() }
+    await syncNotificationSettings(cloud.api, settingsStore)
+    expect(settingsStore.get().bills.daysBefore).toBe(7)
+  })
+
+  it('agenda: envia, não repete, apaga o que deixou de valer e guarda o já enviado', async () => {
+    const cloud = fakeCloud()
+    const e = eventsStore.add({ title: 'Aluguel', kind: 'bill', startsOn: '2026-12-10', amountCents: 150000 }, now)
+    const rows = () => buildSchedule(currentSources(), settingsStore.get(), now).filter((n) => n.kind === 'bill')
+    // sem avisos no celular: nada vai para o servidor
+    await syncSchedule(cloud.api, rows(), false)
+    expect(cloud.notify.scheduled.size).toBe(0)
+
+    await syncSchedule(cloud.api, rows(), true)
+    const sent = [...cloud.notify.scheduled.keys()]
+    expect(sent.length).toBeGreaterThan(2)
+    const calls = cloud.notify.calls
+    await syncSchedule(cloud.api, rows(), true)
+    expect(cloud.notify.calls).toBe(calls) // nada mudou
+
+    // o lembrete "1 dia antes" já saiu; ao pagar, os outros são apagados
+    cloud.notify.scheduled.get(sent[0])!.sent = true
+    eventsStore.togglePaid(e.id, '2026-12-10')
+    await syncSchedule(cloud.api, rows(), true)
+    expect([...cloud.notify.scheduled.keys()]).toEqual([sent[0]])
+
+    // desligou os avisos no celular: agenda vazia
+    eventsStore.togglePaid(e.id, '2026-12-10')
+    await syncSchedule(cloud.api, rows(), true)
+    await syncSchedule(cloud.api, rows(), false)
+    expect([...cloud.notify.scheduled.values()].filter((n) => !n.sent)).toHaveLength(0)
   })
 })

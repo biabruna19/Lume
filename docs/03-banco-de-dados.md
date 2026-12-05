@@ -137,9 +137,18 @@ são compromissos do tipo `bill` com `amount_cents` e `done_dates` (ocorrências
 
 ### Notificações, assistente e auditoria
 
+> ✅ **Notificações (Etapa 9):** `notifications` é a agenda de envio montada pelo app (próximos
+> 14 dias). Em vez de `entity_type/entity_id`, a `key` identifica o aviso (ex.: conta X, 1 dia
+> antes), o que impede duplicar e reenviar; `url` é a tela que o aviso abre. Sem `read_at`: o
+> "visto" do sino fica no aparelho. O app pode inserir/alterar só as colunas do aviso (nunca
+> `sent_at`, que é do servidor). As preferências ficam em `notification_settings` (e não em
+> `user_preferences.notification_settings`) para serem gravadas sem disputar com o tema.
+
+
 | Tabela | Campos principais |
 |---|---|
-| `notifications` | `kind`, `title`, `body`, `entity_type?`, `entity_id?`, `scheduled_for`, `sent_at?`, `read_at?` |
+| `notifications` | `key` (única por pessoa), `kind`, `title`, `body`, `url`, `scheduled_for`, `sent_at?` |
+| `notification_settings` ➕ | `user_id` (PK), `settings jsonb` (antecedência e frequência), `updated_at` |
 | `push_subscriptions` ➕ | `endpoint`, `p256dh`, `auth`, `user_agent`, `revoked_at` |
 | `assistant_conversations` | `title`, `created_at` |
 | `assistant_messages` ➕ | `conversation_id`, `role`, `content`, `tool_calls jsonb`, `pending_action jsonb?`, `confirmed_at?` |

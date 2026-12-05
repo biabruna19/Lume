@@ -16,7 +16,8 @@ sincronizados entre aparelhos.
    (`20261203000000_fundacao.sql`, `20261203010000_lancamento_rapido.sql`,
    `20261203020000_contas_e_cartoes.sql`, `20261203030000_pagamentos_e_transferencias.sql`,
    `20261204000000_planner_tarefas.sql`, `20261204010000_habitos_rotinas_notas.sql`,
-   `20261204020000_agenda.sql` e `20261204030000_metas_projetos.sql`), clicando em
+   `20261204020000_agenda.sql`, `20261204030000_metas_projetos.sql` e
+   `20261205000000_notificacoes.sql`), clicando em
    **Run** a cada um. Isso cria as tabelas, as categorias padrão e as regras de segurança.
    (Quem usa a Supabase CLI pode rodar `supabase db push`.)
 3. **Authentication → URL Configuration**:
@@ -49,6 +50,37 @@ Para ativar:
 ## 3. Rodando no computador (opcional)
 
 Crie `apps/web/.env.local` (ele não vai para o Git) a partir de `apps/web/.env.example`.
+
+## 4. Avisos no celular (Web Push)
+
+Sem isto, o sino do app funciona normalmente; só não chegam avisos com o app fechado.
+
+1. **Chaves VAPID** (no seu computador, uma vez): `npx web-push generate-vapid-keys`.
+   Guarde as duas. A **pública** vai para o app; a **privada** só para o Supabase.
+2. **Vercel → Environment Variables**: `VITE_VAPID_PUBLIC_KEY` = chave pública. Publique de novo.
+3. **Supabase → Edge Functions → Secrets** (ou `supabase secrets set`):
+   - `VAPID_PUBLIC_KEY` = chave pública
+   - `VAPID_PRIVATE_KEY` = chave privada
+   - `VAPID_SUBJECT` = `mailto:` + um e-mail de contato seu
+   - `CRON_SECRET` = uma senha longa e aleatória (ex.: `openssl rand -hex 32`)
+4. **Publicar a função** (Supabase CLI, na raiz do repositório):
+   `supabase functions deploy send-notifications --no-verify-jwt`
+   (ela não usa login de usuário: só aceita chamadas com o `CRON_SECRET`).
+5. **Agendador**: em **Database → Extensions**, ative `pg_cron` e `pg_net`. Depois, no
+   **SQL Editor**, rode (troque `SEU-PROJETO` e `SEU_CRON_SECRET`; este SQL não vai para o Git):
+   ```sql
+   select cron.schedule('lume-send-notifications', '*/5 * * * *', $$
+     select net.http_post(
+       url := 'https://SEU-PROJETO.supabase.co/functions/v1/send-notifications',
+       headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', 'SEU_CRON_SECRET'),
+       body := '{}'::jsonb
+     );
+   $$);
+   ```
+6. **Testar**: no celular, abra o LUME publicado (no iPhone, **instalado** na tela de início),
+   Perfil → Notificações → **Ativar neste aparelho** → **Testar aqui**. Para um aviso real pelo
+   servidor, crie um compromisso para daqui a 40 minutos (aviso padrão: 30 min antes).
+
 
 ## Como funciona
 

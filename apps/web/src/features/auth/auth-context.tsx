@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 
 import { supabase } from '@/lib/supabase'
 
+import { leavePushOnThisDevice } from '../notifications/push'
 import { clearLocalAccountData } from '../sync/local-data'
 import { AuthContext } from './use-auth'
 
@@ -32,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signOut = useCallback(async () => {
+    await leavePushOnThisDevice(supabase)
     await supabase?.auth.signOut({ scope: 'local' })
     // Aparelho pode ser compartilhado: ao sair, os dados da conta saem dele.
     clearLocalAccountData()
