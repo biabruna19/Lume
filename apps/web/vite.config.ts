@@ -50,5 +50,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // os testes de ponta a ponta rodam no Playwright (npm run e2e)
+    exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
   },
 })

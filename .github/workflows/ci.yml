@@ -22,6 +22,24 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Sem segredos no build
+        run: npm run check:secrets -w @lume/web
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Fluxos, telas, acessibilidade e responsividade (Playwright)
+        run: npm run e2e -w @lume/web
+        env:
+          CI: true
 
   database:
     runs-on: ubuntu-latest

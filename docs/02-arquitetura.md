@@ -66,7 +66,8 @@ lume/
 ├── apps/
 │   ├── web/                      ✅ PWA (React + Vite + Tailwind)
 │   │   ├── public/               ✅ favicon.svg, ícones PWA
-│   │   ├── scripts/              ✅ generate-icons.mjs
+│   │   ├── scripts/              ✅ generate-icons.mjs, check-secrets.mjs (segredos no build)
+│   │   ├── e2e/                  ✅ Playwright: fluxos, telas, acessibilidade (axe), responsividade
 │   │   └── src/
 │   │       ├── app/              ✅ router, guardas, aviso de atualização
 │   │       ├── components/
@@ -154,3 +155,14 @@ Ainda não há servidor próprio (`apps/api`); os avisos funcionam assim:
 3. **Revisar**: o app lê `bank_*` (RLS) ou um arquivo OFX (`ofx.ts`, só no aparelho) e monta a
    revisão (`reconcile.ts`). Só o toque da pessoa grava, pelos stores normais.
 4. Segredos `PLUGGY_CLIENT_ID`/`PLUGGY_CLIENT_SECRET` só nos segredos do Supabase. Somente leitura.
+
+## Testes finais (Etapa 12)
+
+- **Unidade e tela** (Vitest): regras de dinheiro, datas, interpretação de frases, relatórios,
+  sincronização, conciliação, assistente.
+- **E2E** (Playwright + axe, `apps/web/e2e`): build de produção servido por `vite preview`, nos
+  perfis celular (Pixel 7) e computador. Cobre os fluxos do checklist, todas as rotas nos dois
+  temas sem rolagem lateral e sem violações WCAG 2.1 AA, e larguras de 360 px e 768 px.
+- **Banco** (`supabase/tests`): migrations + RLS, com as permissões padrão do Supabase simuladas.
+- **CI**: jobs `web` (tipos, lint, testes, build, segredos), `e2e` e `database`.
+- Mapa completo do checklist em `08-testes.md`.

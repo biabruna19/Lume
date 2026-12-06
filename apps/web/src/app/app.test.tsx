@@ -110,7 +110,7 @@ describe('app configurado', () => {
     expect(screen.getByText('09:00–10:00')).toBeInTheDocument()
     fireEvent.submit(input.closest('form')!)
     expect(JSON.parse(localStorage.getItem('lume.events.v1')!)[0]).toMatchObject({ title: 'Reunião', kind: 'meeting', startTime: '09:00', endTime: '10:00' })
-    expect(await screen.findByRole('button', { name: 'Abrir Reunião' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Reunião/ })).toBeInTheDocument()
   })
 
   it('meta financeira pela ação rápida: aporte, progresso, plano e Início', async () => {
@@ -139,7 +139,7 @@ describe('app configurado', () => {
 
     fireEvent.click(screen.getAllByRole('link', { name: 'Início' })[0])
     expect(await screen.findByText('Metas em andamento')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Abrir Notebook novo' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Notebook novo/ })).toBeInTheDocument()
   })
 
   it('projeto com tarefas: criar, adicionar tarefa e concluir', async () => {
@@ -169,7 +169,7 @@ describe('app configurado', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Data importante' }))
     fireEvent.click(screen.getByRole('button', { name: 'Criar compromisso' }))
     expect(JSON.parse(localStorage.getItem('lume.events.v1')!)[0]).toMatchObject({ kind: 'important_date', startTime: null, recurrence: expect.stringMatching(/^FREQ=YEARLY/) })
-    expect(await screen.findAllByRole('button', { name: 'Abrir Aniversário da Ana' })).not.toHaveLength(0)
+    expect(await screen.findAllByRole('button', { name: /Aniversário da Ana/ })).not.toHaveLength(0)
     fireEvent.click(screen.getByRole('tab', { name: 'Semana' }))
     expect(screen.getByRole('region', { name: 'Semana' })).toBeInTheDocument()
   })
@@ -193,7 +193,7 @@ describe('app configurado', () => {
     fireEvent.change(input, { target: { value: 'Padaria Sol 15' } })
     fireEvent.submit(input.closest('form')!)
 
-    fireEvent.click(await screen.findByRole('button', { name: /Editar Padaria Sol/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Padaria Sol/ }))
     fireEvent.click(await screen.findByRole('button', { name: 'Lazer' }))
     fireEvent.change(screen.getByLabelText('Valor (R$)'), { target: { value: '17,50' } })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))

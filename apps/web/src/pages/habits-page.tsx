@@ -104,7 +104,7 @@ function NotToday({ habit, onOpen, label = 'Não é para hoje' }: { habit: Habit
   const Icon = habitIcon[habit.icon].icon
   return (
     <LumeSurface radius="md" className="opacity-70">
-      <button type="button" onClick={() => onOpen(habit)} className="flex w-full items-center gap-3 px-3.5 py-3 text-left" aria-label={`Abrir ${habit.name}`}>
+      <button type="button" onClick={() => onOpen(habit)} className="flex w-full items-center gap-3 px-3.5 py-3 text-left">
         <span className="grid size-10 shrink-0 place-items-center rounded-[0.8rem] bg-surface-2 text-fg-2"><Icon className="size-5" aria-hidden /></span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-lume-card font-medium">{habit.name}</span>

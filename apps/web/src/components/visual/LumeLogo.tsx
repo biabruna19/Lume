@@ -41,7 +41,7 @@ export function LumeLogo({
           <span aria-hidden className="mb-[0.07em] ml-[0.06em] inline-block size-[0.14em] rounded-full bg-[var(--lume-magenta)] shadow-[0_0_0.25em_color-mix(in_oklab,var(--lume-magenta)_70%,transparent)]" />
         </span>
         {tagline ? (
-          <p className={`mt-[0.5em] font-sans font-normal tracking-[0.005em] text-[#ece7f1] ${s.tag} ${inline ? '' : 'text-center'}`}>
+          <p className={`mt-[0.5em] font-sans font-normal tracking-[0.005em] text-[#ece7f1] in-data-[mode=light]:text-fg-2 ${s.tag} ${inline ? '' : 'text-center'}`}>
             Sua vida, em <span className="lume-text-warm">harmonia.</span>
           </p>
         ) : null}

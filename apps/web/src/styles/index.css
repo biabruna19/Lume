@@ -24,7 +24,7 @@
   --line-strong: rgb(255 255 255 / 0.11);
   --fg: #ffffff;
   --fg-2: #aaa4b5;
-  --fg-3: #6f6a7b;
+  --fg-3: #8a8597; /* 4,8:1 ou mais sobre qualquer fundo escuro (WCAG AA) */
   --nav: rgb(13 10 20 / 0.94);
   --glow-strength: 1;
 }
@@ -39,7 +39,7 @@
   --line-strong: rgb(23 21 31 / 0.15);
   --fg: #17151f;
   --fg-2: #5d576c;
-  --fg-3: #8f8a9c;
+  --fg-3: #6b6579; /* 4,5:1 ou mais sobre qualquer fundo claro (WCAG AA) */
   --nav: rgb(255 255 255 / 0.94);
   --glow-strength: 0.4;
 }

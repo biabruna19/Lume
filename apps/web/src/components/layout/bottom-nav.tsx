@@ -15,7 +15,7 @@ function Tab({ to, label, icon: Icon, end }: NavItem) {
             strokeWidth={isActive ? 2 : 1.6}
             aria-hidden
           />
-          <span className={isActive ? 'text-accent-mid' : 'text-fg-3'}>{label}</span>
+          <span className={isActive ? 'text-accent-mid in-data-[mode=light]:text-accent-2' : 'text-fg-3'}>{label}</span>
         </>
       )}
     </NavLink>

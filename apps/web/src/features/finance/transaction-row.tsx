@@ -54,7 +54,7 @@ export function TransactionRow({ tx, onOpen }: { tx: RowTx; onOpen?: (id: string
   return (
     <LumeSurface radius="md" className="transition hover:border-line-strong">
       {onOpen ? (
-        <button type="button" onClick={() => onOpen(tx.id)} aria-label={`Editar ${tx.description}, ${formatCents(tx.amountCents)}`}
+        <button type="button" onClick={() => onOpen(tx.id)}
           className="flex w-full items-center gap-3.5 px-4 py-3 text-left">
           {content}
         </button>

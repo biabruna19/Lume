@@ -33,12 +33,17 @@ export function MonthCalendar({ month, selected, onChangeMonth, onSelectDay, tod
       </div>
 
       <div role="grid" className="grid grid-cols-7 gap-y-1 text-center">
-        {weekdayInitials.map((d, i) => (
-          <div key={i} role="columnheader" aria-label={weekdayNames[i]} className="pb-1 text-lume-aux font-medium text-fg-3">
-            {d}
-          </div>
-        ))}
-        {weeks.flat().map(({ date, inMonth }) => {
+        {/* linhas com display: contents: a grade visual continua de 7 colunas */}
+        <div role="row" className="contents">
+          {weekdayInitials.map((d, i) => (
+            <div key={i} role="columnheader" aria-label={weekdayNames[i]} className="pb-1 text-lume-aux font-medium text-fg-3">
+              {d}
+            </div>
+          ))}
+        </div>
+        {weeks.map((week, w) => (
+        <div key={w} role="row" className="contents">
+        {week.map(({ date, inMonth }) => {
           const isSelected = isSameDay(date, selected)
           const isToday = isSameDay(date, today)
           const count = inMonth && marks ? marks(date) : 0
@@ -65,6 +70,8 @@ export function MonthCalendar({ month, selected, onChangeMonth, onSelectDay, tod
             </div>
           )
         })}
+        </div>
+        ))}
       </div>
     </section>
   )

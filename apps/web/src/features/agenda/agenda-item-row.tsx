@@ -61,16 +61,15 @@ export function AgendaItemRow({ item, today, showDay = false }: { item: AgendaIt
       </span>
     </>
   )
-  const openLabel = `Abrir ${item.title}`
 
   return (
     <LumeSurface radius="md" className="flex items-stretch gap-3 py-2.5 pl-3 pr-2">
       <span className="flex w-11 shrink-0 flex-col justify-center text-center">{time}</span>
       <span className="w-[3px] shrink-0 rounded-full" style={{ background: color }} aria-hidden />
       {linkTo(item) ? (
-        <Link to={linkTo(item)!} aria-label={openLabel} className="flex min-w-0 flex-1 items-center gap-3 text-left">{body}</Link>
+        <Link to={linkTo(item)!} className="flex min-w-0 flex-1 items-center gap-3 text-left">{body}</Link>
       ) : (
-        <button type="button" aria-label={openLabel} onClick={() => (item.source === 'task' ? openTaskEditor(item.refId) : openEvent(item.refId))}
+        <button type="button" onClick={() => (item.source === 'task' ? openTaskEditor(item.refId) : openEvent(item.refId))}
           className="flex min-w-0 flex-1 items-center gap-3 text-left">
           {body}
         </button>

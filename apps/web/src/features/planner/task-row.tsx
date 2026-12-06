@@ -24,7 +24,7 @@ export function TaskRow({ title, meta, done, onToggle, onOpen, priority = 0, han
         {done ? <Check className="size-3.5 text-white" strokeWidth={3} aria-hidden /> : null}
       </button>
       {onOpen ? (
-        <button type="button" onClick={onOpen} aria-label={`Abrir ${title}`} className="min-w-0 flex-1 text-left">
+        <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-left">
           {body}
         </button>
       ) : (

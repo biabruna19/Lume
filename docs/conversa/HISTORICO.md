@@ -236,3 +236,14 @@ Tela Bancos e importação: Open Finance pela Pluggy (widget oficial, somente le
 vínculo com as contas do LUME, atualizar e revogar) e extrato OFX, que funciona sem conta. Toda
 movimentação passa por revisão (conciliar com o que foi lançado à mão, importar ou ignorar) e uma
 chave única impede duplicar. A conexão real depende das credenciais da Pluggy (passo a passo no `07`, seção 6).
+
+## 27. "Continue" (Etapa 12, Testes finais)
+
+Testes de ponta a ponta no navegador (Playwright) para os fluxos do checklist: cadastro, lançamento
+rápido com edição e aprendizado de categoria, parcelamento, relatório com CSV, OFX sem duplicar e
+conciliação, tarefas e compromissos, sino, tema e assistente. Varredura de todas as telas nos dois
+temas, no celular e no computador, com acessibilidade (axe, zero violações) e sem rolagem lateral;
+as falhas encontradas (contraste, nomes acessíveis, calendário, cabeçalho do Início em 360 px)
+foram corrigidas. Segurança: RLS verificado em todas as tabelas, verificação de segredos no build,
+CSP nos cabeçalhos. Tudo no CI. Mapa do checklist em `docs/08-testes.md`.
+

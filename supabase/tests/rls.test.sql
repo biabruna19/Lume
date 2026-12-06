@@ -614,3 +614,25 @@ select pg_temp.check((select linked_method_id from public.bank_accounts) is not 
 delete from public.bank_connections where id = '00000000-0000-0000-0000-0000000000b1';
 select pg_temp.check((select count(*) from public.bank_transactions) = 0 and (select count(*) from public.bank_accounts) = 0, 'revogar a conexão apaga contas e movimentações do banco');
 select pg_temp.check((select count(*) from public.transactions where import_key = 'pluggy:tx-1' and deleted_at is null) = 1, 'lançamentos já importados continuam depois de revogar');
+
+-- Varredura geral (vale para qualquer tabela nova): RLS ligado em todas as tabelas de
+-- public, visitante sem login (anon) sem nenhum acesso e funções privilegiadas fechadas.
+reset role;
+select pg_temp.check(not exists (
+  select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity
+), 'todas as tabelas de public têm RLS ligado');
+select pg_temp.check(not exists (
+  select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm')
+    and (has_table_privilege('anon', c.oid, 'SELECT') or has_table_privilege('anon', c.oid, 'INSERT')
+      or has_table_privilege('anon', c.oid, 'UPDATE') or has_table_privilege('anon', c.oid, 'DELETE'))
+), 'visitante sem login (anon) não lê nem grava nenhuma tabela');
+select pg_temp.check(not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.prosecdef and p.prorettype <> 'trigger'::regtype
+    and (has_function_privilege('anon', p.oid, 'EXECUTE') or has_function_privilege('authenticated', p.oid, 'EXECUTE'))
+), 'funções security definer não podem ser chamadas pelo app');
+select pg_temp.check(not exists (
+  select 1 from pg_policies where schemaname = 'public' and ('anon' = any(roles))
+), 'nenhuma política de acesso para anon');

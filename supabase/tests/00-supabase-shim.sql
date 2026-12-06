@@ -12,3 +12,8 @@ create function auth.uid() returns uuid language sql stable as $$
 $$;
 grant usage on schema public, auth to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
+-- Como no Supabase: tudo o que for criado em public já nasce liberado para anon e
+-- authenticated. Quem protege é o RLS + os "revoke" das migrations (testados no fim).
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;

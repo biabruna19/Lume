@@ -75,3 +75,8 @@
   --lume-chart-11: #94a3b8; /* Contas */
   --lume-chart-income: #5eead4; /* entradas */
 }
+
+/* No tema claro, o verde-água das entradas fica escuro o bastante para ler (5,5:1). */
+:root[data-mode='light'] {
+  --lume-chart-income: #0f766e;
+}

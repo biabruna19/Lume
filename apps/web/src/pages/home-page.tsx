@@ -45,15 +45,15 @@ export function HomePage() {
 
   return (
     <div className="space-y-7 pt-5 lg:pt-2">
-      <header className="animate-rise flex items-start justify-between" style={delay(30)}>
-        <div>
-          <h1 className="flex items-center gap-1.5 text-lume-title font-semibold tracking-[-0.01em]">
+      <header className="animate-rise flex items-start justify-between gap-2" style={delay(30)}>
+        <div className="min-w-0">
+          <h1 className="text-lume-title font-semibold tracking-[-0.01em]">
             Olá, {firstName}!
-            <Heart className="size-5 -rotate-12 fill-accent text-accent" aria-hidden />
+            <Heart className="ml-1.5 inline size-5 -rotate-12 align-[-0.1em] fill-accent text-accent" aria-hidden />
           </h1>
           <p className="mt-1 text-lume-body text-fg-2">Que tal organizar seu dia?</p>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <Link to="/assistente" aria-label="Assistente" className="inline-flex size-11 items-center justify-center rounded-full text-fg transition hover:bg-surface-2 active:scale-90">
             <Sparkles className="size-[1.3rem]" strokeWidth={1.7} aria-hidden />
           </Link>
@@ -61,7 +61,7 @@ export function HomePage() {
         </div>
       </header>
 
-      <div className="grid gap-7 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
+      <div className="grid grid-cols-1 gap-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
         <div className="space-y-7">
           <div className="animate-rise" style={delay(90)}>
             <BalanceCard

@@ -1,5 +1,61 @@
 # Progresso do LUME
 
+## Etapa 12: Testes finais ✅ (06/12/2026)
+
+### Implementado
+- **Testes de ponta a ponta (Playwright)** no build de produção, em dois perfis: celular (Pixel 7)
+  e computador. 11 fluxos do checklist da especificação:
+  - cadastro local (abertura → nome → tema → Início, persiste ao recarregar);
+  - lançamento rápido "Mc Donalds - 80 reais", edição de valor e categoria e o LUME aprendendo a
+    categoria para a próxima vez;
+  - parcelamento "TV 1200 em 3x" (3 parcelas, 3 meses, soma exata);
+  - fechamento do mês e download do extrato em CSV;
+  - extrato OFX: só vira lançamento ao aplicar, reimportar não duplica, e um gasto já lançado à
+    mão é conciliado em vez de duplicado;
+  - tarefas (criar e concluir) e compromissos (aparecem no Início);
+  - sino com tarefa atrasada e preferências de avisos salvas;
+  - tema claro na hora e depois de recarregar;
+  - assistente: o pedido vira cartão e só salva ao confirmar;
+  - dados continuam ao fechar e abrir o app.
+- **Varredura de todas as telas** (17 rotas + abertura, configuração e login), nos temas escuro e
+  claro, no celular e no computador, e de novo em 360 px e 768 px:
+  - **acessibilidade** com axe (WCAG 2.1 A/AA): **zero violações**;
+  - **sem rolagem lateral**;
+  - qualquer erro de JavaScript ou no console reprova o teste.
+- **Correções encontradas pelos testes**:
+  - contraste do texto auxiliar (escuro e claro), do valor de entradas no tema claro, da frase do
+    logo e do item ativo da barra inferior no tema claro;
+  - nomes acessíveis que não batiam com o texto visível (metas, projetos, tarefas, hábitos,
+    lançamentos, agenda, contas);
+  - estrutura do calendário mensal para leitores de tela;
+  - Início em telas de 360 px: o cabeçalho e o cartão de saldo passavam da borda.
+- **Segurança**:
+  - teste geral no banco: **RLS ligado em todas as tabelas**, visitante sem login sem nenhum acesso
+    e funções privilegiadas fechadas (agora com as permissões padrão do Supabase simuladas);
+  - `npm run check:secrets`: reprova o build se tiver `service_role`, chave da Anthropic ou da
+    Pluggy, chave privada ou JWT que não seja a chave pública;
+  - cabeçalho `Content-Security-Policy` (`frame-ancestors 'none'`, `base-uri 'self'`,
+    `object-src 'none'`, `form-action 'self'`);
+  - Edge Functions revisadas: todas conferem o login (ou o segredo do agendador) e usam o id da
+    pessoa vindo do token.
+- **CI**: novo job `e2e` (Playwright) e verificação de segredos depois do build.
+- **`docs/08-testes.md`**: cada item do checklist e onde ele é testado.
+- Dependências novas (só de desenvolvimento): `@playwright/test` 1.63.0 e `@axe-core/playwright`.
+
+### Resultados
+`tsc -b` ok · `oxlint` 0 avisos · `vitest` 193/193 · `e2e` 96/96 (22 de fluxos + 74 de telas) ·
+`test:db` 115/115 · `check:secrets` ok · `vite build` ok (app inicial 496 kB) ·
+`npm audit --omit=dev` 0 vulnerabilidades.
+
+### Limitações
+- Login real, sincronização entre aparelhos, Web Push, IA e Open Finance dependem das contas
+  configuradas (`07`). A lógica de cada um tem testes com o serviço simulado; os testes E2E rodam
+  no modo deste aparelho.
+- A CSP não restringe scripts e conexões (`script-src`/`connect-src`) para não quebrar o
+  Supabase e o widget da Pluggy sem testá-los de verdade; dá para apertar depois do primeiro deploy.
+- 4 avisos moderados do `npm audit` em ferramentas de build do PWA (não vão para o navegador).
+- Os testes E2E rodam só no Chromium (o navegador instalado aqui); Safari/iPhone não testado.
+
 ## Etapa 11: Integração bancária ✅ no código (06/12/2026). O Open Finance depende das credenciais da Pluggy.
 
 ### Implementado

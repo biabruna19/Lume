@@ -60,8 +60,7 @@ export function PaymentMethodsSection({ today }: { today: Date }) {
   )
 }
 
-function Row({ icon: Icon, title, subtitle, value, valueTone, onOpen, label, children }: {
-  label?: string
+function Row({ icon: Icon, title, subtitle, value, valueTone, onOpen, children }: {
   icon: typeof Wallet
   title: string
   subtitle: string
@@ -72,7 +71,7 @@ function Row({ icon: Icon, title, subtitle, value, valueTone, onOpen, label, chi
 }) {
   return (
     <LumeSurface radius="md" className="transition hover:border-line-strong">
-      <button type="button" onClick={onOpen} aria-label={label ?? `Editar ${title}`} className="block w-full px-4 py-3 text-left">
+      <button type="button" onClick={onOpen} className="block w-full px-4 py-3 text-left">
         <span className="flex items-center gap-3.5">
           <span className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface-2 text-accent-2">
             <Icon className="size-[1.1rem]" aria-hidden />
@@ -99,7 +98,7 @@ function CardRow({ card, txs, today, onOpen }: { card: CreditCard; txs: Transact
   const s = cardSummary(card, txs, today)
   const usedPct = card.limitCents ? Math.min(100, Math.max(0, Math.round((s.usedCents * 100) / card.limitCents))) : 0
   return (
-    <Row icon={CardIcon} title={card.name} label={`Faturas do cartão ${card.name}`} subtitle="Fatura atual" value={formatCents(s.current.totalCents)} onOpen={onOpen}>
+    <Row icon={CardIcon} title={card.name} subtitle="Fatura atual" value={formatCents(s.current.totalCents)} onOpen={onOpen}>
       <span className="mt-2 block pl-[3.375rem] text-lume-aux text-fg-2">
         Fecha {shortDay(s.current.closesOn)} · vence {shortDay(s.current.dueOn)}
       </span>

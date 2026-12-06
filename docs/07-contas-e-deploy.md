@@ -52,6 +52,9 @@ Para ativar:
 
 Crie `apps/web/.env.local` (ele não vai para o Git) a partir de `apps/web/.env.example`.
 
+Testes: `npm test`, `npm run e2e` (em `apps/web`) e `npm run test:db` (na raiz). Detalhes e o
+checklist completo em `08-testes.md`.
+
 ## 4. Avisos no celular (Web Push)
 
 Sem isto, o sino do app funciona normalmente; só não chegam avisos com o app fechado.

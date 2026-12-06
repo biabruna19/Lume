@@ -26,7 +26,7 @@ export function GoalCard({ goal, contributions, tasks, today }: { goal: Goal; co
   const { icon: Icon, label } = goalIcon[goal.icon]
   const late = goal.targetOn && goal.targetOn < today && !p.reached
   return (
-    <Link to={`/metas/${goal.id}`} aria-label={`Abrir ${goal.name}`} className="block">
+    <Link to={`/metas/${goal.id}`} className="block">
       <LumeSurface radius="md" className="space-y-3 px-4 py-3.5 transition hover:border-line-strong">
         <div className="flex items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-[0.8rem]" style={{ background: `color-mix(in oklab, ${color} 18%, transparent)`, color }}>
@@ -56,7 +56,7 @@ export function ProjectCard({ project, tasks, today }: { project: Project; tasks
   const color = listColorValue[project.color]
   const late = project.endsOn && project.endsOn < today && !project.completedAt
   return (
-    <Link to={`/metas/projetos/${project.id}`} aria-label={`Abrir ${project.name}`} className="block">
+    <Link to={`/metas/projetos/${project.id}`} className="block">
       <LumeSurface radius="md" className="space-y-3 px-4 py-3.5 transition hover:border-line-strong">
         <div className="flex items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-[0.8rem]" style={{ background: `color-mix(in oklab, ${color} 18%, transparent)`, color }}>

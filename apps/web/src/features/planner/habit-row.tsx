@@ -26,7 +26,7 @@ export function HabitRow({ habit, idx, today, onOpen }: { habit: Habit; idx: Log
       <span className="grid size-10 shrink-0 place-items-center rounded-[0.8rem]" style={{ background: `color-mix(in oklab, ${color} 18%, transparent)`, color }}>
         <Icon className="size-5" aria-hidden />
       </span>
-      <button type="button" onClick={() => onOpen(habit)} className="min-w-0 flex-1 text-left" aria-label={`Abrir ${habit.name}`}>
+      <button type="button" onClick={() => onOpen(habit)} className="min-w-0 flex-1 text-left">
         <p className="truncate text-lume-card font-medium">{habit.name}</p>
         <p className="flex flex-wrap items-center gap-x-2 text-lume-aux text-fg-3">
           <span className={done ? 'text-fg-2' : ''}>{progressText(habit, value)}</span>
