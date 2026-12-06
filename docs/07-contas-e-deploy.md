@@ -17,7 +17,8 @@ sincronizados entre aparelhos.
    `20261203020000_contas_e_cartoes.sql`, `20261203030000_pagamentos_e_transferencias.sql`,
    `20261204000000_planner_tarefas.sql`, `20261204010000_habitos_rotinas_notas.sql`,
    `20261204020000_agenda.sql`, `20261204030000_metas_projetos.sql`,
-   `20261205000000_notificacoes.sql` e `20261206000000_assistente.sql`), clicando em
+   `20261205000000_notificacoes.sql`, `20261206000000_assistente.sql` e
+   `20261207000000_integracao_bancaria.sql`), clicando em
    **Run** a cada um. Isso cria as tabelas, as categorias padrão e as regras de segurança.
    (Quem usa a Supabase CLI pode rodar `supabase db push`.)
 3. **Authentication → URL Configuration**:
@@ -96,6 +97,23 @@ Sem isto, o assistente funciona no modo local (frases do dia a dia); só os pedi
 4. **Testar**: com conta, abra Assistente → **Usar IA** e pergunte algo aberto, como
    "Me ajude a montar um plano para pagar minhas contas". O aviso explica que os dados consultados
    vão para a Anthropic; dá para desligar ali mesmo.
+
+## 6. Bancos (Open Finance pela Pluggy)
+
+Sem isto, a tela Bancos funciona com o **extrato em arquivo (OFX)**; só a conexão direta fica desligada.
+
+1. **Conta na Pluggy**: crie em [pluggy.ai](https://pluggy.ai) e, no painel (Dashboard), uma
+   aplicação. Copie o **Client ID** e o **Client Secret**. Eles vão **só** para o Supabase.
+2. **Origem do widget**: no painel da Pluggy, libere o endereço do LUME publicado (ex.:
+   `https://seu-lume.vercel.app`) se a Pluggy pedir; sem isso o widget recusa abrir.
+3. **Supabase → Edge Functions → Secrets** (ou `supabase secrets set`):
+   - `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET`
+   - `PLUGGY_INCLUDE_SANDBOX` = `true` enquanto estiver testando (mostra os bancos de teste da
+     Pluggy no widget; use as credenciais de teste que a Pluggy indica). Tire para usar bancos reais.
+4. **Publicar a função** (na raiz do repositório): `supabase functions deploy bank`
+   (sem `--no-verify-jwt`: só aceita pessoas com login).
+5. **Testar**: com conta, Finanças → **Bancos e importação** → **Conectar banco** → escolha o banco
+   de teste → confira contas, saldos e a revisão das movimentações. **Revogar acesso** remove tudo.
 
 
 ## Como funciona

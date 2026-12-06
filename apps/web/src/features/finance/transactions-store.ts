@@ -36,6 +36,13 @@ export type Transaction = {
   toMethodId?: string
   /** Pagamento de fatura: qual fatura (mês do fechamento, AAAA-MM). */
   statement?: string
+  /**
+   * Movimentação do banco (Open Finance ou arquivo OFX) ligada a este lançamento.
+   * Uma movimentação vira no máximo um lançamento: importar de novo não duplica.
+   */
+  importKey?: string
+  /** Criado a partir de uma importação (e não lançado à mão e depois conciliado). */
+  imported?: boolean
 }
 
 export const isMovement = (t: Pick<Transaction, 'type'>) => t.type === 'transfer' || t.type === 'payment'
@@ -69,6 +76,8 @@ function sanitize(raw: unknown): Transaction[] {
       t.amountCents > 0 &&
       (t.type === 'expense' || t.type === 'income' || t.type === 'transfer' || t.type === 'payment') &&
       (t.toMethodId === undefined || typeof t.toMethodId === 'string') &&
+      (t.importKey === undefined || (typeof t.importKey === 'string' && t.importKey.length > 0 && t.importKey.length <= 200)) &&
+      (t.imported === undefined || typeof t.imported === 'boolean') &&
       (t.statement === undefined || (typeof t.statement === 'string' && /^\d{4}-\d{2}$/.test(t.statement))) &&
       typeof t.category === 'string' &&
       (t.synced === undefined || typeof t.synced === 'boolean') &&
@@ -188,6 +197,24 @@ export const transactionsStore = {
       statement,
       occurredAt: occurredAtFor(date, now),
     })
+  },
+  /** Vários lançamentos de uma vez (importação revisada). Pula chaves que já existem. */
+  addImported(inputs: (Omit<Transaction, 'id' | 'createdAt' | 'importKey' | 'imported'> & { importKey: string })[]): Transaction[] {
+    const taken = new Set(getSnapshot().flatMap((t) => (t.importKey ? [t.importKey] : [])))
+    const now = new Date().toISOString()
+    const created: Transaction[] = []
+    for (const input of inputs) {
+      if (taken.has(input.importKey) || !Number.isSafeInteger(input.amountCents) || input.amountCents <= 0) continue
+      taken.add(input.importKey)
+      created.push({ ...input, id: newId(), createdAt: now, imported: true })
+    }
+    if (created.length) write([...created, ...getSnapshot()].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt) || b.createdAt.localeCompare(a.createdAt)))
+    return created
+  },
+  /** Concilia: o lançamento feito à mão passa a ser a mesma coisa que a movimentação do banco. */
+  linkImport(id: string, importKey: string) {
+    if (getSnapshot().some((t) => t.importKey === importKey && t.id !== id)) throw new TypeError('Movimentação já conciliada')
+    write(getSnapshot().map((t) => (t.id === id ? { ...t, importKey, synced: false } : t)))
   },
   /** Edição posterior: volta para a fila para subir de novo. */
   update(id: string, patch: Partial<Pick<Transaction, 'description' | 'amountCents' | 'type' | 'category' | 'occurredAt' | 'methodId'>>) {

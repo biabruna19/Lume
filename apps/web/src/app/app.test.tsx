@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
-import { TX_STORAGE_KEY } from '@/features/finance/transactions-store'
+import { transactionsStore, TX_STORAGE_KEY } from '@/features/finance/transactions-store'
 import { AuthProvider } from '@/features/auth/auth-context'
 import { settingsStore } from '@/features/notifications/settings'
 import { tasksStore } from '@/features/planner/tasks-store'
@@ -242,6 +242,26 @@ describe('app configurado', () => {
     fireEvent.change(screen.getByLabelText('Mensagem para o assistente'), { target: { value: 'Escreva um poema' } })
     fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
     expect(await screen.findByText(/Ainda não sei responder isso sem a IA/)).toBeInTheDocument()
+  })
+
+  it('bancos: extrato OFX entra na revisão e só vira lançamento ao aplicar; reimportar não duplica', async () => {
+    setup()
+    transactionsStore.reset() // outros testes deixaram lançamentos na memória
+    renderAt('/financas/bancos')
+    // sem conta: Open Finance explica; o OFX funciona
+    expect(await screen.findByText('Conecte seus bancos com uma conta')).toBeInTheDocument()
+    const ofx = '<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><BANKACCTFROM><BANKID>1<ACCTID>99<ACCTTYPE>CHECKING</BANKACCTFROM><BANKTRANLIST>' +
+      '<STMTTRN><DTPOSTED>20261202<TRNAMT>-80.00<FITID>X1<MEMO>PAG*IFOOD</STMTTRN></BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>'
+    const pick = () => fireEvent.change(screen.getByLabelText(/Escolher (outro )?arquivo/), { target: { files: [new File([ofx], 'extrato.ofx')] } })
+    pick()
+    expect(await screen.findByText('PAG*IFOOD')).toBeInTheDocument()
+    expect(localStorage.getItem(TX_STORAGE_KEY) ?? '[]').toBe('[]')
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar sugestões (1)' }))
+    expect(await screen.findByText(/Pronto: 1 importada/)).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem(TX_STORAGE_KEY)!)).toMatchObject([{ amountCents: 8000, category: 'Alimentação', importKey: 'ofx:1:99:X1' }])
+    pick()
+    expect(await screen.findByText(/1 já está no LUME/)).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem(TX_STORAGE_KEY)!)).toHaveLength(1)
   })
 
   it('não volta para a abertura depois do onboarding', async () => {

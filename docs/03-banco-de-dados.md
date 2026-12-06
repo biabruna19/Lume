@@ -100,6 +100,20 @@ auth.users 1─1 profiles
 | `dedupe_hash` | text | hash(conta/cartão, data, valor, estabelecimento normalizado) |
 | `client_id` | uuid | idempotência offline |
 
+> ✅ **Integração bancária (Etapa 11):** os dados vindos do banco ficam em tabelas próprias,
+> gravadas só pelo servidor (Edge Function `bank`); o app só lê e escolhe o vínculo:
+>
+> | Tabela | Campos principais |
+> |---|---|
+> | `bank_connections` | `provider` (`pluggy`), `provider_item_id` (único), `institution`, `institution_logo`, `status` (`active`/`updating`/`needs_action`/`error`), `consent_at`, `last_synced_at`. **Sem senhas.** Revogar apaga a linha (contas e movimentações vão junto). |
+> | `bank_accounts` ➕ | `connection_id`, `provider_account_id`, `kind` (`checking`/`savings`/`credit_card`), `name`, `number_hint` (4 últimos), `balance_cents`, `credit_limit_cents`, `available_limit_cents`, `close_on`, `due_on`, `linked_method_id` (conta/cartão do LUME; a única coluna que o app altera) |
+> | `bank_transactions` ➕ | `account_id`, `provider_transaction_id` (único por conta), `direction`, `amount_cents`, `description`, `purchase_on` (compra), `posted_on` (processamento bancário), `status` (`posted`/`pending`), parcelas |
+>
+> Em vez de `accounts.bank_connection_id`, `external_id`, `matched_transaction_id` e `dedupe_hash`,
+> o lançamento ganhou `import_key` (chave da movimentação: `pluggy:<id>` ou `ofx:<banco>:<conta>:<FITID>`),
+> **única por pessoa** entre os lançamentos não excluídos. Conciliar = o lançamento manual recebe a
+> chave; importar = lançamento novo com a chave e `source = import`. O arquivo OFX não vai para o banco.
+
 **Prevenção de duplicidade**
 1. `unique (user_id, client_id)`: o mesmo lançamento reenviado offline não duplica.
 2. `unique (bank_connection_id, external_id)`: a mesma transação importada duas vezes não duplica.

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { supabase } from '@/lib/supabase'
 
 import { leavePushOnThisDevice } from '../notifications/push'
-import { clearLocalAccountData } from '../sync/local-data'
 import { AuthContext } from './use-auth'
 
 /** Sessão do Supabase Auth. Sem Supabase configurado, fica sempre "sem sessão". */
@@ -36,6 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await leavePushOnThisDevice(supabase)
     await supabase?.auth.signOut({ scope: 'local' })
     // Aparelho pode ser compartilhado: ao sair, os dados da conta saem dele.
+    // (carregado só aqui: o app inicial fica menor)
+    const { clearLocalAccountData } = await import('../sync/local-data')
     clearLocalAccountData()
     window.location.replace('/bem-vindo')
   }, [])

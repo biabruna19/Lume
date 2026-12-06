@@ -1,5 +1,55 @@
 # Progresso do LUME
 
+## Etapa 11: Integração bancária ✅ no código (06/12/2026). O Open Finance depende das credenciais da Pluggy.
+
+### Implementado
+- **Tela Bancos e importação** (`/financas/bancos`, atalho em Finanças).
+- **Open Finance pela Pluggy (somente leitura)**: "Conectar banco" explica o que será lido e
+  abre o widget oficial da Pluggy, onde a pessoa escolhe o banco e autoriza. **A senha do banco
+  não passa pelo LUME** e nada é guardado aqui. Depois: contas e cartões com saldo, fatura,
+  limite disponível e vencimento; "No LUME é" vincula cada conta do banco a uma conta/cartão do
+  LUME; **Atualizar**, **Reconectar** (quando o banco pede) e **Revogar acesso** (apaga a conexão
+  na Pluggy e aqui; os lançamentos já importados continuam).
+- **Edge Function `bank`**: cria o token do widget com o id da pessoa, confere que a conexão é
+  dela, busca contas e movimentações (90 dias na primeira vez; depois, as novidades) e grava em
+  `bank_*`. O app só lê. Endpoints e campos conferidos no SDK oficial da Pluggy.
+- **Extrato em arquivo (OFX)**: funciona **sem conta e sem provedor**. Lê conta corrente,
+  poupança e cartão (OFX 1.x e 2.x, acentos em Windows-1252), mostra o saldo do banco e pergunta
+  a qual conta/cartão do LUME o arquivo pertence. O arquivo não sai do aparelho.
+- **Conciliação**: cada movimentação chega com uma sugestão:
+  - **Conciliar** com um lançamento feito à mão (mesmo valor, data até 4 dias de diferença,
+    mesma conta/cartão quando os dois dizem; parcela N usa a data da parcela). Fica um só.
+  - **Importar** como lançamento novo, com descrição legível e categoria (mesmas regras do
+    lançamento rápido e o que a pessoa já ensinou), categoria editável antes.
+  - **Ignorar** pagamento de fatura visto na conta (os gastos já vêm do cartão).
+  - "Aplicar sugestões" resolve tudo de uma vez; nada vira lançamento sem esse toque.
+  - Movimentações pendentes no banco só aparecem: entram para revisar quando forem processadas.
+  - Mostra **data da compra** e **data de processamento bancário** quando são diferentes.
+- **Sem duplicar**: cada lançamento guarda a chave da movimentação (`import_key`, única por pessoa
+  no banco). Importar o mesmo arquivo ou buscar de novo no banco não cria nada repetido; a mesma
+  movimentação importada em dois aparelhos fica uma só na sincronização.
+- Migração `20261207000000_integracao_bancaria.sql` (`bank_connections`, `bank_accounts`,
+  `bank_transactions`, `transactions.import_key`) + 12 testes de segurança.
+- Dependência nova: `pluggy-connect-sdk` (widget oficial). Só é baixado ao tocar em "Conectar".
+
+### Resultados
+`tsc -b` ok · `oxlint` 0 avisos · `vitest` 193/193 · `test:db` 111/111 · `vite build` ok (app inicial
+496 kB; a tela de bancos 30 kB e o widget da Pluggy 93 kB carregam à parte). Conferido na tela
+(celular escuro e computador claro) com um extrato OFX de teste: 1 conciliada, 3 importadas,
+1 ignorada; sem erros no console e sem rolagem lateral.
+
+### Limitações
+- **O Open Finance não foi testado com a Pluggy de verdade** aqui (sem credenciais, e a documentação
+  da Pluggy não abriu neste ambiente; usei os tipos do SDK oficial). Depende de criar a conta na
+  Pluggy, cadastrar `PLUGGY_CLIENT_ID`/`PLUGGY_CLIENT_SECRET` e publicar a função (ver `07`, seção 6).
+  Sem isso, a tela explica e o OFX funciona normalmente.
+- Sem webhooks: as novidades são buscadas ao abrir a tela (se passou mais de 6 h) e em "Atualizar".
+- Movimentações "ignoradas" ficam marcadas só neste aparelho.
+- Saldos do banco aparecem para conferir, mas não mudam o saldo do LUME.
+- O OFX não traz parcelas; transferências entre as próprias contas não são reconhecidas sozinhas
+  (aparecem para importar ou ignorar).
+- Sem CSV: cada banco usa um formato diferente; o OFX é o padrão de exportação.
+
 ## Etapa 10: Assistente inteligente ✅ no código (06/12/2026). A IA depende da configuração no servidor.
 
 ### Implementado

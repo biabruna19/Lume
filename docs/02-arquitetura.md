@@ -81,6 +81,7 @@ lume/
 │   │       │   ├── planner/      ⏳ Etapa 6
 │   │       │   ├── goals/        ✅ metas, projetos, aportes
 │   │       │   ├── notifications/ ✅ central de avisos, preferências, agenda de envio, Web Push
+│   │       │   ├── banking/      ✅ Open Finance (Pluggy), OFX, conciliação
 │   │       │   └── assistant/    ✅ assistente: regras locais, ferramentas, cartões de confirmação, dicas
 │   │       ├── lib/              ✅ utilitários puros (datas)
 │   │       ├── pages/            ✅ uma página por rota
@@ -112,6 +113,7 @@ lume/
 | `/financas` | Finanças (prancha, tela 4) | depois do onboarding |
 | `/metas` | Metas e projetos | depois do onboarding |
 | `/assistente` | Assistente | depois do onboarding |
+| `/financas/bancos` | Bancos e importação | depois do onboarding |
 | `/perfil` | Perfil, temas, modo | depois do onboarding |
 
 Na Etapa 2, "depois do onboarding" passa a significar "com sessão autenticada".
@@ -141,3 +143,14 @@ Ainda não há servidor próprio (`apps/api`); os avisos funcionam assim:
    volta para a função. Ferramentas de ação nunca gravam: devolvem um cartão para confirmar.
 4. A chave `ANTHROPIC_API_KEY` existe só nos segredos do Supabase. A IA nunca vê credenciais e não
    faz consultas livres ao banco.
+
+## Integração bancária (Etapa 11)
+
+1. **Conectar**: o app pede à Edge Function `supabase/functions/bank` um token do widget
+   (com o id da pessoa) e abre o **Pluggy Connect**. A senha vai direto para a Pluggy/banco.
+2. **Registrar e buscar**: a função confere que a conexão é da pessoa (`clientUserId`), busca
+   contas e movimentações na API da Pluggy e grava em `bank_*` (a conversão fica em
+   `supabase/functions/_shared/pluggy-map.ts`, testada pelo Vitest do app).
+3. **Revisar**: o app lê `bank_*` (RLS) ou um arquivo OFX (`ofx.ts`, só no aparelho) e monta a
+   revisão (`reconcile.ts`). Só o toque da pessoa grava, pelos stores normais.
+4. Segredos `PLUGGY_CLIENT_ID`/`PLUGGY_CLIENT_SECRET` só nos segredos do Supabase. Somente leitura.

@@ -12,7 +12,9 @@ export type CloudTransaction = {
   purchase_on: string
   occurred_at: string
   created_at: string
-  source: 'manual' | 'quick_entry'
+  source: 'manual' | 'quick_entry' | 'import'
+  /** Movimentação do banco ligada ao lançamento (ver transactions-store). */
+  import_key: string | null
   installment_group_id: string | null
   installment_number: number | null
   installment_count: number | null
@@ -160,6 +162,8 @@ export interface CloudApi {
   upsertTransactions(rows: CloudTransaction[]): Promise<void>
   deleteTransactions(clientIds: string[]): Promise<void>
   listTransactions(): Promise<CloudTransaction[]>
+  /** Quais destas chaves de importação já estão em lançamentos do banco (chave → client_id). */
+  importKeysTaken?(keys: string[]): Promise<Record<string, string>>
   loadPreferences(): Promise<CloudPreferences | null>
   savePreferences(p: CloudPreferences): Promise<void>
   /** Regras aprendidas: padrão do estabelecimento → id da categoria. */
@@ -215,6 +219,15 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
       const { error } = await sb.from('transactions').upsert(rows.map((r) => ({ ...r, user_id: userId })), { onConflict: 'user_id,client_id' })
       fail(error)
     },
+    async importKeysTaken(keys) {
+      const out: Record<string, string> = {}
+      for (let i = 0; i < keys.length; i += 200) {
+        const { data, error } = await sb.from('transactions').select('client_id, import_key').is('deleted_at', null).in('import_key', keys.slice(i, i + 200))
+        fail(error)
+        for (const r of (data ?? []) as { client_id: string; import_key: string }[]) out[r.import_key] = r.client_id
+      }
+      return out
+    },
     async deleteTransactions(clientIds) {
       if (!clientIds.length) return
       const { error } = await sb.from('transactions').update({ deleted_at: new Date().toISOString() }).in('client_id', clientIds)
@@ -226,7 +239,7 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
       for (let from = 0; ; from += 1000) {
         const { data, error } = await sb
           .from('transactions')
-          .select('client_id, type, amount_cents, description, category_id, purchase_on, occurred_at, created_at, source, installment_group_id, installment_number, installment_count, account_id, card_id, to_account_id, to_card_id, statement_month')
+          .select('client_id, type, amount_cents, description, category_id, purchase_on, occurred_at, created_at, source, installment_group_id, installment_number, installment_count, account_id, card_id, to_account_id, to_card_id, statement_month, import_key')
           .is('deleted_at', null)
           .in('type', ['expense', 'income', 'transfer', 'payment'])
           .order('occurred_at', { ascending: false })

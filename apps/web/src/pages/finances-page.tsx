@@ -1,4 +1,4 @@
-import { ChartNoAxesColumnIncreasing, ChevronRight, ReceiptText } from 'lucide-react'
+import { ChartNoAxesColumnIncreasing, ChevronRight, Landmark, ReceiptText } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 
@@ -77,6 +77,14 @@ export function FinancesPage() {
             <span className="min-w-0 flex-1">
               <span className="block text-lume-card font-medium">Fechamento do mês</span>
               <span className="block truncate text-lume-aux text-fg-3">Relatório completo, extrato, CSV e PDF</span>
+            </span>
+            <ChevronRight className="size-4 text-fg-3" aria-hidden />
+          </Link>
+          <Link to="/financas/bancos" className="flex items-center gap-3 rounded-[var(--lume-radius-md)] border border-line bg-surface px-4 py-3 transition hover:border-line-strong">
+            <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-accent-2"><Landmark className="size-5" aria-hidden /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-lume-card font-medium">Bancos e importação</span>
+              <span className="block truncate text-lume-aux text-fg-3">Open Finance, extrato OFX e conciliação</span>
             </span>
             <ChevronRight className="size-4 text-fg-3" aria-hidden />
           </Link>

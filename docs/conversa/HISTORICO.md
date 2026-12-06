@@ -229,3 +229,10 @@ Tela do assistente com respostas locais (sem IA) para os exemplos da especifica�
 confirmação para toda ação, voz (ditado e "Ouvir") e dicas de economia no Início. Pedidos abertos
 vão para o Claude por uma Edge Function do Supabase, com ferramentas declaradas, consentimento e
 limite diário; depende de cadastrar a chave no servidor (passo a passo no `07`, seção 5).
+
+## 26. "Continue" (Etapa 11, Integração bancária)
+
+Tela Bancos e importação: Open Finance pela Pluggy (widget oficial, somente leitura, consentimento,
+vínculo com as contas do LUME, atualizar e revogar) e extrato OFX, que funciona sem conta. Toda
+movimentação passa por revisão (conciliar com o que foi lançado à mão, importar ou ignorar) e uma
+chave única impede duplicar. A conexão real depende das credenciais da Pluggy (passo a passo no `07`, seção 6).

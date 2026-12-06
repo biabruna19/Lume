@@ -43,7 +43,7 @@ export type ParseOptions = {
 const INCOME = /\b(recebi|recebido|receb[ie]mento|sal[aá]rio|entrada|ganhei|rendimento|reembolso|freela|pix recebido)\b/i
 
 /** Palavras-chave → categoria. A primeira que casar vence. */
-const CATEGORY_RULES: [string, RegExp][] = [
+export const CATEGORY_RULES: [string, RegExp][] = [
   ['Salário', /\bsal[aá]rio\b/i],
   ['Assinaturas', /\b(netflix|spotify|disney\+?|prime video|amazon prime|hbo|max|globoplay|deezer|youtube premium|icloud|google one|chatgpt|assinatura)\b/i],
   ['Viagens', /\b(viagem|hotel|pousada|airbnb|passagem|a[eé]reo|hospedagem|latam)\b/i],
@@ -58,7 +58,7 @@ const CATEGORY_RULES: [string, RegExp][] = [
 ]
 
 /** Nomes de estabelecimentos escritos do jeito certo. */
-const MERCHANTS: [RegExp, string][] = [
+export const MERCHANTS: [RegExp, string][] = [
   [/^mc ?donald'?s?$/i, "McDonald's"],
   [/^burger king$/i, 'Burger King'],
   [/^ifood$/i, 'iFood'],
@@ -265,3 +265,4 @@ export function parseEntry(input: string, { today = new Date(), learnedRules = {
     ...(methodId ? { methodId } : {}),
   }
 }
+

@@ -63,6 +63,8 @@ function fakeCloud() {
       }
     },
     listTransactions: async () => [...rows.values()].filter((r) => !r.deleted),
+    importKeysTaken: async (keys) =>
+      Object.fromEntries([...rows.values()].filter((r) => !r.deleted && r.import_key && keys.includes(r.import_key)).map((r) => [r.import_key!, r.client_id])),
     loadPreferences: async () => prefs,
     savePreferences: async (p) => {
       calls.savePrefs++
@@ -311,12 +313,28 @@ describe('sincronização de lançamentos', () => {
     expect(transactionsStore.list()).toHaveLength(0)
   })
 
+  it('a mesma movimentação do banco importada em dois aparelhos fica uma só', async () => {
+    const cloud = fakeCloud()
+    cloud.rows.set('outro-aparelho', {
+      client_id: 'outro-aparelho', type: 'expense', amount_cents: 8000, description: 'iFood', category_id: 'cat-alim',
+      purchase_on: '2026-12-01', occurred_at: '2026-12-01T12:00:00Z', created_at: '2026-12-01T12:00:00Z', source: 'import',
+      installment_group_id: null, installment_number: null, installment_count: null, account_id: null, card_id: null, to_account_id: null, to_card_id: null, statement_month: null, import_key: 'pluggy:tx-1',
+    })
+    transactionsStore.addImported([{ description: 'iFood', amountCents: 8000, type: 'expense', category: 'Alimentação', occurredAt: '2026-12-01T12:00:00Z', importKey: 'pluggy:tx-1' }])
+    transactionsStore.addImported([{ description: 'Padaria', amountCents: 1500, type: 'expense', category: 'Alimentação', occurredAt: '2026-12-01T12:00:00Z', importKey: 'pluggy:tx-2' }])
+    await syncTransactions(cloud.api, transactionsStore)
+    expect([...cloud.rows.values()].filter((r) => r.import_key === 'pluggy:tx-1')).toHaveLength(1)
+    expect(transactionsStore.list().map((t) => t.importKey).sort()).toEqual(['pluggy:tx-1', 'pluggy:tx-2'])
+    expect(transactionsStore.list().find((t) => t.importKey === 'pluggy:tx-1')?.id).toBe('outro-aparelho')
+    expect(transactionsStore.list().find((t) => t.importKey === 'pluggy:tx-2')?.imported).toBe(true)
+  })
+
   it('lançamentos de outro aparelho aparecem aqui', async () => {
     const cloud = fakeCloud()
     cloud.rows.set('outro-aparelho', {
       client_id: 'outro-aparelho', type: 'income', amount_cents: 350000, description: 'Salário', category_id: 'cat-sal',
       purchase_on: '2026-12-01', occurred_at: '2026-12-01T12:00:00Z', created_at: '2026-12-01T12:00:00Z', source: 'quick_entry',
-      installment_group_id: null, installment_number: null, installment_count: null, account_id: null, card_id: null, to_account_id: null, to_card_id: null, statement_month: null,
+      installment_group_id: null, installment_number: null, installment_count: null, account_id: null, card_id: null, to_account_id: null, to_card_id: null, statement_month: null, import_key: null,
     })
     await syncTransactions(cloud.api, transactionsStore)
     expect(transactionsStore.list()).toEqual([

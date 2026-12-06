@@ -555,3 +555,62 @@ select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
 set role authenticated;
 select pg_temp.check((select count(*) from public.assistant_usage) = 0, 'D não vê o uso de C');
 reset role;
+
+-- Etapa 11: integração bancária (só o servidor grava; a pessoa lê e só vincula)
+reset role;
+insert into public.bank_connections (id, user_id, provider, provider_item_id, institution, status)
+  values ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-00000000000c', 'pluggy', 'item-c', 'Banco C', 'active');
+insert into public.bank_accounts (id, user_id, connection_id, provider_account_id, kind, name, balance_cents)
+  values ('00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000000b1', 'acc-c', 'checking', 'Conta C', 150000);
+insert into public.bank_transactions (user_id, account_id, provider_transaction_id, direction, amount_cents, description, purchase_on, posted_on, status)
+  values ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000000b2', 'tx-1', 'debit', 8000, 'IFOOD', '2026-12-01', '2026-12-02', 'posted');
+do $$ begin
+  insert into public.bank_transactions (user_id, account_id, provider_transaction_id, direction, amount_cents, description, purchase_on, posted_on, status)
+    values ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000000b2', 'tx-1', 'debit', 8000, 'IFOOD', '2026-12-01', '2026-12-02', 'posted');
+  raise exception 'FALHOU: mesma movimentação gravada duas vezes';
+exception when unique_violation then raise notice 'ok: importar de novo não duplica a movimentação do banco';
+end $$;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+select pg_temp.check((select count(*) from public.bank_transactions) = 1 and (select count(*) from public.bank_accounts) = 1, 'C vê as próprias contas e movimentações do banco');
+update public.bank_accounts set linked_method_id = '00000000-0000-0000-0000-0000000000b9';
+select pg_temp.check((select linked_method_id from public.bank_accounts) = '00000000-0000-0000-0000-0000000000b9', 'C vincula a conta do banco a uma conta do LUME');
+do $$ begin
+  update public.bank_accounts set balance_cents = 999999999;
+  raise exception 'FALHOU: app alterou saldo do banco';
+exception when insufficient_privilege then raise notice 'ok: o app não altera o saldo vindo do banco';
+end $$;
+do $$ begin
+  insert into public.bank_connections (user_id, provider, provider_item_id, status) values (auth.uid(), 'pluggy', 'falso', 'active');
+  raise exception 'FALHOU: app criou conexão bancária';
+exception when insufficient_privilege then raise notice 'ok: só o servidor registra conexões bancárias';
+end $$;
+do $$ begin
+  delete from public.bank_transactions;
+  raise exception 'FALHOU: app apagou movimentação do banco';
+exception when insufficient_privilege then raise notice 'ok: o app não apaga movimentações do banco';
+end $$;
+insert into public.transactions (user_id, client_id, type, amount_cents, description, purchase_on, import_key)
+  values (auth.uid(), '00000000-0000-0000-0000-0000000000b3', 'expense', 8000, 'iFood', '2026-12-01', 'pluggy:tx-1');
+do $$ begin
+  insert into public.transactions (user_id, client_id, type, amount_cents, description, purchase_on, import_key)
+    values (auth.uid(), '00000000-0000-0000-0000-0000000000b4', 'expense', 8000, 'iFood', '2026-12-01', 'pluggy:tx-1');
+  raise exception 'FALHOU: movimentação importada virou dois lançamentos';
+exception when unique_violation then raise notice 'ok: uma movimentação importada vira só um lançamento';
+end $$;
+update public.transactions set deleted_at = now() where client_id = '00000000-0000-0000-0000-0000000000b3';
+insert into public.transactions (user_id, client_id, type, amount_cents, description, purchase_on, import_key)
+  values (auth.uid(), '00000000-0000-0000-0000-0000000000b5', 'expense', 8000, 'iFood', '2026-12-01', 'pluggy:tx-1');
+select pg_temp.check(true, 'importar de novo depois de excluir o lançamento');
+reset role;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+set role authenticated;
+select pg_temp.check((select count(*) from public.bank_connections) = 0 and (select count(*) from public.bank_transactions) = 0, 'D não vê os dados bancários de C');
+update public.bank_accounts set linked_method_id = null;
+reset role;
+select pg_temp.check((select linked_method_id from public.bank_accounts) is not null, 'D não altera o vínculo de C');
+delete from public.bank_connections where id = '00000000-0000-0000-0000-0000000000b1';
+select pg_temp.check((select count(*) from public.bank_transactions) = 0 and (select count(*) from public.bank_accounts) = 0, 'revogar a conexão apaga contas e movimentações do banco');
+select pg_temp.check((select count(*) from public.transactions where import_key = 'pluggy:tx-1' and deleted_at is null) = 1, 'lançamentos já importados continuam depois de revogar');

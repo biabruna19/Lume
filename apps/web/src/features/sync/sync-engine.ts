@@ -15,6 +15,7 @@ export type RulesStore = {
 export type TxStore = {
   pending(): Transaction[]
   pendingDeletes(): string[]
+  removeMany(ids: string[]): void
   markDeletesSent(ids: string[]): void
   replaceFromServer(txs: Omit<Transaction, 'synced'>[]): void
 }
@@ -43,7 +44,17 @@ export async function syncTransactions(api: CloudApi, store: TxStore, methods?: 
   const idByName = new Map(cats.map((c) => [c.name, c.id]))
   const nameById = new Map(cats.map((c) => [c.id, c.name]))
 
-  const pending = store.pending()
+  let pending = store.pending()
+  // a mesma movimentação do banco importada em outro aparelho: fica a que já subiu
+  const keyed = pending.filter((t) => t.importKey)
+  if (keyed.length && api.importKeysTaken) {
+    const taken = await api.importKeysTaken(keyed.map((t) => t.importKey!))
+    const dupes = keyed.filter((t) => taken[t.importKey!] && taken[t.importKey!] !== t.id).map((t) => t.id)
+    if (dupes.length) {
+      store.removeMany(dupes)
+      pending = pending.filter((t) => !dupes.includes(t.id))
+    }
+  }
   await api.upsertTransactions(
     pending.map(
       (t): CloudTransaction => ({
@@ -55,7 +66,8 @@ export async function syncTransactions(api: CloudApi, store: TxStore, methods?: 
         purchase_on: localDay(t.occurredAt),
         occurred_at: t.occurredAt,
         created_at: t.createdAt,
-        source: 'quick_entry',
+        source: t.imported ? 'import' : 'quick_entry',
+        import_key: t.importKey ?? null,
         installment_group_id: t.installment?.group ?? null,
         installment_number: t.installment?.number ?? null,
         installment_count: t.installment?.count ?? null,
@@ -90,6 +102,8 @@ export async function syncTransactions(api: CloudApi, store: TxStore, methods?: 
       ...(r.card_id || r.account_id ? { methodId: (r.card_id ?? r.account_id)! } : {}),
       ...(r.to_account_id || r.to_card_id ? { toMethodId: (r.to_account_id ?? r.to_card_id)! } : {}),
       ...(r.statement_month ? { statement: r.statement_month } : {}),
+      ...(r.import_key ? { importKey: r.import_key } : {}),
+      ...(r.source === 'import' ? { imported: true } : {}),
     })),
   )
 }
