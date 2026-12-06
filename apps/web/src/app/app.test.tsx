@@ -229,6 +229,21 @@ describe('app configurado', () => {
     expect(screen.queryByRole('button', { name: 'Ativar neste aparelho' })).not.toBeInTheDocument()
   })
 
+  it('assistente: sugestão vira cartão e só salva ao confirmar', async () => {
+    setup()
+    renderAt('/assistente')
+    fireEvent.click(await screen.findByRole('button', { name: 'Registre Mc Donalds - 80 reais' }))
+    expect(await screen.findByText('Registrar despesa')).toBeInTheDocument()
+    expect(localStorage.getItem(TX_STORAGE_KEY) ?? '[]').toBe('[]')
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+    expect(JSON.parse(localStorage.getItem(TX_STORAGE_KEY)!)[0]).toMatchObject({ amountCents: 8000 })
+    expect(screen.getByRole('status')).toHaveTextContent('Despesa registrada')
+    // sem conta: pergunta aberta explica que precisa da IA, sem inventar resposta
+    fireEvent.change(screen.getByLabelText('Mensagem para o assistente'), { target: { value: 'Escreva um poema' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
+    expect(await screen.findByText(/Ainda não sei responder isso sem a IA/)).toBeInTheDocument()
+  })
+
   it('não volta para a abertura depois do onboarding', async () => {
     setup()
     const memory = renderAt('/bem-vindo')

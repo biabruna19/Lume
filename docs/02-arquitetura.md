@@ -81,7 +81,7 @@ lume/
 │   │       │   ├── planner/      ⏳ Etapa 6
 │   │       │   ├── goals/        ✅ metas, projetos, aportes
 │   │       │   ├── notifications/ ✅ central de avisos, preferências, agenda de envio, Web Push
-│   │       │   └── assistant/    ⏳ Etapa 10
+│   │       │   └── assistant/    ✅ assistente: regras locais, ferramentas, cartões de confirmação, dicas
 │   │       ├── lib/              ✅ utilitários puros (datas)
 │   │       ├── pages/            ✅ uma página por rota
 │   │       ├── styles/           ✅ design system (tokens CSS)
@@ -111,6 +111,7 @@ lume/
 | `/agenda` | Agenda (prancha, tela 3) | depois do onboarding |
 | `/financas` | Finanças (prancha, tela 4) | depois do onboarding |
 | `/metas` | Metas e projetos | depois do onboarding |
+| `/assistente` | Assistente | depois do onboarding |
 | `/perfil` | Perfil, temas, modo | depois do onboarding |
 
 Na Etapa 2, "depois do onboarding" passa a significar "com sessão autenticada".
@@ -127,3 +128,16 @@ Ainda não há servidor próprio (`apps/api`); os avisos funcionam assim:
    `plan.ts` e são testadas pelo Vitest do app.
 4. **Aparelho**: `public/push-sw.js` (importado pelo service worker do PWA) mostra o aviso e abre
    a tela certa ao tocar.
+
+## Assistente (Etapa 10)
+
+1. **Primeiro, regras locais** (`local-intents.ts`): frases comuns são respondidas no aparelho,
+   sem rede. Ações viram cartões; só **Confirmar** grava (`actions.ts`, pelos mesmos stores das telas).
+2. **Pedido aberto, com conta e consentimento**: o app chama a Edge Function
+   `supabase/functions/assistant`, que confere o login, soma a cota (`assistant_take_quota`) e chama
+   a API do Claude com o prompt e as **ferramentas declaradas** em `supabase/functions/_shared/assistant-tools.ts`
+   (o mesmo arquivo é importado pelo app, então os dois lados nunca divergem).
+3. **Ferramentas rodam no app** (`run-tool.ts`), só sobre os dados da própria pessoa; o resultado
+   volta para a função. Ferramentas de ação nunca gravam: devolvem um cartão para confirmar.
+4. A chave `ANTHROPIC_API_KEY` existe só nos segredos do Supabase. A IA nunca vê credenciais e não
+   faz consultas livres ao banco.

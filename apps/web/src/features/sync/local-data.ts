@@ -10,6 +10,8 @@ import { routinesStore } from '@/features/planner/routines'
 import { tasksStore } from '@/features/planner/tasks-store'
 import { STORAGE_KEY } from '@/features/preferences/preferences-storage'
 
+import { aiConsent, chatStore } from '@/features/assistant/chat-store'
+
 import { resetScheduleSignature } from './notifications-sync'
 import { reportsSent } from './reports-sent'
 
@@ -27,6 +29,8 @@ export function clearLocalAccountData() {
   goalsStore.clear()
   settingsStore.clear()
   resetScheduleSignature()
+  chatStore.clear()
+  aiConsent.set(null)
   try {
     localStorage.removeItem(STORAGE_KEY)
   } catch {

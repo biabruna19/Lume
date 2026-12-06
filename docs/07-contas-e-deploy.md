@@ -16,8 +16,8 @@ sincronizados entre aparelhos.
    (`20261203000000_fundacao.sql`, `20261203010000_lancamento_rapido.sql`,
    `20261203020000_contas_e_cartoes.sql`, `20261203030000_pagamentos_e_transferencias.sql`,
    `20261204000000_planner_tarefas.sql`, `20261204010000_habitos_rotinas_notas.sql`,
-   `20261204020000_agenda.sql`, `20261204030000_metas_projetos.sql` e
-   `20261205000000_notificacoes.sql`), clicando em
+   `20261204020000_agenda.sql`, `20261204030000_metas_projetos.sql`,
+   `20261205000000_notificacoes.sql` e `20261206000000_assistente.sql`), clicando em
    **Run** a cada um. Isso cria as tabelas, as categorias padrão e as regras de segurança.
    (Quem usa a Supabase CLI pode rodar `supabase db push`.)
 3. **Authentication → URL Configuration**:
@@ -80,6 +80,22 @@ Sem isto, o sino do app funciona normalmente; só não chegam avisos com o app f
 6. **Testar**: no celular, abra o LUME publicado (no iPhone, **instalado** na tela de início),
    Perfil → Notificações → **Ativar neste aparelho** → **Testar aqui**. Para um aviso real pelo
    servidor, crie um compromisso para daqui a 40 minutos (aviso padrão: 30 min antes).
+
+## 5. Assistente com IA
+
+Sem isto, o assistente funciona no modo local (frases do dia a dia); só os pedidos abertos ficam sem IA.
+
+1. **Chave da API do Claude**: em [platform.claude.com](https://platform.claude.com), crie uma
+   chave em **API Keys**. Ela vai **só** para o Supabase, nunca para o app, a Vercel ou o Git.
+2. **Supabase → Edge Functions → Secrets** (ou `supabase secrets set`):
+   - `ANTHROPIC_API_KEY` = a chave
+   - `ASSISTANT_DAILY_LIMIT` = pedidos por pessoa por dia (opcional; padrão 60)
+3. **Publicar a função** (Supabase CLI, na raiz do repositório):
+   `supabase functions deploy assistant`
+   (sem `--no-verify-jwt`: ela só aceita pessoas com login).
+4. **Testar**: com conta, abra Assistente → **Usar IA** e pergunte algo aberto, como
+   "Me ajude a montar um plano para pagar minhas contas". O aviso explica que os dados consultados
+   vão para a Anthropic; dá para desligar ali mesmo.
 
 
 ## Como funciona

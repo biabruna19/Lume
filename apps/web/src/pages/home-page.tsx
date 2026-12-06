@@ -1,17 +1,15 @@
-import { ChartNoAxesColumnIncreasing, ChevronRight, Heart, Lightbulb, Sparkles } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { ChartNoAxesColumnIncreasing, ChevronRight, Heart, Sparkles } from 'lucide-react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 
 import type { ShellContext } from '@/components/layout/app-shell'
 import { NotificationsButton } from '@/components/layout/notifications-button'
-import { EmptyState } from '@/components/ui/empty-state'
 import { SectionTitle, SeeAll } from '@/components/ui/page-header'
-import { LumeSurface } from '@/components/visual/LumeSurface'
 import { UpcomingAgenda } from '@/features/agenda/upcoming'
 import { BalanceCard } from '@/features/finance/balance-card'
 import { QuickEntry } from '@/features/finance/quick-entry'
 import { usePaymentMethods } from '@/features/finance/accounts-store'
-import { balanceCents, balanceTrendPct, monthlyExpenses, monthPeriod, openingTotalCents, recentTransactions, spendingByCategory } from '@/features/finance/selectors'
+import { balanceCents, balanceTrendPct, monthlyExpenses, monthPeriod, openingTotalCents, recentTransactions } from '@/features/finance/selectors'
 import { openTransactionEditor } from '@/features/finance/transaction-editor-store'
 import { TransactionRow } from '@/features/finance/transaction-row'
 import { useTransactions } from '@/features/finance/transactions-store'
@@ -20,7 +18,9 @@ import { Shortcuts } from '@/features/home/shortcuts'
 import { MyDay } from '@/features/planner/my-day'
 import { monthKey, monthName } from '@/features/report/monthly-report'
 import { usePreferences } from '@/features/preferences/use-preferences'
-import { formatCents } from '@/lib/money'
+
+/** Dicas de economia: calculadas num pedaço à parte (o Início abre mais rápido). */
+const Suggestions = lazy(() => import('@/features/assistant/home-suggestions').then((m) => ({ default: m.Suggestions })))
 
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties
 
@@ -53,7 +53,12 @@ export function HomePage() {
           </h1>
           <p className="mt-1 text-lume-body text-fg-2">Que tal organizar seu dia?</p>
         </div>
-        <NotificationsButton />
+        <div className="flex items-center gap-1">
+          <Link to="/assistente" aria-label="Assistente" className="inline-flex size-11 items-center justify-center rounded-full text-fg transition hover:bg-surface-2 active:scale-90">
+            <Sparkles className="size-[1.3rem]" strokeWidth={1.7} aria-hidden />
+          </Link>
+          <NotificationsButton />
+        </div>
       </header>
 
       <div className="grid gap-7 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
@@ -102,7 +107,9 @@ export function HomePage() {
           </section>
           <section className="animate-rise space-y-3" style={delay(390)}>
             <SectionTitle>Sugestões</SectionTitle>
-            <Suggestions today={today} />
+            <Suspense fallback={<div className="h-24" />}>
+              <Suggestions today={today} />
+            </Suspense>
           </section>
         </div>
       </div>
@@ -126,28 +133,3 @@ function ClosingReady({ today }: { today: Date }) {
   )
 }
 
-/** Sugestões calculadas dos seus lançamentos (o assistente com IA chega na Etapa 10). */
-function Suggestions({ today }: { today: Date }) {
-  const txs = useTransactions()
-  const month = spendingByCategory(txs, monthPeriod(today))
-  const last = spendingByCategory(txs, monthPeriod(today, -1))
-  const tips: string[] = []
-  const top = month.rows[0]
-  if (top) tips.push(`Seu maior gasto do mês é ${top.category}: ${formatCents(top.cents)} (${top.pct}% do total).`)
-  if (month.totalCents && last.totalCents) {
-    const diff = month.totalCents - last.totalCents
-    tips.push(diff > 0 ? `Você já gastou ${formatCents(diff)} a mais que no mês passado inteiro.` : `Até agora, ${formatCents(-diff)} a menos que no mês passado.`)
-  }
-  if (!tips.length)
-    return <EmptyState icon={Sparkles} title="Sem sugestões por enquanto" description="Registre alguns lançamentos para receber dicas sobre seus gastos." stage="Assistente com IA · Etapa 10" />
-  return (
-    <div className="space-y-2">
-      {tips.map((t) => (
-        <LumeSurface key={t} radius="md" className="flex items-start gap-3 border-[color-mix(in_oklab,var(--accent-3)_22%,transparent)] bg-[color-mix(in_oklab,var(--accent)_8%,var(--surface))] px-4 py-3">
-          <Lightbulb className="mt-0.5 size-5 shrink-0 text-accent-4" strokeWidth={1.7} aria-hidden />
-          <p className="text-lume-body">{t}</p>
-        </LumeSurface>
-      ))}
-    </div>
-  )
-}

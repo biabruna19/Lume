@@ -49,6 +49,7 @@ export const router = createBrowserRouter([
           { path: 'metas/projetos/:id', lazy: page(() => import('@/pages/project-page'), 'ProjectPage') },
           { path: 'metas/:id', lazy: page(() => import('@/pages/goal-page'), 'GoalPage') },
           { path: 'perfil', lazy: page(() => import('@/pages/profile-page'), 'ProfilePage') },
+          { path: 'assistente', lazy: page(() => import('@/pages/assistant-page'), 'AssistantPage') },
           { path: 'perfil/notificacoes', lazy: page(() => import('@/pages/notifications-page'), 'NotificationsPage') },
         ],
       },

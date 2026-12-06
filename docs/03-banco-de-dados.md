@@ -144,14 +144,18 @@ são compromissos do tipo `bill` com `amount_cents` e `done_dates` (ocorrências
 > `sent_at`, que é do servidor). As preferências ficam em `notification_settings` (e não em
 > `user_preferences.notification_settings`) para serem gravadas sem disputar com o tema.
 
+> ✅ **Assistente (Etapa 10):** as conversas **ficam só no aparelho** (não há `assistant_conversations`
+> nem `assistant_messages`): assim o histórico com dados financeiros não fica guardado no servidor,
+> e a confirmação das ações acontece na tela, antes de gravar pelas tabelas normais. No banco há só
+> `assistant_usage`, o contador diário que limita os pedidos à IA (dia no fuso de São Paulo).
+
 
 | Tabela | Campos principais |
 |---|---|
 | `notifications` | `key` (única por pessoa), `kind`, `title`, `body`, `url`, `scheduled_for`, `sent_at?` |
 | `notification_settings` ➕ | `user_id` (PK), `settings jsonb` (antecedência e frequência), `updated_at` |
 | `push_subscriptions` ➕ | `endpoint`, `p256dh`, `auth`, `user_agent`, `revoked_at` |
-| `assistant_conversations` | `title`, `created_at` |
-| `assistant_messages` ➕ | `conversation_id`, `role`, `content`, `tool_calls jsonb`, `pending_action jsonb?`, `confirmed_at?` |
+| `assistant_usage` ➕ | `user_id`, `day`, `requests` (PK `user_id` + `day`). Pessoa só lê a própria linha; quem soma é `assistant_take_quota`, executável só pelo servidor (`service_role`). |
 | `audit_log` ➕ | `table_name`, `row_id`, `action`, `old jsonb`, `new jsonb`, `changed_at`. Usuário só lê o próprio. |
 
 ➕ = tabelas além da lista da especificação, necessárias para requisitos que ela mesma descreve

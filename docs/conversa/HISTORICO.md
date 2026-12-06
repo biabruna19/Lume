@@ -222,3 +222,10 @@ Central de avisos no sino (contas, compromissos, tarefas, hábitos, metas, limit
 resumo semanal e fechamento mensal), preferências de antecedência e frequência e avisos no
 celular por Web Push, com envio pelo Supabase (Edge Function + agendador). O push em aparelho
 real depende da configuração das chaves e da função (passo a passo no `07`).
+
+## 25. "Continue" (Etapa 10, Assistente inteligente)
+
+Tela do assistente com respostas locais (sem IA) para os exemplos da especificação, cartões de
+confirmação para toda ação, voz (ditado e "Ouvir") e dicas de economia no Início. Pedidos abertos
+vão para o Claude por uma Edge Function do Supabase, com ferramentas declaradas, consentimento e
+limite diário; depende de cadastrar a chave no servidor (passo a passo no `07`, seção 5).

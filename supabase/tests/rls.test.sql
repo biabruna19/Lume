@@ -531,3 +531,27 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok: sem login não lê assinaturas de push';
 end $$;
 reset role;
+
+-- Etapa 10: limite do assistente (só o servidor soma; cada um lê só o próprio uso)
+reset role;
+select pg_temp.check(public.assistant_take_quota('00000000-0000-0000-0000-00000000000c', 2), 'cota: 1ª chamada dentro do limite');
+select pg_temp.check(public.assistant_take_quota('00000000-0000-0000-0000-00000000000c', 2), 'cota: 2ª chamada dentro do limite');
+select pg_temp.check(not public.assistant_take_quota('00000000-0000-0000-0000-00000000000c', 2), 'cota: 3ª chamada passa do limite');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+select pg_temp.check((select requests from public.assistant_usage) = 3, 'C vê o próprio uso do assistente');
+do $$ begin
+  perform public.assistant_take_quota(auth.uid(), 1000000);
+  raise exception 'FALHOU: app chamou a cota direto';
+exception when insufficient_privilege then raise notice 'ok: o app não mexe na própria cota';
+end $$;
+do $$ begin
+  update public.assistant_usage set requests = 0;
+  raise exception 'FALHOU: app zerou a cota';
+exception when insufficient_privilege then raise notice 'ok: o app não zera a cota';
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+set role authenticated;
+select pg_temp.check((select count(*) from public.assistant_usage) = 0, 'D não vê o uso de C');
+reset role;

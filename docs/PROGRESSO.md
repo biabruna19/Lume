@@ -1,5 +1,51 @@
 # Progresso do LUME
 
+## Etapa 10: Assistente inteligente ✅ no código (06/12/2026). A IA depende da configuração no servidor.
+
+### Implementado
+- **Tela Assistente** (`/assistente`, botão ✦ no Início e item na lateral do computador): conversa
+  com sugestões prontas, respostas com listas e destaques, botões de atalho, "Ouvir" e "Nova conversa".
+- **Modo local (sem IA, sem internet)**: as frases do dia a dia são entendidas por regras no
+  próprio aparelho, sem enviar nada a ninguém. Funcionam todos os exemplos da especificação:
+  organizar a semana, quanto posso gastar no fim de semana (ou hoje/na semana/no mês), contas
+  dos próximos 7 dias, economizar para uma viagem, criar tarefa ("amanhã às 10h"), quanto gastei
+  com alimentação este mês, prioridades e "Registre Mc Donalds - 80 reais"; também saldo, resumo,
+  agenda, tarefas, hábitos, metas e dicas.
+- **Confirmação de ações**: nada é gravado sem tocar em **Confirmar**. Cada ação vira um cartão
+  (lançamento, tarefa, compromisso, meta, ajuste de tarefa) com Confirmar/Cancelar,
+  "Confirmar todas" e "Ver" depois de salvo. A gravação usa os mesmos caminhos das telas
+  (sincroniza normalmente).
+- **IA para pedidos abertos** (Claude, pela Edge Function `assistant` do Supabase): só com conta e
+  depois de a pessoa aceitar o aviso de que os dados consultados vão para a Anthropic (dá para
+  desligar a qualquer momento). A IA **não acessa o banco**: ela só pede ferramentas declaradas
+  (9 de leitura e 5 de ação); quem executa é o app, com os dados da própria pessoa. As de ação
+  apenas preparam cartões para confirmar. A chave da API fica só nos segredos do Supabase; a
+  função confere o login e aplica um limite diário por pessoa (padrão 60 pedidos).
+- **Dicas de economia** (pendente da Etapa 5): categorias que subiram ou caíram em relação ao mesmo
+  trecho do mês anterior, assinaturas e cobranças que se repetem, parcelas futuras, quanto daria
+  para economizar por ano e um limite realista. Aparecem em "Sugestões" no Início e no assistente.
+- **Voz**: ditado pelo microfone (português, onde o navegador permite) e "Ouvir" lê a resposta.
+- Conversa e escolha da IA ficam só no aparelho e são apagadas ao sair da conta.
+- Migração `20261206000000_assistente.sql` (`assistant_usage` + função de cota que só o servidor
+  executa) + 7 testes de segurança.
+
+### Resultados
+`tsc -b` ok · `oxlint` 0 avisos · `vitest` 177/177 · `test:db` 99/99 · `vite build` ok (app inicial
+498 kB; a tela do assistente carrega à parte, 47 kB). Conferido na tela (celular escuro e computador
+claro), sem erros no console e sem rolagem lateral. A Edge Function foi conferida contra os tipos do SDK.
+
+### Limitações
+- **A IA não foi testada com uma chave real** aqui: depende de publicar a função e cadastrar
+  `ANTHROPIC_API_KEY` (ver `07-contas-e-deploy.md`, seção 5). Sem isso, o modo local continua
+  funcionando e os pedidos abertos recebem a lista do que dá para pedir.
+- As regras locais cobrem os jeitos mais comuns de pedir; frases muito diferentes vão para a IA.
+- Ao usar a IA, os dados consultados naquela conversa são enviados à Anthropic.
+- A voz depende do navegador (no Chrome, o ditado passa pelo serviço de voz do Google; Safari e
+  Firefox variam). "Ouvir" funciona na maioria.
+- A conversa não é sincronizada entre aparelhos.
+- "Quanto posso gastar" desconta só as contas da Agenda até o fim do mês (não a fatura do cartão).
+- Guardar dinheiro numa meta pelo assistente não cria lançamento (igual à tela de Metas).
+
 ## Etapa 9: Notificações ✅ no código (05/12/2026). Falta conferir o push nos aparelhos.
 
 ### Implementado
