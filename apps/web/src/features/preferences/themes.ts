@@ -6,6 +6,9 @@ export const accentThemes = {
   verde: { label: 'Verde', meaning: 'Bem-estar', swatch: ['#4AD07F', '#1E9E50'] },
   amarelo: { label: 'Amarelo', meaning: 'Otimismo', swatch: ['#FFD36B', '#F0A830'] },
   laranja: { label: 'Laranja', meaning: 'Dinamismo', swatch: ['#FF9058', '#E5561F'] },
+  cereja: { label: 'Cereja', meaning: 'Paixão', swatch: ['#F0607A', '#C21E42'] },
+  turquesa: { label: 'Turquesa', meaning: 'Calma', swatch: ['#4FD1DA', '#0B8793'] },
+  grafiteDourado: { label: 'Grafite & Dourado', meaning: 'Elegância', swatch: ['#E2C26F', '#3A3644'] },
   pretoBranco: { label: 'Preto & Branco', meaning: 'Simplicidade', swatch: ['#FFFFFF', '#C9C7D2'] },
 } as const
 

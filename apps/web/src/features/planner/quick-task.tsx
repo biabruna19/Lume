@@ -50,7 +50,7 @@ export function QuickTask({ defaultDue, autoFocus, label = 'Nova tarefa', extra 
         {saved ? (
           <>
             <span className="inline-flex min-w-0 items-center gap-1 text-fg-2">
-              <Check className="size-3.5 shrink-0 text-[var(--lume-chart-income)]" aria-hidden />
+              <Check className="size-3.5 shrink-0 text-success" aria-hidden />
               <span className="truncate">Tarefa criada: <b className="font-medium text-fg">{saved.title}</b>{saved.dueOn ? ` · ${shortDay(saved.dueOn, today)}` : ''}</span>
             </span>
             <button type="button" onClick={() => { tasksStore.remove(saved.id); setSaved(null) }} className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 font-medium text-accent-2 hover:text-fg">

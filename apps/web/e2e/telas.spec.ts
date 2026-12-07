@@ -7,8 +7,8 @@ import { expect, sampleData, start, test } from './helpers'
  * e sem falhas de acessibilidade (WCAG 2.1 A/AA, pelo axe).
  */
 const ROUTES = [
-  '/', '/planner', '/planner/habitos', '/planner/rotinas', '/planner/notas', '/agenda', '/agenda?ver=semana',
-  '/financas', '/financas/fechamento', '/financas/bancos', '/financas/cartao/card-1',
+  '/', '/planner', '/planner/habitos', '/planner/rotinas', '/planner/notas', '/planner/foco', '/agenda', '/agenda?ver=semana',
+  '/financas', '/financas/ano', '/financas/fechamento', '/financas/bancos', '/financas/cartao/card-1',
   '/metas', '/metas/g-1', '/metas/projetos/p-1', '/perfil', '/perfil/notificacoes', '/assistente',
 ]
 

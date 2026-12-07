@@ -88,7 +88,7 @@ export function SavingPlanCard({ goal, remainingCents, contributions, today }: {
           <Stat label="Por semana" value={formatCents(plan.perWeekCents)} hint={plural(plan.weeks, 'semana', 'semanas')} />
         </div>
       ) : plan?.status === 'late' ? (
-        <p className="text-lume-body text-[var(--lume-coral)]">O prazo passou há {plural(plan.days, 'dia', 'dias')} e faltam {formatCents(remainingCents)}. Que tal escolher um novo prazo?</p>
+        <p className="text-lume-body text-warning">O prazo passou há {plural(plan.days, 'dia', 'dias')} e faltam {formatCents(remainingCents)}. Que tal escolher um novo prazo?</p>
       ) : (
         <p className="text-lume-body text-fg-2">Defina um prazo para saber quanto guardar por mês ou por semana. Faltam {formatCents(remainingCents)}.</p>
       )}

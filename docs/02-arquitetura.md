@@ -115,6 +115,8 @@ lume/
 | `/metas` | Metas e projetos | depois do onboarding |
 | `/assistente` | Assistente | depois do onboarding |
 | `/financas/bancos` | Bancos e importação | depois do onboarding |
+| `/financas/ano` | Painel anual | depois do onboarding |
+| `/planner/foco` | Modo foco (Pomodoro) | depois do onboarding |
 | `/perfil` | Perfil, temas, modo | depois do onboarding |
 
 Na Etapa 2, "depois do onboarding" passa a significar "com sessão autenticada".
@@ -177,3 +179,18 @@ Ela grava direto em `calendar_events`, e a sincronização normal do app traz o 
 conversão fica em `supabase/functions/_shared/gcal-map.ts`, testada pelo Vitest. No app:
 `features/agenda/google-calendar.ts` (chamadas) e `google-calendar-card.tsx` (tela).
 
+
+## Versão 2
+
+- **Orçamentos** (`features/finance/plans-store.ts`) e **contas fixas**
+  (`features/finance/recurring-store.ts`, baixado à parte para o app abrir rápido) usam a mesma
+  coleção local das metas e sincronizam em `features/sync/plans-sync.ts` (exclusões primeiro).
+  As contas fixas criam os lançamentos que venceram ao abrir o app, ao voltar para ele e depois de
+  cada sincronização. Tela: `features/finance/plans-section.tsx`. Avisos de orçamento no sino
+  (`features/notifications/alerts.ts`).
+- **Painel anual**: `features/report/year-summary.ts` (cálculo) e `pages/year-page.tsx`.
+- **Exportar dados**: `features/backup/export-data.ts` junta todas as chaves `lume.*` do aparelho.
+- **Excluir conta**: Edge Function `delete-account` + `features/auth/delete-account.tsx`.
+- **Modo foco**: `features/planner/focus.ts` guarda o horário de término (não conta segundos).
+- **Atalhos do app**: `shortcuts` no manifesto (`vite.config.ts`); `/?novo=despesa|entrada` abre o
+  lançamento.

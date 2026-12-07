@@ -50,7 +50,7 @@ export function QuickEvent({ defaultDay, autoFocus, label = 'Novo compromisso', 
         {saved ? (
           <>
             <span className="inline-flex min-w-0 items-center gap-1 text-fg-2">
-              <Check className="size-3.5 shrink-0 text-[var(--lume-chart-income)]" aria-hidden />
+              <Check className="size-3.5 shrink-0 text-success" aria-hidden />
               <span className="truncate">Criado: <b className="font-medium text-fg">{saved.title}</b> · {shortDay(saved.startsOn, today)}{saved.startTime ? ` ${saved.startTime}` : ''}</span>
             </span>
             <button type="button" onClick={() => { eventsStore.remove(saved.id); setSaved(null) }} className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 font-medium text-accent-2 hover:text-fg">

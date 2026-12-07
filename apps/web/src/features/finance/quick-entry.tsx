@@ -119,7 +119,7 @@ export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; init
           {saved?.length ? (
             <>
               <span className="inline-flex items-center gap-1 text-fg-2">
-                <Check className="size-3.5 text-[var(--lume-chart-income)]" aria-hidden />
+                <Check className="size-3.5 text-success" aria-hidden />
                 {saved[0].type === 'expense' ? 'Despesa' : 'Entrada'} lançada:{' '}
                 <b className="font-medium text-fg">
                   {saved[0].description},{' '}

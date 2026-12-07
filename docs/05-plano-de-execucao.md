@@ -17,3 +17,15 @@ ponta, com testes, e não apenas com a tela.
 | **10. Assistente inteligente** | Chat com ferramentas controladas, confirmação de ações, interface preparada para voz | ferramentas com escopo por usuário; nenhuma escrita sem confirmação | ✅ no código: tela do assistente, modo local sem IA para os exemplos da especificação, cartões de confirmação, voz (ditado e "Ouvir"), dicas de economia e IA (Claude) por Edge Function com ferramentas declaradas e limite diário. **Falta ligar a IA no servidor** (chave nos segredos do Supabase) |
 | **11. Integração bancária** | Pluggy/Belvo em sandbox, consentimento e revogação, importação e conciliação | importação repetida não duplica | ✅ no código: Open Finance pela Pluggy (widget oficial, consentimento, revogação, contas, saldos e movimentações, somente leitura), extrato OFX sem provedor, conciliação com lançamentos manuais e chave única por movimentação. **Falta ligar a Pluggy no servidor** e testar no sandbox |
 | **12. Testes finais** | E2E (Playwright), segurança, responsividade, acessibilidade | checklist da seção 20 (Etapa 3) | ✅ |
+
+## Versão 2
+
+| Entrega | Status |
+|---|---|
+| Temas Cereja, Turquesa e Grafite & Dourado; cores de sucesso, atenção e informação | ✅ |
+| Orçamento do mês por categoria, com avisos | ✅ |
+| Contas fixas e assinaturas automáticas | ✅ |
+| Painel anual | ✅ |
+| Exportar meus dados; excluir conta | ✅ no código; **falta publicar `delete-account`** |
+| Modo foco (Pomodoro); atalhos do app | ✅ |
+| Anexos (foto do comprovante), compartilhar com outra pessoa, outras agendas do Google, Outlook | ⏳ versão 3 |

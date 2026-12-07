@@ -65,7 +65,7 @@ function useNow() {
 }
 
 const levelIcon = { danger: AlertTriangle, warning: CalendarClock, info: Info }
-const levelColor = { danger: 'var(--lume-danger)', warning: 'var(--lume-coral)', info: 'var(--accent-2)' }
+const levelColor = { danger: 'var(--lume-danger)', warning: 'var(--lume-warning)', info: 'var(--lume-info)' }
 
 /**
  * Sino do cabeçalho: central de avisos calculada dos seus dados (contas, compromissos,

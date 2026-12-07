@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Outlet, ScrollRestoration, useLocation, useSearchParams } from 'react-router'
 
 import { LumeBackground } from '@/components/visual/LumeBackground'
 import { LazyTransactionEditor } from '@/features/finance/transaction-editor-lazy'
@@ -17,9 +17,28 @@ import { SideNav } from './side-nav'
  * e conteúdo mais largo. No modo escuro, a onda ambiente discreta fica na base.
  */
 export function AppShell() {
-  const [quickAdd, setQuickAdd] = useState<{ open: boolean; mode?: 'expense' | 'income' }>({ open: false })
+  const [params, setParams] = useSearchParams()
+  // atalho do app (?novo=despesa|entrada): já abre o lançamento
+  const [quickAdd, setQuickAdd] = useState<{ open: boolean; mode?: 'expense' | 'income' }>(() => {
+    const novo = params.get('novo')
+    return novo === 'despesa' ? { open: true, mode: 'expense' } : novo === 'entrada' ? { open: true, mode: 'income' } : { open: false }
+  })
+  useEffect(() => {
+    if (!params.has('novo')) return
+    const id = setTimeout(() => setParams((p) => { p.delete('novo'); return p }, { replace: true }), 0)
+    return () => clearTimeout(id)
+  }, [params, setParams])
   const { pathname } = useLocation()
   const openQuickAdd = (mode?: 'expense' | 'income') => setQuickAdd({ open: true, mode })
+  // contas fixas: cria os lançamentos que venceram (ao abrir e ao voltar para o app)
+  useEffect(() => {
+    const run = () => {
+      if (document.visibilityState === 'visible') void import('@/features/finance/recurring-store').then((m) => m.recurringStore.generate())
+    }
+    run()
+    document.addEventListener('visibilitychange', run)
+    return () => document.removeEventListener('visibilitychange', run)
+  }, [])
   return (
     <div className="relative min-h-dvh bg-bg pt-safe lg:flex">
       <div className="in-data-[mode=light]:hidden">

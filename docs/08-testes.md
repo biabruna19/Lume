@@ -37,11 +37,12 @@ Todo teste E2E falha se aparecer erro de JavaScript ou erro no console.
 | **Tarefas e compromissos** | E2E `tarefas e compromissos` (criar, concluir, aparecer no Início); `planner.test.ts`, `planner2.test.ts`, `agenda.test.ts` e `app.test.tsx` |
 | **Notificações** | E2E `notificações` (sino com tarefa atrasada, preferências salvas após recarregar); `notifications.test.ts` (o que avisar e quando); Web Push real depende das chaves VAPID |
 | **Google Agenda** | `google-calendar.test.ts` (fuso, dia inteiro, repetição, ida e volta, quem vale quando muda dos dois lados); banco: token só no servidor |
+| **Versão 2** | E2E `versão 2` (orçamento com aviso, conta fixa que vira lançamento, painel anual, atalho `?novo=despesa`, modo foco que continua depois de recarregar); `plans.test.ts` (limites, meses a lançar, id igual em qualquer aparelho, apagado não volta); `year-summary.test.ts`; `focus.test.ts`; `backup.test.ts`; banco: orçamentos e contas fixas só da própria pessoa |
 | **Sincronização** | `sync-engine.test.ts` (fila offline, conflitos, exclusões, chaves de importação); E2E `persistência offline`; RLS no banco |
 | **Temas** | E2E `tema` (Claro vale na hora e depois de recarregar); varredura de telas em **escuro e claro** |
-| **Responsividade** | E2E `telas`: 17 rotas no celular e no computador sem rolagem lateral, mais todas as rotas em 360 px e 768 px |
+| **Responsividade** | E2E `telas`: 19 rotas no celular e no computador sem rolagem lateral, mais todas as rotas em 360 px e 768 px |
 | **Segurança** | ver abaixo |
-| **Acessibilidade** | E2E `telas`: axe (WCAG 2.1 A/AA) com **zero violações** em 17 rotas + abertura, configuração e login, nos dois temas e nos dois tamanhos |
+| **Acessibilidade** | E2E `telas`: axe (WCAG 2.1 A/AA) com **zero violações** em 19 rotas + abertura, configuração e login, nos dois temas e nos dois tamanhos |
 
 ## Segurança
 

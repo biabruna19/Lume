@@ -100,7 +100,7 @@ export function CardPage() {
         ) : null}
       </LumeSurface>
       {st.status === 'vencida' ? (
-        <p role="alert" className="-mt-3 flex items-start gap-2 text-lume-body text-[var(--lume-coral)]">
+        <p role="alert" className="-mt-3 flex items-start gap-2 text-lume-body text-warning">
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> Venceu em {shortDay(st.dueOn)} e falta registrar o pagamento de {formatCents(st.remainingCents)}.
         </p>
       ) : null}

@@ -1,5 +1,41 @@
 # Progresso do LUME
 
+## Versão 2 (07/12/2026)
+
+### Implementado
+- **Temas novos**: Cereja (Paixão), Turquesa (Calma) e Grafite & Dourado (Elegância), nos modos
+  escuro e claro. O banco aceita os três (migração `20261209000000_versao2.sql`).
+- **Cores de estado**: sucesso (verde), atenção (âmbar) e informação (azul), com tons próprios
+  para o tema claro. Concluído e "Pronto" ficam em verde; atrasado, vencido e "prazo passou" em
+  âmbar; erros continuam em vermelho. O sino usa as mesmas cores.
+- **Início**: saiu o coração ao lado do nome.
+- **Orçamento do mês por categoria** (Finanças): limite por categoria, barra de quanto já foi gasto,
+  aviso "Perto do limite" (a partir de 80%) e "Passou do limite". O sino também avisa.
+- **Contas fixas e assinaturas** (Finanças): aluguel, streaming, salário… O lançamento aparece
+  sozinho no dia de cada mês (dia 31 cai no último dia dos meses curtos). Dá para encerrar (os
+  lançamentos já criados ficam) ou excluir. Um lançamento apagado à mão não volta, e dois
+  aparelhos não criam o mesmo lançamento duas vezes.
+- **Painel anual** (`/financas/ano`): entradas, saídas, resultado, quanto guardou, gráfico mês a
+  mês (entradas × saídas), categorias do ano e mês de mais gastos.
+- **Exportar meus dados** (Perfil): baixa um arquivo JSON com tudo o que o LUME guarda.
+- **Excluir conta** (Perfil → Sua conta): pede para digitar EXCLUIR. Apaga a conta e todos os
+  dados no servidor (Edge Function `delete-account`), desliga Google Agenda e bancos e limpa o
+  aparelho.
+- **Modo foco** (`/planner/foco`): Pomodoro de 25 ou 50 minutos, com pausas curtas, pausa longa a
+  cada 4 blocos e tarefa opcional. Continua certo se a tela apagar; mostra os blocos do dia.
+- **Atalhos do app** (segurar o ícone no Android ou no computador): Nova despesa, Nova entrada,
+  Planner, Agenda e Modo foco.
+
+### Resultados
+`tsc -b` ok (funções do Supabase conferidas com o TypeScript) · `oxlint` 0 avisos ·
+`vitest` 228/228 · `e2e` 106/106 (novo fluxo da versão 2; painel anual e foco na varredura de
+telas e de acessibilidade) · `test:db` 126/126 · `check:secrets` ok · `vite build` ok (app
+inicial 498 kB).
+
+### O que falta para valer no ar
+- Rodar no Supabase a migração `20261209000000_versao2.sql`.
+- Publicar a função `delete-account` (ver `07`, seção 8).
+
 ## Ajustes pós-publicação + Google Agenda (07/12/2026)
 
 ### Implementado

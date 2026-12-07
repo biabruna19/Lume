@@ -21,6 +21,10 @@
   --lume-text-3: var(--fg-3);
   --lume-link: #d48fe4; /* "Entrar" da abertura (medido na prancha; a abertura é sempre escura) */
   --lume-danger: #ff7a8a; /* mensagens de erro */
+  /* Estados (iguais em todos os temas, sempre com texto ou ícone junto) */
+  --lume-success: #4ade80; /* salvo, pago, concluído, meta atingida */
+  --lume-warning: #fbbf24; /* vence logo, atrasado, perto do limite */
+  --lume-info: #7cb4ff; /* avisos neutros */
 
   /* Superfícies (o preto domina; cartões só um tom acima) */
   --lume-surface: var(--surface);
@@ -79,6 +83,9 @@
 /* No tema claro, o verde-água das entradas fica escuro o bastante para ler (5,5:1). */
 :root[data-mode='light'] {
   --lume-chart-income: #0f766e;
+  --lume-success: #15803d;
+  --lume-warning: #a15c07;
+  --lume-info: #1d4ed8;
 }
 
 /* Logo no tema claro: o nome "LUME" fica preto (a estrela continua colorida).

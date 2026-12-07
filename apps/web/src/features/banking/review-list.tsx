@@ -56,7 +56,7 @@ export function ReviewList({ items, emptyText }: { items: ImportedTx[]; emptyTex
       ) : (
         <p className="flex items-center gap-2 text-lume-body text-fg-2"><Check className="size-4 text-accent-2" aria-hidden /> Tudo revisado.</p>
       )}
-      {done ? <p role="status" className="text-lume-body text-accent-2">{done}</p> : null}
+      {done ? <p role="status" className="text-lume-body text-success">{done}</p> : null}
 
       <ul className="space-y-2">
         {open.slice(0, shown).map((r) => (

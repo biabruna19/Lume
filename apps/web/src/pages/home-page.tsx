@@ -1,4 +1,4 @@
-import { ChartNoAxesColumnIncreasing, ChevronRight, Heart, Sparkles } from 'lucide-react'
+import { ChartNoAxesColumnIncreasing, ChevronRight, Sparkles } from 'lucide-react'
 import { lazy, Suspense, useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 
@@ -48,7 +48,6 @@ export function HomePage() {
         <div className="min-w-0">
           <h1 className="text-lume-title font-semibold tracking-[-0.01em]">
             Olá, {firstName}!
-            <Heart className="ml-1.5 inline size-5 -rotate-12 align-[-0.1em] fill-accent text-accent" aria-hidden />
           </h1>
         </div>
         <div className="flex shrink-0 items-center gap-1">

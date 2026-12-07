@@ -63,7 +63,7 @@ export function ProjectPage() {
                   <span>Projeto</span>
                   {period && !project.endsOn ? <span>{period}</span> : null}
                   {project.endsOn && !project.completedAt ? <span className={`inline-flex items-center gap-0.5 ${late ? 'font-medium text-[var(--lume-coral)]' : ''}`}><CalendarDays className="size-3" aria-hidden />{deadlineText(project.endsOn, today).replace('prazo', 'entrega')}</span> : null}
-                  {project.completedAt ? <span className="font-medium text-[var(--lume-chart-income)]">Concluído</span> : null}
+                  {project.completedAt ? <span className="font-medium text-success">Concluído</span> : null}
                   {project.archivedAt ? <span className="font-medium">Pausado</span> : null}
                 </p>
               </div>

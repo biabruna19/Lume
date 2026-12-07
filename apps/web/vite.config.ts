@@ -35,6 +35,14 @@ export default defineConfig({
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // atalhos ao segurar o ícone do app (Android e computador)
+        shortcuts: [
+          { name: 'Nova despesa', short_name: 'Despesa', url: '/?novo=despesa', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Nova entrada', short_name: 'Entrada', url: '/?novo=entrada', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Planner', url: '/planner', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Agenda', url: '/agenda', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Modo foco', short_name: 'Foco', url: '/planner/foco', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+        ],
       },
       workbox: {
         // Shell do app em cache: abre offline. Dados offline entram na Etapa 2.

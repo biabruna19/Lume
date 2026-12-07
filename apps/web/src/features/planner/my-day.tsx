@@ -34,7 +34,7 @@ export function MyDay({ title, style }: { title: ReactNode; style?: CSSPropertie
     <div className="space-y-2">
       {late ? (
         <Link to="/planner" className="flex items-center gap-1.5 px-1 text-lume-aux text-fg-2 hover:text-fg">
-          <AlertCircle className="size-4 text-[var(--lume-coral)]" aria-hidden />
+          <AlertCircle className="size-4 text-warning" aria-hidden />
           {late} {late === 1 ? 'tarefa atrasada' : 'tarefas atrasadas'}
         </Link>
       ) : null}

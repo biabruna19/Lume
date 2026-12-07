@@ -25,7 +25,7 @@ export function ActionCardView({ messageId, card, now }: { messageId: string; ca
         </div>
       ) : (
         <p role="status" className={`mt-2 flex items-center gap-1.5 text-lume-body ${card.status === 'error' ? 'text-[var(--lume-danger)]' : 'text-fg-2'}`}>
-          {card.status === 'done' ? <Check className="size-4 text-[var(--lume-chart-income)]" aria-hidden /> : null}
+          {card.status === 'done' ? <Check className="size-4 text-success" aria-hidden /> : null}
           {card.status === 'done' ? card.result : card.status === 'cancelled' ? 'Cancelado.' : card.result}
           {card.status === 'done' && card.url ? (
             <Link to={card.url} className="ml-auto inline-flex items-center text-accent-2 hover:text-fg">

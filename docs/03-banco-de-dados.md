@@ -227,3 +227,17 @@ do assistente, histórico de alterações).
     `calendar_events_sync_mark` grava o relógio do banco, o mesmo do `updated_at`, então
     `updated_at` maior quer dizer que mudou no LUME.
 
+
+## Versão 2 (migração `20261209000000_versao2.sql`)
+
+- `accent_theme` ganha `cereja`, `turquesa` e `grafiteDourado`.
+- `budgets`: limite mensal por categoria (`limit_cents` bigint, positivo). Sem índice único por
+  categoria, de propósito: dois aparelhos sem conexão podem criar o mesmo limite, e o app usa o
+  mais recente sem travar a sincronização. Exclusão lógica (`deleted_at`).
+- `recurring_transactions`: contas fixas e assinaturas (descrição, `amount_cents`, `type`
+  expense/income, categoria, conta ou cartão, `day` 1–31, início e fim). `generated_through`
+  (AAAA-MM) é o último mês já lançado. O lançamento de cada mês tem um id derivado da conta fixa
+  e do mês, então dois aparelhos não o duplicam (`transactions` é única por `client_id`).
+- As duas tabelas: RLS "dados próprios", nada para `anon`, `on delete cascade` com `auth.users`.
+- **Excluir conta**: a função `delete-account` apaga o usuário em `auth.users`; todas as tabelas
+  vão junto pelo `on delete cascade`.

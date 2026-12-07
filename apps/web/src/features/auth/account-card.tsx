@@ -6,6 +6,7 @@ import { LumeButton } from '@/components/visual/LumeButton'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { useCloudSync, type CloudSyncStatus } from '@/features/sync/use-cloud-sync'
 
+import { DeleteAccount } from './delete-account'
 import { useAuth } from './use-auth'
 
 const statusText: Record<CloudSyncStatus, string> = {
@@ -57,6 +58,7 @@ export function AccountCard() {
       <LumeButton variant="secondary" disabled={leaving} onClick={() => { setLeaving(true); void signOut() }}>
         <LogOut className="size-4" aria-hidden /> Sair da conta
       </LumeButton>
+      <DeleteAccount />
     </LumeSurface>
   )
 }

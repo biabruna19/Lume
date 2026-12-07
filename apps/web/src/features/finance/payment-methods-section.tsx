@@ -103,7 +103,7 @@ function CardRow({ card, txs, today, onOpen }: { card: CreditCard; txs: Transact
         Fecha {shortDay(s.current.closesOn)} · vence {shortDay(s.current.dueOn)}
       </span>
       {s.overdueCents ? (
-        <span className="mt-0.5 block pl-[3.375rem] text-lume-aux font-medium text-[var(--lume-coral)]">Fatura vencida sem pagamento: {formatCents(s.overdueCents)}</span>
+        <span className="mt-0.5 block pl-[3.375rem] text-lume-aux font-medium text-warning">Fatura vencida sem pagamento: {formatCents(s.overdueCents)}</span>
       ) : null}
       {s.closedUnpaidCents - s.overdueCents || s.futureCents ? (
         <span className="mt-0.5 block pl-[3.375rem] text-lume-aux text-fg-3">

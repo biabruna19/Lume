@@ -37,9 +37,9 @@ export function GoalCard({ goal, contributions, tasks, today }: { goal: Goal; co
             <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-lume-aux text-fg-3">
               <span>{goal.kind === 'financial' ? 'Financeira' : label}</span>
               {goal.targetOn && !goal.completedAt ? (
-                <span className={`inline-flex items-center gap-0.5 ${late ? 'font-medium text-[var(--lume-coral)]' : ''}`}><CalendarDays className="size-3" aria-hidden />{deadlineText(goal.targetOn, today)}</span>
+                <span className={`inline-flex items-center gap-0.5 ${late ? 'font-medium text-warning' : ''}`}><CalendarDays className="size-3" aria-hidden />{deadlineText(goal.targetOn, today)}</span>
               ) : null}
-              {goal.completedAt ? <span className="font-medium text-[var(--lume-chart-income)]">Concluída</span> : null}
+              {goal.completedAt ? <span className="font-medium text-success">Concluída</span> : null}
             </span>
           </span>
           <span className="text-lume-section font-semibold tabular-nums">{p.pct}%</span>
@@ -67,10 +67,10 @@ export function ProjectCard({ project, tasks, today }: { project: Project; tasks
             <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-lume-aux text-fg-3">
               <span>{p.total ? `${p.done} de ${p.total} ${p.total === 1 ? 'tarefa' : 'tarefas'}` : 'Sem tarefas'}</span>
               {project.endsOn && !project.completedAt ? (
-                <span className={`inline-flex items-center gap-0.5 ${late ? 'font-medium text-[var(--lume-coral)]' : ''}`}><CalendarDays className="size-3" aria-hidden />{deadlineText(project.endsOn, today).replace('prazo', 'entrega')}</span>
+                <span className={`inline-flex items-center gap-0.5 ${late ? 'font-medium text-warning' : ''}`}><CalendarDays className="size-3" aria-hidden />{deadlineText(project.endsOn, today).replace('prazo', 'entrega')}</span>
               ) : null}
               {project.budgetCents ? <span className="inline-flex items-center gap-0.5 tabular-nums"><Wallet className="size-3" aria-hidden />{formatCents(project.budgetCents)}</span> : null}
-              {project.completedAt ? <span className="font-medium text-[var(--lume-chart-income)]">Concluído</span> : null}
+              {project.completedAt ? <span className="font-medium text-success">Concluído</span> : null}
             </span>
           </span>
           <span className="text-lume-section font-semibold tabular-nums">{p.pct}%</span>

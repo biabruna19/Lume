@@ -1,4 +1,4 @@
-import { ChartNoAxesColumnIncreasing, ChevronRight, Landmark, ReceiptText } from 'lucide-react'
+import { CalendarRange, ChartNoAxesColumnIncreasing, ChevronRight, Landmark, ReceiptText } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 
@@ -7,6 +7,7 @@ import { PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { categoryInfo } from '@/features/finance/categories'
 import { PaymentMethodsSection } from '@/features/finance/payment-methods-section'
+import { BudgetsSection, RecurringSection } from '@/features/finance/plans-section'
 import { PeriodTabs } from '@/features/finance/period-tabs'
 import type { PeriodName } from '@/features/finance/periods'
 import { QuickEntry } from '@/features/finance/quick-entry'
@@ -80,6 +81,14 @@ export function FinancesPage() {
             </span>
             <ChevronRight className="size-4 text-fg-3" aria-hidden />
           </Link>
+          <Link to="/financas/ano" className="flex items-center gap-3 rounded-[var(--lume-radius-md)] border border-line bg-surface px-4 py-3 transition hover:border-line-strong">
+            <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-accent-2"><CalendarRange className="size-5" aria-hidden /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-lume-card font-medium">Painel anual</span>
+              <span className="block truncate text-lume-aux text-fg-3">Entradas, saídas e categorias do ano</span>
+            </span>
+            <ChevronRight className="size-4 text-fg-3" aria-hidden />
+          </Link>
           <Link to="/financas/bancos" className="flex items-center gap-3 rounded-[var(--lume-radius-md)] border border-line bg-surface px-4 py-3 transition hover:border-line-strong">
             <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-accent-2"><Landmark className="size-5" aria-hidden /></span>
             <span className="min-w-0 flex-1">
@@ -88,6 +97,8 @@ export function FinancesPage() {
             </span>
             <ChevronRight className="size-4 text-fg-3" aria-hidden />
           </Link>
+          <BudgetsSection today={today} />
+          <RecurringSection today={today} />
           <PaymentMethodsSection today={today} />
         </div>
 

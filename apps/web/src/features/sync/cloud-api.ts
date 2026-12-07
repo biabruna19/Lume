@@ -117,6 +117,21 @@ export type CloudGoal = {
   updated_at: string
 }
 export type CloudContribution = { id: string; goal_id: string; amount_cents: number; contributed_on: string; note: string; created_at: string; updated_at: string }
+export type CloudBudget = { id: string; category: string; limit_cents: number; created_at: string; updated_at: string }
+export type CloudRecurring = {
+  id: string
+  description: string
+  amount_cents: number
+  type: string
+  category: string
+  method_id: string | null
+  day: number
+  starts_on: string
+  ends_on: string | null
+  generated_through: string | null
+  created_at: string
+  updated_at: string
+}
 /** Tabelas da 2ª parte do Planner, da Agenda e das Metas, com a linha de cada uma. */
 export type PlannerRows = {
   habits: CloudHabit
@@ -128,10 +143,12 @@ export type PlannerRows = {
   projects: CloudProject
   goals: CloudGoal
   goal_contributions: CloudContribution
+  budgets: CloudBudget
+  recurring_transactions: CloudRecurring
 }
 export type PlannerTable = keyof PlannerRows
 /** Chave de cada tabela (o que identifica a linha ao criar ou atualizar). */
-export const PLANNER_KEYS: Record<PlannerTable, string> = { habits: 'id', habit_logs: 'habit_id,log_date', routines: 'id', routine_logs: 'routine_id,log_date', notes: 'id', calendar_events: 'id', projects: 'id', goals: 'id', goal_contributions: 'id' }
+export const PLANNER_KEYS: Record<PlannerTable, string> = { habits: 'id', habit_logs: 'habit_id,log_date', routines: 'id', routine_logs: 'routine_id,log_date', notes: 'id', calendar_events: 'id', projects: 'id', goals: 'id', goal_contributions: 'id', budgets: 'id', recurring_transactions: 'id' }
 const PLANNER_COLUMNS: Record<PlannerTable, string> = {
   habits: 'id, name, icon, color, schedule, target, unit, position, archived_at, created_at',
   habit_logs: 'habit_id, log_date, value',
@@ -142,9 +159,11 @@ const PLANNER_COLUMNS: Record<PlannerTable, string> = {
   projects: 'id, name, description, color, budget_cents, starts_on, ends_on, notes, completed_at, archived_at, created_at, updated_at',
   goals: 'id, project_id, name, description, kind, icon, color, target_cents, budget_cents, target_on, steps, notes, completed_at, archived_at, created_at, updated_at',
   goal_contributions: 'id, goal_id, amount_cents, contributed_on, note, created_at, updated_at',
+  budgets: 'id, category, limit_cents, created_at, updated_at',
+  recurring_transactions: 'id, description, amount_cents, type, category, method_id, day, starts_on, ends_on, generated_through, created_at, updated_at',
 }
-export type SoftDeleteTable = 'habits' | 'routines' | 'notes' | 'calendar_events' | 'projects' | 'goals' | 'goal_contributions'
-const SOFT_DELETE: PlannerTable[] = ['habits', 'routines', 'notes', 'calendar_events', 'projects', 'goals', 'goal_contributions']
+export type SoftDeleteTable = 'habits' | 'routines' | 'notes' | 'calendar_events' | 'projects' | 'goals' | 'goal_contributions' | 'budgets' | 'recurring_transactions'
+const SOFT_DELETE: PlannerTable[] = ['habits', 'routines', 'notes', 'calendar_events', 'projects', 'goals', 'goal_contributions', 'budgets', 'recurring_transactions']
 
 export type CloudPushSubscription = { endpoint: string; p256dh: string; auth: string; user_agent: string }
 export type CloudScheduled = { key: string; kind: string; title: string; body: string; url: string; scheduled_for: string }

@@ -5,6 +5,7 @@ import { useAuth } from '@/features/auth/use-auth'
 import { accountsStore } from '@/features/finance/accounts-store'
 import { categoryMemory } from '@/features/finance/category-memory'
 import { transactionsStore } from '@/features/finance/transactions-store'
+import { budgetsStore } from '@/features/finance/plans-store'
 import { contributionsStore, goalsStore, projectsStore } from '@/features/goals/goals-store'
 import { settingsStore } from '@/features/notifications/settings'
 import { habitLogs, habitsStore } from '@/features/planner/habits'
@@ -18,7 +19,7 @@ import type { CloudApi } from './cloud-api'
 import { CloudSyncContext, type CloudSyncStatus } from './use-cloud-sync'
 
 type Runner = typeof import('./sync-runner')
-const goalStores = { projects: projectsStore, goals: goalsStore, contributions: contributionsStore }
+const goalStores = { projects: projectsStore, goals: goalsStore, contributions: contributionsStore, budgets: budgetsStore }
 const plannerExtras = { habits: habitsStore, habitLogs, routines: routinesStore, routineLogs, notes: notesStore }
 
 /**
@@ -151,6 +152,16 @@ export function CloudSync({ children }: { children: ReactNode }) {
       timer = setTimeout(() => void runSync(), 600)
     }
     const unsubscribeGoals = Object.values(goalStores).map((x) => x.subscribe(onGoals))
+    // contas fixas: módulo baixado à parte (o app abre mais rápido)
+    let alive = true
+    let unsubscribeRecurring = () => {}
+    void import('@/features/finance/recurring-store').then(({ recurringStore }) => {
+      if (alive) unsubscribeRecurring = recurringStore.subscribe(() => {
+        if (!recurringStore.pending().length && !recurringStore.pendingDeletes().length) return
+        clearTimeout(timer)
+        timer = setTimeout(() => void runSync(), 600)
+      })
+    })
     // hábitos marcados também mudam os avisos do dia (já cobertos acima); aqui, as preferências
     const onSettings = () => {
       if (!settingsStore.dirty()) return
@@ -170,6 +181,8 @@ export function CloudSync({ children }: { children: ReactNode }) {
       unsubscribeExtras.forEach((u) => u())
       unsubscribeEvents()
       unsubscribeGoals.forEach((u) => u())
+      alive = false
+      unsubscribeRecurring()
       unsubscribeSettings()
       window.removeEventListener('online', onOnline)
     }

@@ -640,6 +640,40 @@ exception when check_violation then raise notice 'ok: evento do Google sempre te
 end $$;
 reset role;
 
+-- Versão 2: orçamentos por categoria e contas fixas
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+insert into public.budgets (user_id, category, limit_cents) values (auth.uid(), 'Alimentação', 80000);
+insert into public.recurring_transactions (user_id, description, amount_cents, type, category, day, starts_on) values (auth.uid(), 'Streaming', 3990, 'expense', 'Assinaturas', 10, '2026-12-01');
+select pg_temp.check((select count(*) from public.budgets) = 1 and (select count(*) from public.recurring_transactions) = 1, 'C cria orçamento e conta fixa');
+do $$ begin
+  insert into public.budgets (user_id, category, limit_cents) values (auth.uid(), 'Lazer', 0);
+  raise exception 'FALHOU: aceitou limite zero';
+exception when check_violation then raise notice 'ok: orçamento sempre positivo';
+end $$;
+do $$ begin
+  insert into public.recurring_transactions (user_id, description, amount_cents, type, category, day, starts_on) values (auth.uid(), 'x', 100, 'expense', 'Outros', 32, '2026-12-01');
+  raise exception 'FALHOU: aceitou dia 32';
+exception when check_violation then raise notice 'ok: dia da conta fixa entre 1 e 31';
+end $$;
+do $$ begin
+  update public.recurring_transactions set generated_through = '2026-13' where description = 'Streaming';
+  raise exception 'FALHOU: aceitou mês inválido';
+exception when check_violation then raise notice 'ok: mês gerado no formato AAAA-MM';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+select pg_temp.check((select count(*) from public.budgets) + (select count(*) from public.recurring_transactions) = 0, 'D não vê orçamentos nem contas fixas de C');
+update public.budgets set limit_cents = 1;
+delete from public.recurring_transactions;
+do $$ begin
+  insert into public.budgets (user_id, category, limit_cents) values ('00000000-0000-0000-0000-00000000000c', 'Lazer', 100);
+  raise exception 'FALHOU: criou orçamento para outra pessoa';
+exception when insufficient_privilege then raise notice 'ok: não cria orçamento para outra pessoa';
+end $$;
+reset role;
+select pg_temp.check((select limit_cents from public.budgets where category = 'Alimentação') = 80000 and (select count(*) from public.recurring_transactions) = 1, 'D não alterou orçamento nem apagou conta fixa de C');
+
 -- Varredura geral (vale para qualquer tabela nova): RLS ligado em todas as tabelas de
 -- public, visitante sem login (anon) sem nenhum acesso e funções privilegiadas fechadas.
 reset role;

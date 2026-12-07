@@ -32,7 +32,7 @@ export function RoutineCard({ routine, done, day, onEdit, defaultOpen = false }:
               <span>{p.complete ? 'Concluída' : `${p.done} de ${p.total} passos`}</span>
             </span>
           </span>
-          {p.complete ? <Check className="size-5 text-[var(--lume-chart-income)]" aria-label="Concluída" /> : null}
+          {p.complete ? <Check className="size-5 text-success" aria-label="Concluída" /> : null}
           <ChevronDown className={`size-4 shrink-0 text-fg-3 transition ${open ? 'rotate-180' : ''}`} aria-hidden />
         </button>
       </div>

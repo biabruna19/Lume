@@ -107,6 +107,36 @@
   --grad-from: var(--accent);
   --on-accent: #ffffff;
 }
+/* Cereja: vermelho profundo (Paixão) */
+:root[data-accent='cereja'] {
+  --accent: #d92d4f;
+  --accent-mid: #e8506c;
+  --accent-2: #ffa3b4;
+  --accent-3: #f0477d;
+  --accent-4: #ff8a5f;
+  --grad-from: var(--accent);
+  --on-accent: #ffffff;
+}
+/* Turquesa: azul-esverdeado (Calma) */
+:root[data-accent='turquesa'] {
+  --accent: #0e9aa7;
+  --accent-mid: #22b8c4;
+  --accent-2: #8ee6ec;
+  --accent-3: #3b82f6;
+  --accent-4: #7c6cf5;
+  --grad-from: var(--accent);
+  --on-accent: #ffffff;
+}
+/* Grafite & Dourado: neutro escuro com destaque dourado (Elegância) */
+:root[data-accent='grafiteDourado'] {
+  --accent: #c9a24a;
+  --accent-mid: #d9b765;
+  --accent-2: #ecd59c;
+  --accent-3: #9a7b3a;
+  --accent-4: #5f5a6b;
+  --grad-from: var(--accent);
+  --on-accent: #17151f;
+}
 /* Preto & Branco: destaque = contraste máximo do modo */
 :root[data-accent='pretoBranco'] {
   --accent: #ffffff;
@@ -121,6 +151,12 @@
 :root[data-mode='light'] {
   --lume-danger: #c42b4b;
   --accent-2: color-mix(in oklab, var(--accent) 80%, #000);
+}
+:root[data-mode='light'][data-accent='grafiteDourado'] {
+  --accent: #8a6a1f;
+  --accent-mid: #a5822f;
+  --accent-2: #6e5416;
+  --on-accent: #ffffff;
 }
 :root[data-mode='light'][data-accent='pretoBranco'] {
   --accent: #17151f;
@@ -141,6 +177,10 @@
   --color-fg: var(--fg);
   --color-fg-2: var(--fg-2);
   --color-fg-3: var(--fg-3);
+  --color-success: var(--lume-success);
+  --color-warning: var(--lume-warning);
+  --color-info: var(--lume-info);
+  --color-danger: var(--lume-danger);
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
   --color-accent-3: var(--accent-3);

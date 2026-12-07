@@ -167,7 +167,7 @@ export function GoogleCalendarCard() {
         </span>
       </button>
       {message || error ? (
-        <p role={error ? 'alert' : 'status'} className={`text-lume-aux ${error ? 'text-[var(--lume-danger)]' : 'text-accent-2'}`}>{error ?? message}</p>
+        <p role={error ? 'alert' : 'status'} className={`text-lume-aux ${error ? 'text-danger' : 'text-success'}`}>{error ?? message}</p>
       ) : null}
 
       <Sheet open={open} onClose={() => setOpen(false)} title="Google Agenda">

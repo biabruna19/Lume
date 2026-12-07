@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { eventsStore } from '@/features/agenda/events-store'
 import { accountsStore } from '@/features/finance/accounts-store'
 import { parseEntry } from '@/features/finance/parse-entry'
+import { budgetsStore } from '@/features/finance/plans-store'
 import { transactionsStore } from '@/features/finance/transactions-store'
 import { goalsStore } from '@/features/goals/goals-store'
 import { habitLogs, habitsStore } from '@/features/planner/habits'
@@ -21,6 +22,7 @@ const keys = (list: { key: string }[]) => list.map((x) => x.key)
 
 beforeEach(() => {
   localStorage.clear()
+  budgetsStore.reset()
   eventsStore.reset()
   tasksStore.reset()
   transactionsStore.reset()
@@ -93,6 +95,13 @@ describe('central de avisos', () => {
     expect(buildAlerts(currentSources(), limit(100000), now).find((x) => x.kind === 'spending')).toMatchObject({ level: 'warning' })
     expect(buildAlerts(currentSources(), limit(80000), now).find((x) => x.kind === 'spending')).toMatchObject({ level: 'danger' })
     expect(buildAlerts(currentSources(), limit(200000), now).some((x) => x.kind === 'spending')).toBe(false)
+
+    // orçamento por categoria: perto do limite (80%) e estourado
+    const cat = transactionsStore.list()[0].category
+    budgetsStore.set(cat, 100000)
+    expect(buildAlerts(currentSources(), limit(0), now).find((x) => x.key.startsWith('budget:'))).toMatchObject({ level: 'warning', title: `${cat}: perto do limite` })
+    budgetsStore.set(cat, 50000)
+    expect(buildAlerts(currentSources(), limit(0), now).find((x) => x.key.startsWith('budget:'))).toMatchObject({ level: 'danger' })
   })
 })
 

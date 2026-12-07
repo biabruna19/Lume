@@ -11,7 +11,7 @@ export function AccentPicker() {
       {accentNames.map((name) => {
         const t = accentThemes[name]
         const selected = preferences.accent === name
-        const darkCheck = name === 'pretoBranco' || name === 'amarelo'
+        const darkCheck = name === 'pretoBranco' || name === 'amarelo' || name === 'grafiteDourado'
         return (
           <button
             key={name}

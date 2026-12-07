@@ -148,6 +148,15 @@ LUME e o que mudou no LUME (criado, editado ou excluído) vai para o Google; se 
 vale a mudança mais recente. A Agenda sincroniza sozinha ao abrir (se passou mais de 10 minutos).
 **Desconectar** revoga a autorização e tira do LUME os eventos que vieram do Google.
 
+## 8. Versão 2 (orçamentos, contas fixas, temas novos e excluir conta)
+
+1. **Banco**: rode no SQL Editor a migração `supabase/migrations/20261209000000_versao2.sql`.
+   Ela cria `budgets` e `recurring_transactions` (com RLS) e adiciona os temas novos.
+2. **Excluir conta**: publique a função com `supabase functions deploy delete-account`
+   (aqui **sem** `--no-verify-jwt`: só quem está logado chama). Ela usa os segredos que o
+   Supabase já tem; se a Pluggy estiver configurada, também apaga as conexões de banco lá.
+3. **Testar**: Perfil → Sua conta → **Excluir conta** com uma conta de teste.
+
 ## Como funciona
 
 | Situação | O que acontece |

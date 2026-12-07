@@ -41,7 +41,7 @@ export function TaskItem({ task, lists, today, showDate = false, onOpen, handle 
   const subDone = task.subtasks.filter((s) => s.done).length
   const late = !task.completedAt && task.dueOn !== null && task.dueOn < today
   const meta = [
-    showDate && task.dueOn ? <span key="d" className={late ? 'font-medium text-[var(--lume-coral)]' : ''}>{shortDay(task.dueOn, today)}</span> : null,
+    showDate && task.dueOn ? <span key="d" className={late ? 'font-medium text-warning' : ''}>{shortDay(task.dueOn, today)}</span> : null,
     task.dueTime ? <span key="t" className="tabular-nums">{task.dueTime}</span> : null,
     list ? <span key="l" className="inline-flex min-w-0 items-center gap-1"><ListDot color={list.color} /><span className="truncate">{list.name}</span></span> : null,
     task.subtasks.length ? <span key="s" className="inline-flex items-center gap-0.5"><ListChecks className="size-3" aria-hidden />{subDone}/{task.subtasks.length}<span className="sr-only"> subtarefas</span></span> : null,

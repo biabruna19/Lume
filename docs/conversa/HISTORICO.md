@@ -255,3 +255,11 @@ Beatriz Oliveira", linhas do rodapé ao rolar, Início só com o que existe, men
 utilidade e ligação de mão dupla com o Google Agenda. Também foram pedidas sugestões de cores e do
 que falta para a versão 2.
 
+
+## 29. Versão 2
+
+Pedido: aplicar os temas sugeridos menos o Lavanda (ficaram Cereja, Turquesa e Grafite & Dourado),
+aplicar as cores de sucesso, tirar o coração ao lado do nome no Início, fazer tudo da versão 2 que
+não dependia da Beatriz e listar o que depende dela para a versão 3. Feito: temas, cores de estado,
+orçamento por categoria, contas fixas automáticas, painel anual, exportar dados, excluir conta,
+modo foco (Pomodoro) e atalhos do app.

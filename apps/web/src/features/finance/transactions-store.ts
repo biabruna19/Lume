@@ -198,6 +198,12 @@ export const transactionsStore = {
       occurredAt: occurredAtFor(date, now),
     })
   },
+  /** Lançamentos já montados (contas fixas). Ids repetidos são ignorados. */
+  addMany(items: Transaction[]) {
+    const ids = new Set(getSnapshot().map((t) => t.id))
+    const fresh = items.filter((t) => !ids.has(t.id) && Number.isSafeInteger(t.amountCents) && t.amountCents > 0)
+    if (fresh.length) write([...fresh, ...getSnapshot()].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt) || b.createdAt.localeCompare(a.createdAt)))
+  },
   /** Vários lançamentos de uma vez (importação revisada). Pula chaves que já existem. */
   addImported(inputs: (Omit<Transaction, 'id' | 'createdAt' | 'importKey' | 'imported'> & { importKey: string })[]): Transaction[] {
     const taken = new Set(getSnapshot().flatMap((t) => (t.importKey ? [t.importKey] : [])))

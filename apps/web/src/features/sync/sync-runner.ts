@@ -3,6 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { eventsStore } from '@/features/agenda/events-store'
 import { accountsStore } from '@/features/finance/accounts-store'
 import { categoryMemory } from '@/features/finance/category-memory'
+import { budgetsStore } from '@/features/finance/plans-store'
+import { recurringStore } from '@/features/finance/recurring-store'
 import { transactionsStore } from '@/features/finance/transactions-store'
 import { contributionsStore, goalsStore, projectsStore } from '@/features/goals/goals-store'
 import { settingsStore } from '@/features/notifications/settings'
@@ -15,6 +17,7 @@ import { syncAgenda } from './agenda-sync'
 import { supabaseCloudApi, type CloudApi } from './cloud-api'
 import { syncGoals } from './goals-sync'
 import { syncNotificationSettings, syncSchedule } from './notifications-sync'
+import { syncPlans } from './plans-sync'
 import { syncPlanner, syncPlannerExtras } from './planner-sync'
 import { reportsSent } from './reports-sent'
 import { finishPaymentMethods, pushPaymentMethods, syncCategoryRules, syncMonthlyReports, syncTransactions } from './sync-engine'
@@ -35,6 +38,9 @@ export async function syncAll(api: CloudApi) {
   await syncTransactions(api, transactionsStore, accountsStore)
   await finishPaymentMethods(api, accountsStore)
   await syncCategoryRules(api, categoryMemory)
+  // contas fixas: com a lista do banco em mãos, cria os lançamentos do mês que faltam
+  await syncPlans(api, { budgets: budgetsStore, recurring: recurringStore })
+  recurringStore.generate()
   // metas e projetos antes das tarefas (que apontam para eles)
   await syncGoals(api, goalStores)
   await syncPlanner(api, { tasks: tasksStore, lists: listsStore })

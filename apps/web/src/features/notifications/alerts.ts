@@ -1,4 +1,5 @@
 import { agendaByDay } from '@/features/agenda/agenda-items'
+import { budgetsByCategory, budgetStatus, spentByCategory } from '@/features/finance/plans-store'
 import { spendingByCategory } from '@/features/finance/selectors'
 import { addDays, daysBetween, dayOf, dayRange, toDate, weekday, weekStart } from '@/features/planner/days'
 import { shortDay } from '@/features/planner/parse-task'
@@ -69,6 +70,15 @@ export function buildAlerts(src: NotifySources, s: NotificationSettings, now: Da
       const pct = Math.floor((spent * 100) / limit)
       if (pct >= 100) out.push({ key: `spend:${monthKey(now)}:100`, kind: 'spending', level: 'danger', title: 'Limite do mês ultrapassado', body: `Gastos de ${formatCents(spent)} para um limite de ${formatCents(limit)}.`, url: '/financas' })
       else if (pct >= 80) out.push({ key: `spend:${monthKey(now)}:80`, kind: 'spending', level: 'warning', title: `Você usou ${pct}% do limite do mês`, body: `Restam ${formatCents(limit - spent)} até ${formatCents(limit)}.`, url: '/financas' })
+    }
+    if (src.budgets?.length) {
+      const spentBy = spentByCategory(src.txs, monthKey(now))
+      for (const b of budgetsByCategory(src.budgets).values()) {
+        const used = spentBy.get(b.category) ?? 0
+        const st = budgetStatus(used, b.limitCents)
+        if (st === 'over') out.push({ key: `budget:${b.category}:${monthKey(now)}:100`, kind: 'spending', level: 'danger', title: `${b.category}: orçamento estourado`, body: `${formatCents(used)} gastos para um limite de ${formatCents(b.limitCents)}.`, url: '/financas' })
+        else if (st === 'near') out.push({ key: `budget:${b.category}:${monthKey(now)}:80`, kind: 'spending', level: 'warning', title: `${b.category}: perto do limite`, body: `Restam ${formatCents(b.limitCents - used)} de ${formatCents(b.limitCents)}.`, url: '/financas' })
+      }
     }
     for (const u of cardUsage(src, now))
       if (u.pct >= s.spending.cardPct)

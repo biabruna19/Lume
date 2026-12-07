@@ -46,8 +46,8 @@ export function AgendaItemRow({ item, today, showDay = false }: { item: AgendaIt
     item.part ? <span key="p">Dia {item.part.n} de {item.part.of}</span> : null,
     item.location ? <span key="l" className="inline-flex min-w-0 items-center gap-0.5"><MapPin className="size-3 shrink-0" aria-hidden /><span className="truncate">{item.location}</span></span> : null,
     item.repeats ? <span key="r" className="inline-flex items-center"><Repeat className="size-3" aria-hidden /><span className="sr-only">Repete</span></span> : null,
-    item.overdue ? <span key="o" className="font-medium text-[var(--lume-coral)]">Vencida</span> : null,
-    item.done && item.source !== 'task' ? <span key="ok" className="font-medium text-[var(--lume-chart-income)]">{item.source === 'goal' ? 'Concluída' : item.source === 'project' ? 'Concluído' : 'Paga'}</span> : null,
+    item.overdue ? <span key="o" className="font-medium text-warning">Vencida</span> : null,
+    item.done && item.source !== 'task' ? <span key="ok" className="font-medium text-success">{item.source === 'goal' ? 'Concluída' : item.source === 'project' ? 'Concluído' : 'Paga'}</span> : null,
   ].filter(Boolean)
 
   const body = (

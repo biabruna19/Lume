@@ -170,3 +170,47 @@ test('dados continuam depois de fechar e abrir (persistência offline)', async (
   await expect(again.getByText('Uber').first()).toBeVisible()
   await again.close()
 })
+
+test('versão 2: orçamento, conta fixa, painel anual, atalho e modo foco', async ({ page }) => {
+  await start(page, { path: '/financas' })
+  // orçamento de Alimentação e um gasto que passa de 80%
+  await page.getByRole('button', { name: 'Adicionar orçamento' }).click()
+  await page.getByRole('combobox', { name: 'Categoria' }).last().selectOption('Alimentação')
+  await page.getByLabel('Limite por mês (R$)').fill('100')
+  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByPlaceholder(/Mc Donalds/).first().fill('Mercado 90')
+  await page.getByPlaceholder(/Mc Donalds/).first().press('Enter')
+  await expect(page.getByText(/Perto do limite/)).toBeVisible()
+
+  // conta fixa com vencimento hoje: o lançamento do mês aparece sozinho
+  const day = String(new Date().getDate())
+  await page.getByRole('button', { name: 'Adicionar conta fixa' }).click()
+  await page.getByLabel('Nome').fill('Streaming')
+  await page.getByLabel('Valor (R$)').fill('39,90')
+  await page.getByLabel('Dia do mês').fill(day)
+  await expect(page.getByText(/Primeiro lançamento: .*\(hoje\)/)).toBeVisible()
+  await page.getByRole('button', { name: 'Salvar' }).click()
+  await expect(page.getByText(`Todo dia ${day}`)).toBeVisible()
+  const txs = await stored<{ description: string; amountCents: number }[]>(page, 'lume.transactions.v1')
+  expect(txs.filter((t) => t.description === 'Streaming')).toEqual([expect.objectContaining({ amountCents: 3990 })])
+
+  // painel anual
+  await page.getByRole('link', { name: /Painel anual/ }).click()
+  await expect(page.getByRole('heading', { name: 'Painel anual' })).toBeVisible()
+  await expect(page.getByText('Onde foi o dinheiro')).toBeVisible()
+
+  // atalho do app abre o lançamento
+  await page.goto('/?novo=despesa')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page).toHaveURL(/\/$/)
+
+  // modo foco: começa, pausa e guarda o tempo
+  await page.goto('/planner/foco')
+  await expect(page.getByRole('timer')).toHaveText('25:00')
+  await page.getByRole('button', { name: 'Começar o bloco', exact: true }).click()
+  await page.waitForTimeout(1500)
+  await page.getByRole('button', { name: 'Pausar o bloco' }).click()
+  await expect(page.getByRole('timer')).toHaveText(/24:5\d/)
+  await page.reload()
+  await expect(page.getByRole('timer')).toHaveText(/24:5\d/)
+})
