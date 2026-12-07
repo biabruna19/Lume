@@ -68,7 +68,6 @@ export function AssistantPage() {
     <div className="flex min-h-[calc(100dvh-9rem)] flex-col lg:min-h-[calc(100dvh-4rem)]">
       <PageHeader
         title="Assistente"
-        subtitle="Pergunte sobre seu dinheiro, sua agenda e suas tarefas."
         action={
           messages.length ? (
             <button type="button" onClick={() => chatStore.clear()} className="-mr-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-lume-body text-fg-2 hover:bg-surface-2 hover:text-fg">

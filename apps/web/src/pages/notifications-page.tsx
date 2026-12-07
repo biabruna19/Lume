@@ -26,7 +26,7 @@ export function NotificationsPage() {
       <Link to="/perfil" className="-ml-2 inline-flex min-h-10 items-center gap-0.5 rounded-full px-2 text-lume-body font-medium text-fg-2 hover:text-fg">
         <ChevronLeft className="size-5" aria-hidden /> Perfil
       </Link>
-      <PageHeader title="Notificações" subtitle="Escolha o que avisar e com quanta antecedência." />
+      <PageHeader title="Notificações" />
 
       <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
         <div className="space-y-4">

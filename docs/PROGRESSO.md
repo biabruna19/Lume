@@ -1,5 +1,45 @@
 # Progresso do LUME
 
+## Ajustes pós-publicação + Google Agenda (07/12/2026)
+
+### Implementado
+- **Publicação**: o app está no ar na Vercel, ligado ao Supabase. Um erro impedia o cadastro e o
+  login: a URL do Supabase foi copiada com `/rest/v1/` no fim. Agora o app aceita a URL com ou sem
+  esse final, e o erro de login mostra a causa (ou o código, quando é desconhecida).
+- **Logo**: no tema claro, o nome "LUME" fica preto e a estrela continua colorida. A abertura tem
+  fundo sempre escuro e mantém o nome claro.
+- **Onda parada**: a onda da abertura no computador e a onda de fundo das telas não se mexem mais.
+  A barra inferior agora é sólida e o fundo fica numa camada própria, o que acaba com as linhas
+  "piscando" ao rolar.
+- **Crédito**: "Desenvolvido por Beatriz Oliveira", em letra pequena, no rodapé do Perfil e na
+  barra lateral do computador.
+- **Início só com o que existe**: Meu Dia, Próximos compromissos, Metas e Dicas só aparecem quando
+  têm conteúdo. Saíram os convites ("Nova meta", "Novo compromisso", "Nova tarefa para hoje"), a
+  frase "Que tal organizar seu dia?", a dica fixa do lançamento rápido e o atalho de pergunta ao
+  assistente. Também saíram os subtítulos decorativos das telas (Finanças, Fechamento, Agenda,
+  Metas, Bancos, Notificações, Assistente).
+- **Google Agenda (mão dupla)**: cartão na Agenda para **Conectar**, **Sincronizar agora** e
+  **Desconectar**.
+  - O que muda no Google entra no LUME; o que é criado, editado ou excluído no LUME vai para o
+    Google. Se mudou dos dois lados, vale a mudança mais recente.
+  - A Agenda sincroniza sozinha ao abrir, se passou mais de 10 minutos.
+  - Edge Function `google-calendar`: autorização OAuth do Google com proteção anti-CSRF; o token
+    fica só no servidor. Usa a agenda principal e converte fusos, dia inteiro e repetição.
+  - Migração `20261208000000_google_agenda.sql`.
+
+### Resultados
+`tsc -b` ok (e a função do Google conferida com o TypeScript) · `oxlint` 0 avisos ·
+`vitest` 210/210 (13 novos da conversão Google ↔ LUME) · `e2e` 96/96 · `test:db` 119/119 ·
+`vite build` ok (app inicial 495 kB).
+
+### Limitações
+- O Google Agenda **não foi testado com o Google de verdade** (precisa das chaves no Supabase; ver
+  `07`, seção 7).
+- Só a agenda principal do Google.
+- Exceções de eventos que repetem (uma ocorrência alterada ou excluída no Google) não entram.
+- Regras de repetição que o LUME não entende entram como evento único.
+- Enquanto o app do Google estiver em "Teste", só os usuários de teste conseguem conectar.
+
 ## Etapa 12: Testes finais ✅ (06/12/2026)
 
 ### Implementado

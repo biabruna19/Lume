@@ -29,7 +29,7 @@ export function SideNav({ onQuickAdd }: { onQuickAdd: () => void }) {
           </NavLink>
         ))}
       </nav>
-      <p className="mt-auto px-3 text-lume-aux text-fg-3">LUME {__APP_VERSION__}</p>
+      <p className="mt-auto px-3 text-lume-aux text-fg-3">LUME {__APP_VERSION__} · Desenvolvido por Beatriz Oliveira</p>
     </aside>
   )
 }

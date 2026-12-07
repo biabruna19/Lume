@@ -247,3 +247,11 @@ as falhas encontradas (contraste, nomes acessíveis, calendário, cabeçalho do 
 foram corrigidas. Segurança: RLS verificado em todas as tabelas, verificação de segredos no build,
 CSP nos cabeçalhos. Tudo no CI. Mapa do checklist em `docs/08-testes.md`.
 
+## 28. Publicação, ajustes visuais e Google Agenda
+
+App publicado na Vercel com Supabase; corrigido o cadastro (URL do Supabase com `/rest/v1/`).
+Pedidos: nome LUME preto no tema claro, onda parada no computador, crédito "Desenvolvido por
+Beatriz Oliveira", linhas do rodapé ao rolar, Início só com o que existe, menos textos sem
+utilidade e ligação de mão dupla com o Google Agenda. Também foram pedidas sugestões de cores e do
+que falta para a versão 2.
+

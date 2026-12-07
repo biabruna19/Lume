@@ -615,6 +615,31 @@ delete from public.bank_connections where id = '00000000-0000-0000-0000-00000000
 select pg_temp.check((select count(*) from public.bank_transactions) = 0 and (select count(*) from public.bank_accounts) = 0, 'revogar a conexão apaga contas e movimentações do banco');
 select pg_temp.check((select count(*) from public.transactions where import_key = 'pluggy:tx-1' and deleted_at is null) = 1, 'lançamentos já importados continuam depois de revogar');
 
+-- Google Agenda: autorização só no servidor; marca de sincronização com o relógio do banco
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+insert into public.google_calendar_links (user_id, refresh_token, status) values ('00000000-0000-0000-0000-00000000000d', 'segredo', 'active');
+set role authenticated;
+do $$ begin
+  perform * from public.google_calendar_links;
+  raise exception 'FALHOU: app leu o token do Google';
+exception when insufficient_privilege then raise notice 'ok: o app não lê o token do Google';
+end $$;
+do $$ begin
+  insert into public.google_calendar_links (user_id, refresh_token) values (auth.uid(), 'x');
+  raise exception 'FALHOU: app gravou autorização do Google';
+exception when insufficient_privilege then raise notice 'ok: só o servidor grava a autorização do Google';
+end $$;
+insert into public.calendar_events (user_id, title, kind, starts_on, ends_on) values (auth.uid(), 'Feito no LUME', 'appointment', '2026-12-20', '2026-12-20');
+update public.calendar_events set external_event_id = 'g-1', external_synced_at = '2000-01-01' where title = 'Feito no LUME';
+select pg_temp.check((select external_synced_at = updated_at from public.calendar_events where title = 'Feito no LUME'), 'marca de sincronização usa o relógio do banco');
+do $$ begin
+  insert into public.calendar_events (user_id, title, kind, starts_on, ends_on, source) values (auth.uid(), 'x', 'appointment', '2026-12-20', '2026-12-20', 'google');
+  raise exception 'FALHOU: evento do Google sem id do Google';
+exception when check_violation then raise notice 'ok: evento do Google sempre tem o id de lá';
+end $$;
+reset role;
+
 -- Varredura geral (vale para qualquer tabela nova): RLS ligado em todas as tabelas de
 -- public, visitante sem login (anon) sem nenhum acesso e funções privilegiadas fechadas.
 reset role;

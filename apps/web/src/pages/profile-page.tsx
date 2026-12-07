@@ -72,7 +72,7 @@ export function ProfilePage() {
 
       <footer className="flex flex-col items-center gap-2 pt-4 text-lume-aux text-fg-3">
         <LumeLogo size="sm" layout="inline" />
-        <p>Versão {__APP_VERSION__}</p>
+        <p>Versão {__APP_VERSION__} · Desenvolvido por Beatriz Oliveira</p>
       </footer>
     </div>
   )

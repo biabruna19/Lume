@@ -32,7 +32,7 @@ export function GoalsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Metas" subtitle="Planeje seus sonhos e acompanhe o progresso."
+      <PageHeader title="Metas"
         action={
           <button type="button" onClick={() => (tab === 'metas' ? openNewGoal() : openNewProject())}
             className="lume-grad-button inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full px-4 text-lume-body font-medium text-white shadow-[var(--lume-shadow-glow)]">

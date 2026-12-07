@@ -36,6 +36,7 @@ Todo teste E2E falha se aparecer erro de JavaScript ou erro no console.
 | **Prevenção de duplicidade** | E2E `extrato OFX reimportado não duplica` e `sugere conciliar em vez de duplicar`; `banking.test.ts`; banco: `import_key` único por pessoa (`test:db`); sync: a mesma movimentação em dois aparelhos fica uma só |
 | **Tarefas e compromissos** | E2E `tarefas e compromissos` (criar, concluir, aparecer no Início); `planner.test.ts`, `planner2.test.ts`, `agenda.test.ts` e `app.test.tsx` |
 | **Notificações** | E2E `notificações` (sino com tarefa atrasada, preferências salvas após recarregar); `notifications.test.ts` (o que avisar e quando); Web Push real depende das chaves VAPID |
+| **Google Agenda** | `google-calendar.test.ts` (fuso, dia inteiro, repetição, ida e volta, quem vale quando muda dos dois lados); banco: token só no servidor |
 | **Sincronização** | `sync-engine.test.ts` (fila offline, conflitos, exclusões, chaves de importação); E2E `persistência offline`; RLS no banco |
 | **Temas** | E2E `tema` (Claro vale na hora e depois de recarregar); varredura de telas em **escuro e claro** |
 | **Responsividade** | E2E `telas`: 17 rotas no celular e no computador sem rolagem lateral, mais todas as rotas em 360 px e 768 px |
@@ -44,7 +45,7 @@ Todo teste E2E falha se aparecer erro de JavaScript ou erro no console.
 
 ## Segurança
 
-- **Banco (`test:db`, 115 verificações)**: cada pessoa só vê e altera o que é dela, em todas as
+- **Banco (`test:db`, 119 verificações)**: cada pessoa só vê e altera o que é dela, em todas as
   tabelas; tabelas escritas só pelo servidor (bancos, avisos, cota do assistente) não aceitam
   gravação do app. Varredura geral que vale para qualquer tabela nova: **RLS ligado em todas as
   tabelas**, **visitante sem login sem nenhum acesso** (o teste simula as permissões padrão do

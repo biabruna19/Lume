@@ -33,6 +33,8 @@ export type CalendarEvent = {
   createdAt: string
   updatedAt: string
   synced?: boolean
+  /** Veio do Google Agenda (editar aqui também muda lá). */
+  fromGoogle?: boolean
 }
 
 export const EVENT_LIMITS = { title: 120, location: 120, notes: 2000, doneDates: 500, amountCents: 100_000_000_000 }
@@ -67,7 +69,7 @@ const order = (a: CalendarEvent, b: CalendarEvent) =>
 
 const events = localCollection<CalendarEvent>('lume.events.v1', sanitize, order)
 
-export type EventInput = Partial<Omit<CalendarEvent, 'id' | 'createdAt' | 'updatedAt' | 'synced'>> & { title: string; startsOn: Day }
+export type EventInput = Partial<Omit<CalendarEvent, 'id' | 'createdAt' | 'updatedAt' | 'synced' | 'fromGoogle'>> & { title: string; startsOn: Day }
 
 function build(e: CalendarEvent): CalendarEvent {
   const out: CalendarEvent = {

@@ -48,7 +48,7 @@ export function FinancesPage() {
 
   return (
     <div className="space-y-6 pt-5 lg:pt-2">
-      <PageHeader title="Finanças" subtitle="Seus gastos, contas e cartões em um só lugar." />
+      <PageHeader title="Finanças" />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
         <div className="min-w-0 space-y-5">

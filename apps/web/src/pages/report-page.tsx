@@ -33,7 +33,7 @@ export function ReportPage() {
 
   return (
     <div className="space-y-6 pt-5 lg:pt-2">
-      <PageHeader title="Fechamento do mês" subtitle="Entradas, despesas e para onde foi o seu dinheiro." />
+      <PageHeader title="Fechamento do mês" />
 
       <div className="lume-no-print flex items-center justify-between gap-2 rounded-full border border-line bg-surface p-1">
         <button type="button" onClick={() => go(shiftMonth(month, -1))} aria-label="Mês anterior" className="grid size-10 place-items-center rounded-full text-fg-2 hover:bg-surface-2">

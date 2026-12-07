@@ -20,7 +20,7 @@ export function BanksPage() {
       <Link to="/financas" className="-mb-3 inline-flex min-h-10 items-center gap-1 pt-3 text-lume-body text-fg-2 hover:text-fg lg:pt-0">
         <ChevronLeft className="size-4" aria-hidden /> Finanças
       </Link>
-      <PageHeader title="Bancos e importação" subtitle="Traga as movimentações do banco sem digitar e confira com o que você lançou." />
+      <PageHeader title="Bancos e importação" />
 
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
         <section className="min-w-0 space-y-3">

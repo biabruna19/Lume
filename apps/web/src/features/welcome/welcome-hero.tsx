@@ -34,7 +34,7 @@ export function WelcomeHero({ onStart, onLogin }: { onStart: () => void; onLogin
   const toggle = () => (onLogin ? onLogin() : setLoginNotice((v) => !v))
 
   return (
-    <section className="relative isolate min-h-[100svh] select-none overflow-hidden font-sans text-white" aria-label="Abertura">
+    <section className="lume-on-dark relative isolate min-h-[100svh] select-none overflow-hidden font-sans text-white" aria-label="Abertura">
       <LumeBackground variant="hero" />
 
       {/* retrato: celular e tablet em pé */}

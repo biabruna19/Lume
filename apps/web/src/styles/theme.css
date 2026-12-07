@@ -80,3 +80,12 @@
 :root[data-mode='light'] {
   --lume-chart-income: #0f766e;
 }
+
+/* Logo no tema claro: o nome "LUME" fica preto (a estrela continua colorida).
+   A abertura tem fundo sempre escuro e volta para o nome claro (`.lume-on-dark`). */
+:root[data-mode='light'] {
+  --lume-grad-text-mark: linear-gradient(180deg, #2a2233, #0d0a12);
+}
+:root[data-mode='light'] .lume-on-dark {
+  --lume-grad-text-mark: linear-gradient(180deg, #f6f2fa, #cfc3de);
+}

@@ -36,7 +36,7 @@ export function LumeBackground({ variant = 'hero', fixed = false, children }: { 
   }, [])
 
   return (
-    <div ref={ref} aria-hidden className={`pointer-events-none ${fixed ? 'fixed' : 'absolute'} inset-0 -z-0 overflow-hidden ${variant === 'hero' ? 'bg-[var(--lume-black-deep)]' : 'bg-[var(--lume-black)]'}`}>
+    <div ref={ref} aria-hidden className={`pointer-events-none ${fixed ? 'fixed [transform:translateZ(0)]' : 'absolute'} inset-0 -z-0 overflow-hidden ${variant === 'hero' ? 'bg-[var(--lume-black-deep)]' : 'bg-[var(--lume-black)]'}`}>
       {variant === 'hero' ? (
         <>
           {/* retrato (celular, tablet em pé) */}
@@ -46,15 +46,15 @@ export function LumeBackground({ variant = 'hero', fixed = false, children }: { 
           </div>
           {/* paisagem (computador, tablet deitado) */}
           <div className="portrait:hidden">
-            <LumeGlow color="purple" intensity={0.25} className="-left-[10%] top-[5%] h-[70%] w-[35%]" />
-            <LumeGlow color="magenta" intensity={0.12} className="left-[25%] bottom-[-10%] h-[45%] w-[45%]" style={{ animationDelay: '-5s' }} />
-            <LumeWaves scene="landscape" className="absolute inset-0 size-full" />
+            <LumeGlow color="purple" intensity={0.25} still className="-left-[10%] top-[5%] h-[70%] w-[35%]" />
+            <LumeGlow color="magenta" intensity={0.12} still className="left-[25%] bottom-[-10%] h-[45%] w-[45%]" />
+            <LumeWaves scene="landscape" still className="absolute inset-0 size-full" />
           </div>
         </>
       ) : (
         <>
-          <LumeGlow color="violet" intensity={0.1} className="-right-1/3 -top-[15%] h-[45%] w-[90%]" />
-          <LumeWaves scene="ambient" className="absolute inset-x-0 bottom-0 h-[min(38%,26rem)] w-full" />
+          <LumeGlow color="violet" intensity={0.1} still className="-right-1/3 -top-[15%] h-[45%] w-[90%]" />
+          <LumeWaves scene="ambient" still className="absolute inset-x-0 bottom-0 h-[min(38%,26rem)] w-full" />
         </>
       )}
       {children}

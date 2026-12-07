@@ -25,9 +25,8 @@ const Suggestions = lazy(() => import('@/features/assistant/home-suggestions').t
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties
 
 /**
- * Início (prancha): saudação, saldo, lançamento rápido, atalhos, Meu Dia,
- * compromissos, metas, sugestões e últimas transações. Tudo vem de dados reais;
- * o que ainda não existe mostra estado vazio com a etapa em que chega.
+ * Início: saudação, saldo, lançamento rápido, atalhos e, só quando existem, Meu Dia,
+ * compromissos, metas, dicas e últimas transações. Nada de convites para criar coisas.
  */
 export function HomePage() {
   const { preferences, update } = usePreferences()
@@ -51,7 +50,6 @@ export function HomePage() {
             Olá, {firstName}!
             <Heart className="ml-1.5 inline size-5 -rotate-12 align-[-0.1em] fill-accent text-accent" aria-hidden />
           </h1>
-          <p className="mt-1 text-lume-body text-fg-2">Que tal organizar seu dia?</p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <Link to="/assistente" aria-label="Assistente" className="inline-flex size-11 items-center justify-center rounded-full text-fg transition hover:bg-surface-2 active:scale-90">
@@ -70,7 +68,6 @@ export function HomePage() {
               trendPct={balanceTrendPct(txs, today, opening)}
               hidden={preferences.hideBalance}
               onToggleHidden={() => update({ hideBalance: !preferences.hideBalance })}
-              footer={txs.length ? 'Ver finanças' : 'Nenhuma movimentação ainda'}
             />
           </div>
           <ClosingReady today={today} />
@@ -93,24 +90,12 @@ export function HomePage() {
         </div>
 
         <div className="space-y-7">
-          <section className="animate-rise space-y-3" style={delay(240)}>
-            <SectionTitle action={<SeeAll to="/planner" />}>Meu Dia</SectionTitle>
-            <MyDay />
-          </section>
-          <section className="animate-rise space-y-3" style={delay(290)}>
-            <SectionTitle action={<SeeAll to="/agenda" />}>Próximos compromissos</SectionTitle>
-            <UpcomingAgenda />
-          </section>
-          <section className="animate-rise space-y-3" style={delay(340)}>
-            <SectionTitle action={<SeeAll to="/metas" />}>Metas em andamento</SectionTitle>
-            <GoalsSummary />
-          </section>
-          <section className="animate-rise space-y-3" style={delay(390)}>
-            <SectionTitle>Sugestões</SectionTitle>
-            <Suspense fallback={<div className="h-24" />}>
-              <Suggestions today={today} />
-            </Suspense>
-          </section>
+          <MyDay style={delay(240)} title={<SectionTitle action={<SeeAll to="/planner" />}>Meu Dia</SectionTitle>} />
+          <UpcomingAgenda style={delay(290)} title={<SectionTitle action={<SeeAll to="/agenda" />}>Próximos compromissos</SectionTitle>} />
+          <GoalsSummary style={delay(340)} title={<SectionTitle action={<SeeAll to="/metas" />}>Metas em andamento</SectionTitle>} />
+          <Suspense fallback={null}>
+            <Suggestions today={today} style={delay(390)} title={<SectionTitle>Dicas</SectionTitle>} />
+          </Suspense>
         </div>
       </div>
     </div>

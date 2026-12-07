@@ -191,7 +191,7 @@ export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; init
               ) : null}
             </>
           ) : (
-            <span className="text-fg-3">{error || 'Escreva o que gastou e quanto. O LUME entende o resto.'}</span>
+            error ? <span className="text-fg-3">{error}</span> : null
           )}
           {entry && error && !mustAsk ? <span className="basis-full text-fg-3">{error}</span> : null}
         </div>

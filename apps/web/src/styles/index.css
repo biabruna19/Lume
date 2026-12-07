@@ -25,7 +25,7 @@
   --fg: #ffffff;
   --fg-2: #aaa4b5;
   --fg-3: #8a8597; /* 4,8:1 ou mais sobre qualquer fundo escuro (WCAG AA) */
-  --nav: rgb(13 10 20 / 0.94);
+  --nav: rgb(13 10 20 / 0.98);
   --glow-strength: 1;
 }
 
@@ -40,7 +40,7 @@
   --fg: #17151f;
   --fg-2: #5d576c;
   --fg-3: #6b6579; /* 4,5:1 ou mais sobre qualquer fundo claro (WCAG AA) */
-  --nav: rgb(255 255 255 / 0.94);
+  --nav: rgb(255 255 255 / 0.98);
   --glow-strength: 0.4;
 }
 

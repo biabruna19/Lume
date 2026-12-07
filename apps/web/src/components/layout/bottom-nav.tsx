@@ -25,7 +25,7 @@ function Tab({ to, label, icon: Icon, end }: NavItem) {
 /** Barra inferior (celular e tablet). */
 export function BottomNav({ onQuickAdd }: { onQuickAdd: () => void }) {
   return (
-    <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[var(--nav)] pb-safe backdrop-blur-xl lg:hidden">
+    <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[var(--nav)] pb-safe lg:hidden">
       <div className="mx-auto flex h-16 max-w-xl items-center px-2">
         {bottomLeft.map((i) => (
           <Tab key={i.to} {...i} />

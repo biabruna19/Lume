@@ -221,7 +221,8 @@ function Stops({ stops }: { stops: Stop[] }) {
   return stops.map(([o, c, a = 1], i) => <stop key={i} offset={o} style={{ stopColor: c, stopOpacity: a }} />)
 }
 
-export function LumeWaves({ scene, className = '' }: { scene: LumeWaveScene; className?: string }) {
+/** `still`: desenha a onda parada (sem respiração, brilho correndo nem parallax). */
+export function LumeWaves({ scene, className = '', still = false }: { scene: LumeWaveScene; className?: string; still?: boolean }) {
   const s = lumeScenes[scene]
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const ref = useRef<SVGSVGElement>(null)
@@ -298,11 +299,11 @@ export function LumeWaves({ scene, className = '' }: { scene: LumeWaveScene; cla
       </defs>
 
       <g
-        style={{
+        style={still ? undefined : {
           transform: 'translate(calc(var(--lume-px, 0) * 8px), calc(var(--lume-py, 0) * 5px))',
           transition: 'transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1)',
         }}>
-      <g className={s.breathe ? 'lume-wave-breathe' : undefined}>
+      <g className={s.breathe && !still ? 'lume-wave-breathe' : undefined}>
       {s.texture ? <image href={s.texture} x={0} y={0} width={vw} height={vh} preserveAspectRatio="none" style={{ mixBlendMode: 'screen' }} /> : null}
       {s.floor ? <rect x={0} y={s.floor.y} width={vw} height={vh - s.floor.y} fill={`url(#${id('floor', 0)})`} /> : null}
 
@@ -315,13 +316,13 @@ export function LumeWaves({ scene, className = '' }: { scene: LumeWaveScene; cla
         const values = [d0, ...rest].join(';')
         const tail = l.close ? ` ${l.close}` : ''
         const fillValues = [d0, ...rest].map((d) => d + tail).join(';')
-        const anim = (v: string) => (
+        const anim = (v: string) => still ? null : (
           <animate attributeName="d" dur={`${l.dur}s`} repeatCount="indefinite" values={v} keyTimes="0;0.35;0.7;1" calcMode="spline" keySplines={spline} />
         )
         return (
           <g
             key={i}
-            style={{
+            style={still ? undefined : {
               transform: `translate(calc(var(--lume-px, 0) * ${l.depth}px), calc(var(--lume-py, 0) * ${l.depth * 0.6}px))`,
               transition: 'transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1)',
             }}>
@@ -353,7 +354,7 @@ export function LumeWaves({ scene, className = '' }: { scene: LumeWaveScene; cla
                   filter={!l.fill && l.blur ? `url(#${id('b', i)})` : undefined}>
                   {anim(values)}
                 </path>
-                {l.rim.sheen ? (
+                {l.rim.sheen && !still ? (
                   <path d={d0} fill="none" stroke="#fff5fb" strokeWidth={l.rim.width * 1.6} strokeLinecap="round" pathLength={1000}
                     strokeDasharray="90 1400" opacity={0.75} filter={`url(#${id('rg', i)})`}
                     vectorEffect={s.preserve === 'none' ? 'non-scaling-stroke' : undefined}>

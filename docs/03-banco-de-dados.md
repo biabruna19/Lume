@@ -133,7 +133,7 @@ auth.users 1─1 profiles
 | `habits` | `name`, `icon`, `frequency` (RRULE), `target_per_period`, `unit?` (ex.: copos), `reminder_time?`, `archived_at` |
 | `habit_logs` | `habit_id`, `log_date`, `value`. `unique (habit_id, log_date)` |
 | `routines` + `routine_items` ➕ | rotina com horário e tarefas associadas |
-| `calendar_events` | `title`, `kind` (`appointment`,`meeting`,`trip`,`medical`,`important_date`,`other`), `starts_at`, `ends_at`, `all_day`, `location`, `recurrence_rule?`, `external_calendar_id?` (futuro Google Calendar) |
+| `calendar_events` | `title`, `kind` (`appointment`,`meeting`,`trip`,`medical`,`important_date`,`other`), `starts_at`, `ends_at`, `all_day`, `location`, `recurrence_rule?`, `source` (`lume`/`google`), `external_event_id?`, `external_updated_at?`, `external_synced_at?` (Google Agenda) |
 | `reminders` | `entity_type`, `entity_id`, `remind_at`, `channel`, `sent_at?` |
 | `goals` | `name`, `description`, `kind` (`financial`/`personal`), `target_cents?`, `target_on?`, `status`, `project_id?` |
 | `goal_contributions` ➕ | `goal_id`, `amount_cents`, `contributed_on`, `transaction_id?` |
@@ -212,3 +212,18 @@ do assistente, histórico de alterações).
 > qualquer dia" não cabe em RRULE. `habit_logs` e `routine_logs` têm chave (item, dia) e
 > nunca são apagados, só zerados: dois aparelhos não brigam por exclusão. Os passos da
 > rotina ficam em `routines.steps` (jsonb), sem a tabela `routine_items`. `notes` como no desenho.
+
+## Google Agenda (migração `20261208000000_google_agenda.sql`)
+
+- `google_calendar_links` (uma linha por pessoa): e-mail e agenda do Google, **token de renovação**
+  (só o servidor lê: RLS ligado, sem política, `revoke` para `anon` e `authenticated`), fuso,
+  `state` da autorização em andamento (anti-CSRF, vale 15 min), status e última sincronização.
+- `calendar_events`:
+  - `source` diz onde o evento nasceu;
+  - `external_event_id` liga ao Google e vale também para eventos criados no LUME e já enviados
+    (único por pessoa);
+  - `external_updated_at` é o "updated" do Google na última sincronização;
+  - `external_synced_at` é o instante em que os dois lados ficaram iguais. O gatilho
+    `calendar_events_sync_mark` grava o relógio do banco, o mesmo do `updated_at`, então
+    `updated_at` maior quer dizer que mudou no LUME.
+
