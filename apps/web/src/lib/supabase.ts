@@ -1,5 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
+import { supabaseBaseUrl } from './supabase-url'
+
 /**
  * Cliente do Supabase. Só existe quando as variáveis públicas estão definidas
  * (VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY, ver .env.example). A chave `anon`
@@ -8,8 +10,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
  *
  * Sem as variáveis, o app funciona só neste aparelho (como na Etapa 1).
  */
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+const url = supabaseBaseUrl(import.meta.env.VITE_SUPABASE_URL as string | undefined)
+const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() || undefined
 
 export const supabase: SupabaseClient | null =
   url && anonKey

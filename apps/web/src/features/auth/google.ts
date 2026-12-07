@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { supabaseBaseUrl } from '@/lib/supabase-url'
 
 /**
  * O Google só funciona depois de ativado no Supabase (Authentication → Providers → Google,
@@ -6,8 +7,8 @@ import { supabase } from '@/lib/supabase'
  * configuração pública do Supabase se ele está ativo, para não cair numa página de erro.
  */
 export async function googleEnabled(): Promise<boolean> {
-  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+  const url = supabaseBaseUrl(import.meta.env.VITE_SUPABASE_URL as string | undefined)
+  const key = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim()
   if (!url || !key) return false
   try {
     const res = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } })
