@@ -10,6 +10,9 @@ sincronizados entre aparelhos.
 
 ## 1. Supabase (banco e contas)
 
+Endereço do app: **https://lume-planner.vercel.app** (o antigo `lume-lovat-five.vercel.app` continua
+abrindo o mesmo app). Ele é o que vai em **Site URL**, **Redirect URLs** e `LUME_APP_URL`.
+
 1. Crie um projeto em [supabase.com](https://supabase.com) (região **São Paulo**).
 2. **SQL Editor → New query**: cole o conteúdo de cada arquivo de
    [`supabase/migrations`](../supabase/migrations), **um de cada vez e na ordem do nome**
@@ -134,7 +137,7 @@ Pode usar o **mesmo projeto e o mesmo ID do cliente OAuth** do login com o Googl
    `https://SEU-PROJETO.supabase.co/functions/v1/google-calendar` e salve.
 4. **Supabase → Edge Functions → Secrets** (ou `supabase secrets set`):
    - `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` (os mesmos do login com Google)
-   - `LUME_APP_URL` = endereço do app (ex.: `https://lume-lovat-five.vercel.app`, sem barra no fim)
+   - `LUME_APP_URL` = endereço do app (ex.: `https://lume-planner.vercel.app`, sem barra no fim)
 5. **Banco**: rode no SQL Editor a migração `supabase/migrations/20261208000000_google_agenda.sql`.
 6. **Publicar a função**: `supabase functions deploy google-calendar --no-verify-jwt`
    (o retorno do Google chega sem login; as ações conferem o login dentro da função).
