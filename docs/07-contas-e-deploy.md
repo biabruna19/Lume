@@ -25,7 +25,7 @@ abrindo o mesmo app). Ele é o que vai em **Site URL**, **Redirect URLs** e `LUM
    **Run** a cada um. Isso cria as tabelas, as categorias padrão e as regras de segurança.
    (Quem usa a Supabase CLI pode rodar `supabase db push`.)
 3. **Authentication → URL Configuration**:
-   - *Site URL*: o endereço do app na Vercel (ex.: `https://lume.vercel.app`).
+   - *Site URL*: o endereço do app na Vercel (`https://lume-planner.vercel.app`).
    - *Redirect URLs*: adicione `https://SEU-ENDEREÇO/**` e `http://localhost:5173/**`.
 4. **Authentication → Providers → Email**: deixe ativo. "Confirm email" ligado é o mais seguro
    (a pessoa confirma o e-mail antes de entrar).
