@@ -7,7 +7,10 @@ import { PreferencesProvider } from '@/features/preferences/preferences-context'
 import { STORAGE_KEY } from '@/features/preferences/preferences-storage'
 
 // Supabase simulado: sem sessão; o login devolve o erro de credenciais.
-const { signInWithPassword } = vi.hoisted(() => ({ signInWithPassword: vi.fn(async () => ({ data: { session: null }, error: { code: 'invalid_credentials', message: 'x', status: 400 } })) }))
+const { signInWithPassword, verifyOtp } = vi.hoisted(() => ({
+  signInWithPassword: vi.fn(async () => ({ data: { session: null }, error: { code: 'invalid_credentials', message: 'x', status: 400 } })),
+  verifyOtp: vi.fn(async () => ({ data: { session: null }, error: { code: 'otp_expired', message: 'x', status: 403 } })),
+}))
 vi.mock('@/lib/supabase', () => ({
   cloudEnabled: true,
   supabase: {
@@ -15,6 +18,7 @@ vi.mock('@/lib/supabase', () => ({
       getSession: async () => ({ data: { session: null } }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
       signInWithPassword,
+      verifyOtp,
     },
   },
 }))
@@ -34,6 +38,20 @@ function renderAt(path: string) {
 }
 
 describe('com contas (Supabase) ligadas', () => {
+  it('link do e-mail aponta para o LUME: confirma o código e avisa quando expirou', async () => {
+    renderAt('/confirmar?token_hash=abc123def456&type=recovery')
+    expect(await screen.findByRole('alert')).toHaveTextContent('expirou')
+    expect(verifyOtp).toHaveBeenCalledWith({ token_hash: 'abc123def456', type: 'recovery' })
+    expect(screen.getByRole('button', { name: 'Pedir um novo link' })).toBeInTheDocument()
+  })
+
+  it('link do e-mail sem código válido não chama o servidor', async () => {
+    verifyOtp.mockClear()
+    renderAt('/confirmar?type=email')
+    expect(await screen.findByRole('alert')).toHaveTextContent('expirou')
+    expect(verifyOtp).not.toHaveBeenCalled()
+  })
+
   it('sem sessão, mesmo com o aparelho configurado, pede para entrar', async () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ accent: 'roxo', colorMode: 'dark', displayName: 'Bia', onboardingCompleted: true }))
     const memory = renderAt('/financas')

@@ -1,5 +1,10 @@
 # Progresso do LUME
 
+## E-mails pelo próprio LUME (09/12/2026)
+- Nova página `/confirmar`: os links de confirmação de conta, nova senha e troca de e-mail apontam
+  para o LUME (não para o endereço do Supabase). Link expirado mostra aviso e o botão certo.
+- `vitest` 230/230 · `e2e` 106/106 · app inicial 498 kB.
+
 ## Versão 2 (07/12/2026)
 
 ### Implementado

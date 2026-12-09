@@ -42,6 +42,18 @@ Para ativar:
 2. No Supabase: **Authentication → Providers → Google**: ative e cole o *Client ID* e o
    *Client Secret*. (O segredo fica só no Supabase, nunca no app.)
 
+### E-mails com a cara do LUME (sem falar do Supabase)
+
+Os links dos e-mails apontam para o próprio app: `/confirmar?token_hash=…&type=…`. O app confirma
+o código com o Supabase e leva a pessoa para o Início (ou para "Nova senha").
+1. **SMTP próprio** (Authentication → Emails → SMTP Settings): remetente "LUME" (Gmail do LUME
+   agora; Resend quando houver domínio próprio).
+2. **Templates** (Authentication → Emails → Templates), com o link:
+   - *Confirm signup*: `{{ .SiteURL }}/confirmar?token_hash={{ .TokenHash }}&type=email`
+   - *Reset Password*: `{{ .SiteURL }}/confirmar?token_hash={{ .TokenHash }}&type=recovery`
+   - *Change Email Address*: `{{ .SiteURL }}/confirmar?token_hash={{ .TokenHash }}&type=email_change`
+3. **Site URL** precisa ser `https://lume-planner.vercel.app`.
+
 ## 2. Vercel (publicação)
 
 1. Em [vercel.com](https://vercel.com), **Add New → Project** e importe o repositório `lume`.

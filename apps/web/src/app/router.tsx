@@ -29,6 +29,7 @@ export const router = createBrowserRouter([
     ],
   },
   { element: <RequireAccountForSetup />, children: [{ path: '/configurar', lazy: page(() => import('@/pages/onboarding-page'), 'OnboardingPage') }] },
+  { path: '/confirmar', lazy: page(() => import('@/pages/confirm-page'), 'ConfirmPage') },
   { path: '/nova-senha', lazy: page(() => import('@/pages/new-password-page'), 'NewPasswordPage') },
   {
     element: <RequireSetup />,
