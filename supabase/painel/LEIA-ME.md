@@ -3,3 +3,6 @@
 O editor do painel (Edge Functions → Deploy a new function → Via Editor) aceita um arquivo só.
 Funções de um arquivo só (como `delete-account`) podem ser coladas direto de `functions/`.
 Se uma função passar a usar código de `functions/_shared`, junte tudo num arquivo único aqui.
+
+- `assistant.ts`: gerado de `functions/assistant/index.ts` + `functions/_shared/assistant-tools.ts`
+  (o `import` de `../_shared/assistant-tools.ts` trocado pelo conteúdo do arquivo). Gere de novo ao mudar algum dos dois.

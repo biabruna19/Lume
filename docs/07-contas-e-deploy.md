@@ -109,7 +109,8 @@ Sem isto, o assistente funciona no modo local (frases do dia a dia); só os pedi
 2. **Supabase → Edge Functions → Secrets** (ou `supabase secrets set`):
    - `ANTHROPIC_API_KEY` = a chave
    - `ASSISTANT_DAILY_LIMIT` = pedidos por pessoa por dia (opcional; padrão 60)
-3. **Publicar a função** (Supabase CLI, na raiz do repositório):
+3. **Publicar a função**: pelo painel (Edge Functions → Deploy a new function → Via Editor, nome
+   `assistant`, colando `supabase/painel/assistant.ts`) ou pela Supabase CLI:
    `supabase functions deploy assistant`
    (sem `--no-verify-jwt`: ela só aceita pessoas com login).
 4. **Testar**: com conta, abra Assistente → **Usar IA** e pergunte algo aberto, como
