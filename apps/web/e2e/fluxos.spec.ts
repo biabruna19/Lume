@@ -83,37 +83,12 @@ test('relatório mensal mostra o mês e exporta o extrato em CSV', async ({ page
   expect(csv).toContain('80,00')
 })
 
-test('prevenção de duplicidade: extrato OFX reimportado não duplica', async ({ page }) => {
+test('bancos: conexão e extrato ficam para a parte 2 (aviso, sem botões soltos)', async ({ page }) => {
+  // o fluxo do OFX (sem duplicar, conciliar) segue testado em ofx-import.test.tsx
   await start(page, { path: '/financas/bancos' })
-  await expect(page.getByText('Conecte seus bancos com uma conta')).toBeVisible()
-  const ymd = dayOf(new Date()).replaceAll('-', '')
-  const ofx = '<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><BANKACCTFROM><BANKID>1<ACCTID>99<ACCTTYPE>CHECKING</BANKACCTFROM><BANKTRANLIST>' +
-    `<STMTTRN><DTPOSTED>${ymd}<TRNAMT>-80.00<FITID>X1<MEMO>PAG*IFOOD</STMTTRN></BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>`
-  const pick = () => page.getByLabel(/Escolher (outro )?arquivo/).setInputFiles({ name: 'extrato.ofx', mimeType: 'application/x-ofx', buffer: Buffer.from(ofx) })
-
-  await pick()
-  await expect(page.getByText('PAG*IFOOD').first()).toBeVisible()
-  expect(await stored(page, 'lume.transactions.v1')).toBeNull() // nada é salvo sem revisar
-  await page.getByRole('button', { name: 'Aplicar sugestões (1)' }).click()
-  await expect(page.getByText(/Pronto: 1 importada/)).toBeVisible()
-  await pick()
-  await expect(page.getByText(/1 já está no LUME/)).toBeVisible()
-  expect(await stored<unknown[]>(page, 'lume.transactions.v1')).toHaveLength(1)
-})
-
-test('lançamento manual + mesmo gasto no extrato: sugere conciliar em vez de duplicar', async ({ page }) => {
-  await start(page, { path: '/financas' })
-  await page.getByPlaceholder(/Mc Donalds/).first().fill('iFood 80')
-  await page.getByPlaceholder(/Mc Donalds/).first().press('Enter')
-  await page.goto('/financas/bancos')
-  const ymd = dayOf(new Date()).replaceAll('-', '')
-  const ofx = '<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><BANKACCTFROM><BANKID>1<ACCTID>99<ACCTTYPE>CHECKING</BANKACCTFROM><BANKTRANLIST>' +
-    `<STMTTRN><DTPOSTED>${ymd}<TRNAMT>-80.00<FITID>X2<MEMO>PAG*IFOOD</STMTTRN></BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>`
-  await page.getByLabel(/Escolher (outro )?arquivo/).setInputFiles({ name: 'extrato.ofx', mimeType: 'application/x-ofx', buffer: Buffer.from(ofx) })
-  await expect(page.getByText(/É o mesmo gasto\?/)).toBeVisible()
-  await page.getByRole('button', { name: 'Conciliar' }).click()
-  await expect(page.getByText(/1 conciliada/)).toBeVisible()
-  expect(await stored(page, 'lume.transactions.v1')).toMatchObject([{ description: 'iFood', importKey: 'ofx:1:99:X2' }])
+  await expect(page.getByText(/A conexão com o banco e a importação de extrato chegam em uma próxima versão/)).toBeVisible()
+  await expect(page.getByLabel(/Escolher (outro )?arquivo/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Conectar banco/ })).toHaveCount(0)
 })
 
 test('tarefas e compromissos: criar, ver no dia e concluir', async ({ page }) => {

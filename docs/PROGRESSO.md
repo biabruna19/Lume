@@ -1,5 +1,12 @@
 # Progresso do LUME
 
+## Bancos para a parte 2 (09/12/2026)
+- Conexão com o banco (Pluggy) e importação de extrato (OFX) ficam para a parte 2, junto com a IA.
+  A tela Bancos mostra só o aviso "Em breve"; o cartão em Finanças diz "Em breve". O código segue
+  guardado e testado; liga com `VITE_OPEN_FINANCE=on` (07 §6). Função `bank` em arquivo único em
+  `supabase/painel/bank.ts`.
+- `vitest` 221/221 · `e2e` 108/108.
+
 ## Avisos no celular ligados (09/12/2026)
 - Chaves VAPID na Vercel e no Supabase, função `send-notifications` publicada (Verify JWT desligado,
   protegida pelo `CRON_SECRET`) e agendador a cada 5 minutos. Teste no celular recebido.

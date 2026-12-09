@@ -189,3 +189,7 @@ A IA fica desligada no app até `VITE_ASSISTANT_AI=on` (`features/assistant/ai-f
 ## Guia de primeiros passos
 
 `features/welcome/`: guia em 6 passos, aberto ao concluir o onboarding (`lume.tour.v1` = `pending`) e reabrível no Perfil. "Pular" ou fechar grava `done`.
+
+## Parte 2: bancos
+
+Conexão com o banco e extrato OFX ficam desligados até `VITE_OPEN_FINANCE=on` (`features/banking/bank-flag.ts`). Desligados, `/financas/bancos` mostra só o aviso.

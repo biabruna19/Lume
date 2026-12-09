@@ -275,3 +275,9 @@ conta, login com Google e e-mails pelo Gmail do LUME com templates próprios (li
 Pedido: não colocar a IA do assistente agora, deixar um aviso de que entra depois, e criar um guia
 das funções principais para o primeiro cadastro, com opção de pular. Depois: textos curtos e
 explicativos. Feito: guia de 6 passos com "Pular", reabrível no Perfil; aviso na tela do assistente.
+
+## 32. Avisos no celular ligados; bancos para a parte 2
+
+Push configurado pela Beatriz (chaves VAPID, função `send-notifications`, agendador) e testado no
+celular. Ela decidiu deixar a Pluggy para a parte 2 junto com a IA, com aviso no app, e retirar
+também a importação de extrato por enquanto.

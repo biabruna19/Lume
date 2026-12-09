@@ -8,6 +8,7 @@ import { LumeSurface } from '@/components/visual/LumeSurface'
 import { usePaymentMethods } from '@/features/finance/accounts-store'
 import { formatCents } from '@/lib/money'
 
+import { BANK_LATER } from './bank-flag'
 import { BankError, bankErrorText, type BankAccount, type BankApi, type BankConnection } from './bank-api'
 import { fromSnapshot } from './import-store'
 import { openPluggyConnect } from './pluggy-connect'
@@ -37,13 +38,16 @@ function ago(iso: string | null, now = Date.now()) {
  * cada conta a uma conta/cartão do LUME, atualizar, revogar e revisar as movimentações.
  * Somente leitura: o LUME não movimenta dinheiro.
  */
-export function OpenFinanceSection({ api, hasAccount }: { api: BankApi | null; hasAccount: boolean }) {
-  const bank = useBank(api)
+export function OpenFinanceSection({ api, hasAccount, enabled }: { api: BankApi | null; hasAccount: boolean; enabled: boolean }) {
+  const bank = useBank(enabled ? api : null)
   const [consentOpen, setConsentOpen] = useState(false)
   const [revoking, setRevoking] = useState<BankConnection | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const items = useMemo(() => (bank.snapshot ? fromSnapshot(bank.snapshot) : []), [bank.snapshot])
 
+  if (!enabled) {
+    return <EmptyState icon={Landmark} title="Em breve" description={BANK_LATER} />
+  }
   if (!hasAccount || !api) {
     return <EmptyState icon={Landmark} title="Conecte seus bancos com uma conta" description="Para buscar saldos e movimentações direto do banco, entre na sua conta (em Perfil). O extrato em arquivo (OFX) funciona sem conta." />
   }

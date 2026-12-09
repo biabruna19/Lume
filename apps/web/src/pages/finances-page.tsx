@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { EmptyState } from '@/components/ui/empty-state'
 import { PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
+import { BANK_LINK_ENABLED } from '@/features/banking/bank-flag'
 import { categoryInfo } from '@/features/finance/categories'
 import { PaymentMethodsSection } from '@/features/finance/payment-methods-section'
 import { BudgetsSection, RecurringSection } from '@/features/finance/plans-section'
@@ -93,7 +94,7 @@ export function FinancesPage() {
             <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-accent-2"><Landmark className="size-5" aria-hidden /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-lume-card font-medium">Bancos e importação</span>
-              <span className="block truncate text-lume-aux text-fg-3">Open Finance, extrato OFX e conciliação</span>
+              <span className="block truncate text-lume-aux text-fg-3">{BANK_LINK_ENABLED ? 'Conexão com o banco, extrato OFX e conciliação' : 'Extrato OFX e conciliação'}</span>
             </span>
             <ChevronRight className="size-4 text-fg-3" aria-hidden />
           </Link>

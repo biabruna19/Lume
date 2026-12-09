@@ -122,7 +122,8 @@ Sem isto, o assistente funciona no modo local (frases do dia a dia); só os pedi
 
 ## 6. Bancos (Open Finance pela Pluggy)
 
-Sem isto, a tela Bancos funciona com o **extrato em arquivo (OFX)**; só a conexão direta fica desligada.
+**Fica para a parte 2** (junto com a IA). Hoje a tela Bancos só avisa que a conexão com o banco e a
+importação de extrato chegam depois. Para ligar, siga os passos abaixo e o passo 6.
 
 1. **Conta na Pluggy**: crie em [pluggy.ai](https://pluggy.ai) e, no painel (Dashboard), uma
    aplicação. Copie o **Client ID** e o **Client Secret**. Eles vão **só** para o Supabase.
@@ -135,8 +136,10 @@ Sem isto, a tela Bancos funciona com o **extrato em arquivo (OFX)**; só a conex
 4. **Publicar a função**: pelo painel (Edge Functions → Deploy a new function → Via Editor, nome
    `bank`, colando `supabase/painel/bank.ts`, com **Verify JWT ligado**) ou pela Supabase CLI:
    `supabase functions deploy bank` (sem `--no-verify-jwt`: só aceita pessoas com login).
-5. **Testar**: com conta, Finanças → **Bancos e importação** → **Conectar banco** → escolha o banco
+5. **Testar** (depois do passo 6): com conta, Finanças → **Bancos e importação** → **Conectar banco** → escolha o banco
    de teste → confira contas, saldos e a revisão das movimentações. **Revogar acesso** remove tudo.
+6. **Ligar no app**: na Vercel → Settings → Environment Variables, crie `VITE_OPEN_FINANCE` = `on`
+   (tipo Configuração) e publique de novo. Isso mostra a conexão com o banco e o extrato OFX.
 
 
 ## 7. Google Agenda

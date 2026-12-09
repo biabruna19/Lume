@@ -5,11 +5,12 @@ import { Link } from 'react-router'
 import { PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { useAuth } from '@/features/auth/use-auth'
 import { supabaseBankApi } from '@/features/banking/bank-api'
+import { BANK_LINK_ENABLED } from '@/features/banking/bank-flag'
 import { OfxImport } from '@/features/banking/ofx-import'
 import { OpenFinanceSection } from '@/features/banking/open-finance-section'
 import { supabase } from '@/lib/supabase'
 
-/** Bancos e importação: Open Finance (com conta) e extrato OFX (sempre), com conciliação. */
+/** Bancos e importação: conexão com o banco e extrato OFX, com conciliação. Parte 2: desligada mostra só o aviso. */
 export function BanksPage() {
   const { session } = useAuth()
   const hasAccount = !!(supabase && session)
@@ -22,16 +23,20 @@ export function BanksPage() {
       </Link>
       <PageHeader title="Bancos e importação" />
 
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
-        <section className="min-w-0 space-y-3">
-          <SectionTitle>Open Finance</SectionTitle>
-          <OpenFinanceSection api={api} hasAccount={hasAccount} />
-        </section>
-        <section className="min-w-0 space-y-3">
-          <SectionTitle>Extrato em arquivo (OFX)</SectionTitle>
-          <OfxImport />
-        </section>
-      </div>
+      {BANK_LINK_ENABLED ? (
+        <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
+          <section className="min-w-0 space-y-3">
+            <SectionTitle>Conexão com o banco</SectionTitle>
+            <OpenFinanceSection api={api} hasAccount={hasAccount} enabled />
+          </section>
+          <section className="min-w-0 space-y-3">
+            <SectionTitle>Extrato em arquivo (OFX)</SectionTitle>
+            <OfxImport />
+          </section>
+        </div>
+      ) : (
+        <OpenFinanceSection api={null} hasAccount={false} enabled={false} />
+      )}
     </div>
   )
 }
