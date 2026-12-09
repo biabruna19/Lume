@@ -82,8 +82,9 @@ Sem isto, o sino do app funciona normalmente; só não chegam avisos com o app f
    - `VAPID_PRIVATE_KEY` = chave privada
    - `VAPID_SUBJECT` = `mailto:` + um e-mail de contato seu
    - `CRON_SECRET` = uma senha longa e aleatória (ex.: `openssl rand -hex 32`)
-4. **Publicar a função** (Supabase CLI, na raiz do repositório):
-   `supabase functions deploy send-notifications --no-verify-jwt`
+4. **Publicar a função**: pelo painel (Edge Functions → Deploy a new function → Via Editor, nome
+   `send-notifications`, colando `supabase/painel/send-notifications.ts`, com **Verify JWT desligado**)
+   ou pela Supabase CLI: `supabase functions deploy send-notifications --no-verify-jwt`
    (ela não usa login de usuário: só aceita chamadas com o `CRON_SECRET`).
 5. **Agendador**: em **Database → Extensions**, ative `pg_cron` e `pg_net`. Depois, no
    **SQL Editor**, rode (troque `SEU-PROJETO` e `SEU_CRON_SECRET`; este SQL não vai para o Git):

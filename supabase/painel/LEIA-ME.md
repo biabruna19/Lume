@@ -6,3 +6,5 @@ Se uma função passar a usar código de `functions/_shared`, junte tudo num arq
 
 - `assistant.ts`: gerado de `functions/assistant/index.ts` + `functions/_shared/assistant-tools.ts`
   (o `import` de `../_shared/assistant-tools.ts` trocado pelo conteúdo do arquivo). Gere de novo ao mudar algum dos dois.
+- `send-notifications.ts`: gerado de `functions/send-notifications/index.ts` + `plan.ts`. Ao publicar
+  pelo painel, **desligue** "Verify JWT" (a função só aceita chamadas com o `CRON_SECRET`).
