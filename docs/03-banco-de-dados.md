@@ -215,6 +215,9 @@ do assistente, histórico de alterações).
 
 ## Google Agenda (migração `20261208000000_google_agenda.sql`)
 
+> O Google Agenda foi retirado do app. A migração continua no histórico (é inofensiva), mas não
+> precisa ser rodada e nada no app usa `google_calendar_links`.
+
 - `google_calendar_links` (uma linha por pessoa): e-mail e agenda do Google, **token de renovação**
   (só o servidor lê: RLS ligado, sem política, `revoke` para `anon` e `authenticated`), fuso,
   `state` da autorização em andamento (anti-CSRF, vale 15 min), status e última sincronização.

@@ -1,7 +1,6 @@
 // LUME · excluir a conta (pedido da própria pessoa, logada).
 //
-// 1. Desconecta o que está fora do LUME: revoga o acesso ao Google Agenda e apaga
-//    as conexões de banco na Pluggy (melhor esforço: se o serviço não responder, segue).
+// 1. Desconecta o que está fora do LUME: apaga as conexões de banco na Pluggy (melhor esforço: se o serviço não responder, segue).
 // 2. Apaga o usuário no Supabase Auth. Todas as tabelas apontam para auth.users com
 //    `on delete cascade`: lançamentos, planner, metas, avisos, tudo vai junto.
 // Exige o corpo { "confirm": "EXCLUIR" } para não ser chamada por engano.
@@ -53,12 +52,6 @@ Deno.serve(async (req) => {
   const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } })
 
   // serviços externos: não impedem a exclusão se falharem
-  try {
-    const { data: link } = await admin.from('google_calendar_links').select('refresh_token').eq('user_id', user.id).maybeSingle()
-    if (link?.refresh_token) await fetch(`https://oauth2.googleapis.com/revoke?token=${enc(link.refresh_token)}`, { method: 'POST' }).catch(() => null)
-  } catch {
-    // segue
-  }
   try {
     const { data: conns } = await admin.from('bank_connections').select('provider_item_id').eq('user_id', user.id)
     await deletePluggyItems((conns ?? []).map((c: { provider_item_id: string }) => c.provider_item_id).filter(Boolean))

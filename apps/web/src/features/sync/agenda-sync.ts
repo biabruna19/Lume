@@ -45,7 +45,6 @@ export const fromCloudEvent = (r: CloudCalendarEvent): Omit<CalendarEvent, 'sync
   doneDates: Array.isArray(r.done_dates) ? r.done_dates : [],
   createdAt: iso(r.created_at),
   updatedAt: iso(r.updated_at),
-  ...(r.source === 'google' ? { fromGoogle: true } : {}),
 })
 
 /** Agenda: envia compromissos e exclusões e baixa tudo (o que mudou durante o envio continua na fila). */

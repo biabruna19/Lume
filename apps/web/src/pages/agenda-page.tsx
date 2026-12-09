@@ -7,7 +7,6 @@ import { PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { AgendaItemRow } from '@/features/agenda/agenda-item-row'
 import { pendingCount, type AgendaItem } from '@/features/agenda/agenda-items'
-import { GoogleCalendarCard } from '@/features/agenda/google-calendar-card'
 import { openNewEvent } from '@/features/agenda/event-editor-store'
 import { MonthCalendar } from '@/features/agenda/month-calendar'
 import { QuickEvent } from '@/features/agenda/quick-event'
@@ -68,7 +67,6 @@ export function AgendaPage() {
           </div>
           {view === 'mes' ? <MonthView key={selected.slice(0, 7)} selected={selected} today={today} onSelect={select} /> : null}
           {view === 'semana' ? <WeekView selected={selected} today={today} onSelect={select} /> : null}
-          <GoogleCalendarCard />
         </div>
         <div className={view === 'semana' ? 'hidden lg:block' : ''}>
           <DayView selected={selected} today={today} onSelect={select} nav={view === 'dia'} />

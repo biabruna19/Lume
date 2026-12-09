@@ -169,17 +169,6 @@ Ainda não há servidor próprio (`apps/api`); os avisos funcionam assim:
 - **CI**: jobs `web` (tipos, lint, testes, build, segredos), `e2e` e `database`.
 - Mapa completo do checklist em `08-testes.md`.
 
-## Google Agenda
-
-Edge Function `google-calendar`:
-- **GET** recebe a volta da autorização do Google;
-- **POST** atende `status`, `connect`, `sync` e `disconnect`.
-
-Ela grava direto em `calendar_events`, e a sincronização normal do app traz o resultado. Toda a
-conversão fica em `supabase/functions/_shared/gcal-map.ts`, testada pelo Vitest. No app:
-`features/agenda/google-calendar.ts` (chamadas) e `google-calendar-card.tsx` (tela).
-
-
 ## Versão 2
 
 - **Orçamentos** (`features/finance/plans-store.ts`) e **contas fixas**

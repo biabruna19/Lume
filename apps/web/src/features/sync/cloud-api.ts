@@ -81,8 +81,6 @@ export type CloudCalendarEvent = {
   done_dates: string[]
   created_at: string
   updated_at: string
-  /** Só leitura: 'google' quando veio do Google Agenda (o servidor grava). */
-  source?: string
 }
 export type CloudProject = {
   id: string
@@ -155,7 +153,7 @@ const PLANNER_COLUMNS: Record<PlannerTable, string> = {
   routines: 'id, name, start_time, days, steps, color, position, archived_at, created_at',
   routine_logs: 'routine_id, log_date, done',
   notes: 'id, title, body, pinned, color, created_at, updated_at',
-  calendar_events: 'id, title, kind, starts_on, start_time, ends_on, end_time, location, notes, recurrence_rule, amount_cents, done_dates, created_at, updated_at, source',
+  calendar_events: 'id, title, kind, starts_on, start_time, ends_on, end_time, location, notes, recurrence_rule, amount_cents, done_dates, created_at, updated_at',
   projects: 'id, name, description, color, budget_cents, starts_on, ends_on, notes, completed_at, archived_at, created_at, updated_at',
   goals: 'id, project_id, name, description, kind, icon, color, target_cents, budget_cents, target_on, steps, notes, completed_at, archived_at, created_at, updated_at',
   goal_contributions: 'id, goal_id, amount_cents, contributed_on, note, created_at, updated_at',

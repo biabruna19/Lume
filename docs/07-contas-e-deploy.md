@@ -134,34 +134,9 @@ Sem isto, a tela Bancos funciona com o **extrato em arquivo (OFX)**; só a conex
    de teste → confira contas, saldos e a revisão das movimentações. **Revogar acesso** remove tudo.
 
 
-## 7. Google Agenda (mão dupla)
+## 7. Google Agenda
 
-Sem isto, a Agenda funciona normalmente; o cartão "Google Agenda" explica que ainda não foi ativado.
-Pode usar o **mesmo projeto e o mesmo ID do cliente OAuth** do login com o Google (seção 1).
-
-1. **Google Cloud Console → APIs e serviços → Biblioteca**: procure **Google Calendar API** e
-   clique em **Ativar**.
-2. **Tela de permissão OAuth → Escopos** (ou "Acesso a dados"): adicione
-   `https://www.googleapis.com/auth/calendar.events`. Enquanto o app estiver em **Teste**, só
-   entram os e-mails cadastrados em **Usuários de teste** (coloque o seu). Para abrir a todos, o
-   Google pede verificação do app, porque esse escopo é sensível.
-3. **Credenciais → seu ID do cliente OAuth → URIs de redirecionamento autorizados**: adicione
-   `https://SEU-PROJETO.supabase.co/functions/v1/google-calendar` e salve.
-4. **Supabase → Edge Functions → Secrets** (ou `supabase secrets set`):
-   - `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` (os mesmos do login com Google)
-   - `LUME_APP_URL` = endereço do app (ex.: `https://lume-planner.vercel.app`, sem barra no fim)
-5. **Banco**: rode no SQL Editor a migração `supabase/migrations/20261208000000_google_agenda.sql`.
-6. **Publicar a função**: `supabase functions deploy google-calendar --no-verify-jwt`
-   (o retorno do Google chega sem login; as ações conferem o login dentro da função).
-7. **Testar**: com conta, Agenda → **Google Agenda** → **Conectar Google Agenda** → autorize →
-   você volta para a Agenda e os eventos do Google aparecem. Crie um compromisso no LUME e toque
-   em **Sincronizar agora**: ele aparece no Google.
-
-Como funciona: a função guarda a autorização do Google só no servidor (tabela
-`google_calendar_links`, que o app não lê). A cada sincronização, o que mudou no Google entra no
-LUME e o que mudou no LUME (criado, editado ou excluído) vai para o Google; se mudou dos dois lados,
-vale a mudança mais recente. A Agenda sincroniza sozinha ao abrir (se passou mais de 10 minutos).
-**Desconectar** revoga a autorização e tira do LUME os eventos que vieram do Google.
+Retirado do app a pedido (09/12/2026). Nada a configurar.
 
 ## 8. Versão 2 (orçamentos, contas fixas, temas novos e excluir conta)
 

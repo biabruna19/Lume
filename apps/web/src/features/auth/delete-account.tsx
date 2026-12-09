@@ -13,7 +13,7 @@ const errorText: Record<string, string> = {
 
 /**
  * Excluir a conta: apaga a pessoa e todos os dados no servidor (Edge Function
- * `delete-account`), desconecta Google Agenda e bancos e limpa este aparelho.
+ * `delete-account`), desconecta os bancos e limpa este aparelho.
  * Pede para digitar EXCLUIR, porque não tem volta.
  */
 export function DeleteAccount() {
@@ -62,7 +62,7 @@ function DeleteForm() {
   return (
     <form onSubmit={submit} className="space-y-4 pb-2">
       <p className="text-lume-body text-fg-2">
-        Isto apaga sua conta e <strong className="text-fg">todos os seus dados</strong> do LUME: lançamentos, contas, planner, agenda, metas e conversas. O Google Agenda e os bancos conectados são desligados. Não dá para desfazer.
+        Isto apaga sua conta e <strong className="text-fg">todos os seus dados</strong> do LUME: lançamentos, contas, planner, agenda, metas e conversas. Os bancos conectados são desligados. Não dá para desfazer.
       </p>
       <p className="text-lume-body text-fg-2">Se quiser guardar uma cópia, use antes “Exportar meus dados”.</p>
       <Field label="Para confirmar, digite EXCLUIR" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoCapitalize="characters" />

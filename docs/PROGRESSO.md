@@ -1,5 +1,11 @@
 # Progresso do LUME
 
+## Google Agenda retirado (09/12/2026)
+- A pedido, saiu a ligação com o Google Agenda: cartão da Agenda, Edge Function `google-calendar`
+  e a conversão Google ↔ LUME. A Agenda do LUME continua igual. Excluir conta não mexe mais no
+  Google. O login com Google continua.
+- `vitest` 217/217.
+
 ## E-mails pelo próprio LUME (09/12/2026)
 - Nova página `/confirmar`: os links de confirmação de conta, nova senha e troca de e-mail apontam
   para o LUME (não para o endereço do Supabase). Link expirado mostra aviso e o botão certo.

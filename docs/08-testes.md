@@ -36,7 +36,6 @@ Todo teste E2E falha se aparecer erro de JavaScript ou erro no console.
 | **Prevenção de duplicidade** | E2E `extrato OFX reimportado não duplica` e `sugere conciliar em vez de duplicar`; `banking.test.ts`; banco: `import_key` único por pessoa (`test:db`); sync: a mesma movimentação em dois aparelhos fica uma só |
 | **Tarefas e compromissos** | E2E `tarefas e compromissos` (criar, concluir, aparecer no Início); `planner.test.ts`, `planner2.test.ts`, `agenda.test.ts` e `app.test.tsx` |
 | **Notificações** | E2E `notificações` (sino com tarefa atrasada, preferências salvas após recarregar); `notifications.test.ts` (o que avisar e quando); Web Push real depende das chaves VAPID |
-| **Google Agenda** | `google-calendar.test.ts` (fuso, dia inteiro, repetição, ida e volta, quem vale quando muda dos dois lados); banco: token só no servidor |
 | **Versão 2** | E2E `versão 2` (orçamento com aviso, conta fixa que vira lançamento, painel anual, atalho `?novo=despesa`, modo foco que continua depois de recarregar); `plans.test.ts` (limites, meses a lançar, id igual em qualquer aparelho, apagado não volta); `year-summary.test.ts`; `focus.test.ts`; `backup.test.ts`; banco: orçamentos e contas fixas só da própria pessoa |
 | **Sincronização** | `sync-engine.test.ts` (fila offline, conflitos, exclusões, chaves de importação); E2E `persistência offline`; RLS no banco |
 | **Temas** | E2E `tema` (Claro vale na hora e depois de recarregar); varredura de telas em **escuro e claro** |

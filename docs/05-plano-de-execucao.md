@@ -28,4 +28,5 @@ ponta, com testes, e não apenas com a tela.
 | Painel anual | ✅ |
 | Exportar meus dados; excluir conta | ✅ no código; **falta publicar `delete-account`** |
 | Modo foco (Pomodoro); atalhos do app | ✅ |
-| Anexos (foto do comprovante), compartilhar com outra pessoa, outras agendas do Google, Outlook | ⏳ versão 3 |
+| Anexos (foto do comprovante), compartilhar com outra pessoa | ⏳ versão 3 |
+| Google Agenda | ❌ retirado do app (09/12/2026) |

@@ -263,3 +263,9 @@ aplicar as cores de sucesso, tirar o coração ao lado do nome no Início, fazer
 não dependia da Beatriz e listar o que depende dela para a versão 3. Feito: temas, cores de estado,
 orçamento por categoria, contas fixas automáticas, painel anual, exportar dados, excluir conta,
 modo foco (Pomodoro) e atalhos do app.
+
+## 30. Publicação: endereço, e-mails e Google Agenda retirado
+
+Endereço novo `lume-planner.vercel.app`. Feitos pela Beatriz: SQL da versão 2, função de excluir
+conta, login com Google e e-mails pelo Gmail do LUME com templates próprios (links para
+`/confirmar`, sem mencionar o Supabase). Ela decidiu retirar o Google Agenda do app.
