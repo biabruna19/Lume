@@ -116,6 +116,8 @@ Sem isto, o assistente funciona no modo local (frases do dia a dia); só os pedi
 4. **Testar**: com conta, abra Assistente → **Usar IA** e pergunte algo aberto, como
    "Me ajude a montar um plano para pagar minhas contas". O aviso explica que os dados consultados
    vão para a Anthropic; dá para desligar ali mesmo.
+5. **Ligar no app**: hoje a IA está desligada no app (a tela diz que chega numa próxima versão).
+   Na Vercel → Settings → Environment Variables, crie `VITE_ASSISTANT_AI` = `on` e publique de novo.
 
 ## 6. Bancos (Open Finance pela Pluggy)
 

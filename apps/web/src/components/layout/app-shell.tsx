@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Outlet, ScrollRestoration, useLocation, useSearchParams } from 'react-router'
 
 import { LumeBackground } from '@/components/visual/LumeBackground'
@@ -7,9 +7,13 @@ import { LazyEventEditor } from '@/features/agenda/event-editor-lazy'
 import { LazyGoalEditor } from '@/features/goals/goal-editor-lazy'
 import { LazyNoteEditor, LazyTaskEditor } from '@/features/planner/editors-lazy'
 
+import { useTourPending } from '@/features/welcome/tour-store'
+
 import { BottomNav } from './bottom-nav'
 import { QuickAddSheet } from './quick-add-sheet'
 import { SideNav } from './side-nav'
+
+const FirstStepsTour = lazy(() => import('@/features/welcome/first-steps-tour').then((m) => ({ default: m.FirstStepsTour })))
 
 /**
  * Moldura das áreas principais.
@@ -29,6 +33,7 @@ export function AppShell() {
     return () => clearTimeout(id)
   }, [params, setParams])
   const { pathname } = useLocation()
+  const tourPending = useTourPending()
   const openQuickAdd = (mode?: 'expense' | 'income') => setQuickAdd({ open: true, mode })
   // contas fixas: cria os lançamentos que venceram (ao abrir e ao voltar para o app)
   useEffect(() => {
@@ -55,6 +60,11 @@ export function AppShell() {
       <LazyNoteEditor />
       <LazyEventEditor />
       <LazyGoalEditor />
+      {tourPending ? (
+        <Suspense fallback={null}>
+          <FirstStepsTour onFirstEntry={() => openQuickAdd('expense')} />
+        </Suspense>
+      ) : null}
       {/* nova tela começa do topo; voltar devolve a posição anterior */}
       <ScrollRestoration />
     </div>

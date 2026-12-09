@@ -27,7 +27,7 @@ Todo teste E2E falha se aparecer erro de JavaScript ou erro no console.
 
 | Item | Onde é testado |
 |---|---|
-| **Cadastro e login** | E2E `cadastro local` (abertura → nome → tema → Início, persiste ao recarregar). Login, criar conta, recuperar senha e Google com o Supabase simulado: `app-cloud.test.tsx`. Contas reais dependem do Supabase configurado. |
+| **Cadastro e login** | E2E `cadastro local` (abertura → nome → tema → Início, persiste ao recarregar). Login, criar conta, recuperar senha e Google com o Supabase simulado: `app-cloud.test.tsx`. Contas reais dependem do Supabase configurado. Guia de primeiros passos: `app.test.tsx` (aparece e "Pular" grava) e E2E `cadastro local` (passos até "Fazer meu primeiro lançamento", não volta ao recarregar); axe em `telas.spec.ts`. |
 | **Registro e edição de despesas** | E2E `comando rápido` (lança, edita valor e categoria); `app.test.tsx`; `finance.test.ts` |
 | **Interpretação de comandos rápidos** | `parse-entry.test.ts` (dezenas de frases: valores, datas, parcelas, entradas, cartão); E2E `comando rápido` |
 | **Categorização** | E2E `comando rápido` (corrigir a categoria ensina o LUME e a próxima sugestão já vem certa); `finance.test.ts` |

@@ -5,6 +5,7 @@ import { currentSources } from '@/features/notifications/sources'
 import { dayOf, weekday } from '@/features/planner/days'
 
 import { executeAction, type AssistantAction } from './actions'
+import { AI_ENABLED, AI_LATER } from './ai-flag'
 import { AssistantError, errorText, runConversation, supabaseInvoke, tooLong, withUserText, type Invoke } from './ai-client'
 import { chatStore, newId, type ActionCard } from './chat-store'
 import { answerLocally, HELP } from './local-intents'
@@ -31,7 +32,7 @@ export async function ask(text: string, ai: AiAccess, now = new Date()) {
     return
   }
   if (!ai) {
-    chatStore.add({ role: 'assistant', text: `Ainda não sei responder isso sem a IA.\n\n${HELP}` })
+    chatStore.add({ role: 'assistant', text: AI_ENABLED ? `Ainda não sei responder isso sem a IA.\n\n${HELP}` : `Ainda não sei responder isso. ${AI_LATER}\n\n${HELP}` })
     return
   }
   const invoke = ai.invoke ?? supabaseInvoke(ai.sb, dayOf(now), weekday(dayOf(now)))

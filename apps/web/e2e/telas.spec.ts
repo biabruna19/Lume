@@ -51,3 +51,17 @@ for (const width of [360, 768]) {
     }
   })
 }
+
+for (const mode of ['dark', 'light'] as const) {
+  test(`guia de primeiros passos acessível (tema ${mode === 'dark' ? 'escuro' : 'claro'})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await start(page, { mode })
+    await page.evaluate(() => localStorage.setItem('lume.tour.v1', 'pending'))
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Boas-vindas ao LUME' })).toBeVisible()
+    await page.getByRole('button', { name: 'Vamos lá' }).click()
+    await page.waitForTimeout(300)
+    const a11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+    expect(a11y.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([])
+  })
+}

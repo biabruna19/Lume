@@ -1,5 +1,13 @@
 # Progresso do LUME
 
+## Guia de primeiros passos e IA para depois (09/12/2026)
+- **Guia**: aparece uma vez depois do primeiro cadastro, em 6 passos curtos (lançar gasto,
+  finanças, planner, agenda e metas, avisos e assistente). Tem "Pular" em todos os passos e termina
+  com "Fazer meu primeiro lançamento". Dá para rever em Perfil → Guia do LUME.
+- **Assistente**: a conversa com IA fica para uma próxima versão; a tela avisa isso. Os comandos do
+  dia a dia continuam funcionando. Para ligar depois: 07-contas-e-deploy §5.
+- `vitest` 217/217 · `e2e` 110/110 · app inicial 498 kB.
+
 ## Google Agenda retirado (09/12/2026)
 - A pedido, saiu a ligação com o Google Agenda: cartão da Agenda, Edge Function `google-calendar`
   e a conversão Google ↔ LUME. A Agenda do LUME continua igual. Excluir conta não mexe mais no

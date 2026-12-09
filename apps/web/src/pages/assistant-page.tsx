@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router'
 import { PageHeader } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { ActionCardView } from '@/features/assistant/action-card'
+import { AI_ENABLED, AI_LATER } from '@/features/assistant/ai-flag'
 import { aiConsent, chatStore, useAiConsent, useChat, type UiMessage } from '@/features/assistant/chat-store'
 import { ask, confirmCard, type AiAccess } from '@/features/assistant/controller'
 import type { Button } from '@/features/assistant/local-intents'
@@ -36,7 +37,7 @@ export function AssistantPage() {
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const hasAccount = !!(supabase && session)
-  const ai: AiAccess = hasAccount && consent === 'on' ? { sb: supabase! } : null
+  const ai: AiAccess = AI_ENABLED && hasAccount && consent === 'on' ? { sb: supabase! } : null
 
   const send = async (q: string) => {
     if (!q.trim() || busy) return
@@ -192,6 +193,13 @@ function AiNotice({ hasAccount, consent }: { hasAccount: boolean; consent: 'on' 
     () => 'Perguntas que o LUME não entende sozinho podem ser respondidas por IA (Claude, da Anthropic). Para isso, a pergunta e os dados que ela consultar (como gastos, contas e tarefas) são enviados ao provedor. Nada é salvo sem a sua confirmação, e a IA não acessa senhas nem bancos.',
     [],
   )
+  if (!AI_ENABLED)
+    return (
+      <p className="flex items-start gap-1.5 px-2 text-lume-aux text-fg-3">
+        <Sparkles className="mt-0.5 size-3.5 shrink-0 text-accent-2" aria-hidden />
+        <span>{AI_LATER} Por enquanto, respondo as perguntas do dia a dia e registro gastos, tarefas e compromissos.</span>
+      </p>
+    )
   if (!hasAccount) return <p className="px-2 text-lume-aux text-fg-3">Perguntas mais abertas usam IA e precisam de conta (em <Link to="/perfil" className="text-accent-2">Perfil</Link>). As do dia a dia funcionam aqui mesmo.</p>
   if (consent === null || open)
     return (

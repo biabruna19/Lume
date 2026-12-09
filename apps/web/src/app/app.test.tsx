@@ -47,6 +47,15 @@ describe('fluxo inicial', () => {
       accent: 'rosa',
       onboardingCompleted: true,
     })
+
+    // guia de primeiros passos: aparece uma vez, avança e dá para pular
+    expect(await screen.findByRole('heading', { name: 'Boas-vindas ao LUME' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Vamos lá' }))
+    expect(await screen.findByRole('heading', { name: 'Lançar um gasto em segundos' })).toBeInTheDocument()
+    expect(screen.getByText('“TV 1200 em 3x”')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Pular' }))
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Lançar um gasto em segundos' })).not.toBeInTheDocument())
+    expect(localStorage.getItem('lume.tour.v1')).toBe('done')
   })
 })
 
@@ -238,10 +247,10 @@ describe('app configurado', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
     expect(JSON.parse(localStorage.getItem(TX_STORAGE_KEY)!)[0]).toMatchObject({ amountCents: 8000 })
     expect(screen.getByRole('status')).toHaveTextContent('Despesa registrada')
-    // sem conta: pergunta aberta explica que precisa da IA, sem inventar resposta
+    // pergunta aberta: avisa que a IA chega depois, sem inventar resposta
     fireEvent.change(screen.getByLabelText('Mensagem para o assistente'), { target: { value: 'Escreva um poema' } })
     fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
-    expect(await screen.findByText(/Ainda não sei responder isso sem a IA/)).toBeInTheDocument()
+    expect(await screen.findByText(/Ainda não sei responder isso\. A conversa com IA chega/)).toBeInTheDocument()
   })
 
   it('bancos: extrato OFX entra na revisão e só vira lançamento ao aplicar; reimportar não duplica', async () => {

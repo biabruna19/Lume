@@ -136,6 +136,9 @@ Ainda não há servidor próprio (`apps/api`); os avisos funcionam assim:
 
 ## Assistente (Etapa 10)
 
+A IA fica desligada no app até `VITE_ASSISTANT_AI=on` (`features/assistant/ai-flag.ts`); sem ela, a tela avisa que a conversa com IA chega depois e o modo local segue funcionando.
+
+
 1. **Primeiro, regras locais** (`local-intents.ts`): frases comuns são respondidas no aparelho,
    sem rede. Ações viram cartões; só **Confirmar** grava (`actions.ts`, pelos mesmos stores das telas).
 2. **Pedido aberto, com conta e consentimento**: o app chama a Edge Function
@@ -183,3 +186,7 @@ Ainda não há servidor próprio (`apps/api`); os avisos funcionam assim:
 - **Modo foco**: `features/planner/focus.ts` guarda o horário de término (não conta segundos).
 - **Atalhos do app**: `shortcuts` no manifesto (`vite.config.ts`); `/?novo=despesa|entrada` abre o
   lançamento.
+
+## Guia de primeiros passos
+
+`features/welcome/`: guia em 6 passos, aberto ao concluir o onboarding (`lume.tour.v1` = `pending`) e reabrível no Perfil. "Pular" ou fechar grava `done`.

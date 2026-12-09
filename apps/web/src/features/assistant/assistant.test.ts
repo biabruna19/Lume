@@ -214,7 +214,7 @@ describe('conversa com a IA (servidor simulado)', () => {
     expect(called).toBe(1)
     expect(chatStore.get().messages.at(-1)).toMatchObject({ error: true, text: expect.stringContaining('limite de perguntas') })
     await askChat('Escreva um poema', null, now)
-    expect(chatStore.get().messages.at(-1)!.text).toContain('sem a IA')
+    expect(chatStore.get().messages.at(-1)!.text).toContain('próxima versão')
   })
 })
 

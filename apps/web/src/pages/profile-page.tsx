@@ -1,4 +1,4 @@
-import { Bell, ChevronRight, Download } from 'lucide-react'
+import { Bell, ChevronRight, Compass, Download } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card'
 import { PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { AccountCard } from '@/features/auth/account-card'
 import { downloadBackup } from '@/features/backup/export-data'
+import { tourStore } from '@/features/welcome/tour-store'
 import { usePreferences } from '@/features/preferences/use-preferences'
 import { AccentPicker, ColorModePicker } from '@/features/preferences/theme-picker'
 
@@ -58,6 +59,16 @@ export function ProfilePage() {
           <ChevronRight className="size-4 text-fg-3" aria-hidden />
         </Card>
       </Link>
+
+      <button type="button" onClick={() => tourStore.start()} className="block w-full text-left">
+        <Card className="flex items-center gap-3 transition hover:border-line-strong">
+          <Compass className="size-5 text-accent-2" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block text-lume-card font-medium">Guia do LUME</span>
+            <span className="block text-lume-body text-fg-2">Rever os primeiros passos</span>
+          </span>
+        </Card>
+      </button>
 
       <button type="button" onClick={() => downloadBackup()} className="block w-full text-left">
         <Card className="flex items-center gap-3 transition hover:border-line-strong">

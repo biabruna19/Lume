@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { usePreferences } from '@/features/preferences/use-preferences'
+import { tourStore } from '@/features/welcome/tour-store'
 import { AccentPicker, ColorModePicker } from '@/features/preferences/theme-picker'
 
 /** Configuração inicial curta: nome + tema + modo. Tudo opcional exceto o nome. */
@@ -18,6 +19,8 @@ export function OnboardingPage() {
     e.preventDefault()
     if (!trimmed) return
     update({ displayName: trimmed, onboardingCompleted: true })
+    // primeira vez: o Início abre o guia de primeiros passos (dá para pular)
+    tourStore.start()
     navigate('/', { replace: true })
   }
 

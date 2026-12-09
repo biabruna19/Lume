@@ -269,3 +269,9 @@ modo foco (Pomodoro) e atalhos do app.
 Endereço novo `lume-planner.vercel.app`. Feitos pela Beatriz: SQL da versão 2, função de excluir
 conta, login com Google e e-mails pelo Gmail do LUME com templates próprios (links para
 `/confirmar`, sem mencionar o Supabase). Ela decidiu retirar o Google Agenda do app.
+
+## 31. Guia de primeiros passos e IA para depois
+
+Pedido: não colocar a IA do assistente agora, deixar um aviso de que entra depois, e criar um guia
+das funções principais para o primeiro cadastro, com opção de pular. Depois: textos curtos e
+explicativos. Feito: guia de 6 passos com "Pular", reabrível no Perfil; aviso na tela do assistente.
