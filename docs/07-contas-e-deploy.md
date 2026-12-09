@@ -10,8 +10,8 @@ sincronizados entre aparelhos.
 
 ## 1. Supabase (banco e contas)
 
-Endereço do app: **https://lume-planner.vercel.app** (o antigo `lume-lovat-five.vercel.app` continua
-abrindo o mesmo app). Ele é o que vai em **Site URL**, **Redirect URLs** e `LUME_APP_URL`.
+Endereço do app: **https://lume-planner.vercel.app** (o antigo `lume-lovat-five.vercel.app` agora
+redireciona para ele). Ele é o que vai em **Site URL**, **Redirect URLs** e `LUME_APP_URL`.
 
 1. Crie um projeto em [supabase.com](https://supabase.com) (região **São Paulo**).
 2. **SQL Editor → New query**: cole o conteúdo de cada arquivo de
