@@ -127,13 +127,14 @@ Sem isto, a tela Bancos funciona com o **extrato em arquivo (OFX)**; só a conex
 1. **Conta na Pluggy**: crie em [pluggy.ai](https://pluggy.ai) e, no painel (Dashboard), uma
    aplicação. Copie o **Client ID** e o **Client Secret**. Eles vão **só** para o Supabase.
 2. **Origem do widget**: no painel da Pluggy, libere o endereço do LUME publicado (ex.:
-   `https://seu-lume.vercel.app`) se a Pluggy pedir; sem isso o widget recusa abrir.
+   `https://lume-planner.vercel.app`) se a Pluggy pedir; sem isso o widget recusa abrir.
 3. **Supabase → Edge Functions → Secrets** (ou `supabase secrets set`):
    - `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET`
    - `PLUGGY_INCLUDE_SANDBOX` = `true` enquanto estiver testando (mostra os bancos de teste da
      Pluggy no widget; use as credenciais de teste que a Pluggy indica). Tire para usar bancos reais.
-4. **Publicar a função** (na raiz do repositório): `supabase functions deploy bank`
-   (sem `--no-verify-jwt`: só aceita pessoas com login).
+4. **Publicar a função**: pelo painel (Edge Functions → Deploy a new function → Via Editor, nome
+   `bank`, colando `supabase/painel/bank.ts`, com **Verify JWT ligado**) ou pela Supabase CLI:
+   `supabase functions deploy bank` (sem `--no-verify-jwt`: só aceita pessoas com login).
 5. **Testar**: com conta, Finanças → **Bancos e importação** → **Conectar banco** → escolha o banco
    de teste → confira contas, saldos e a revisão das movimentações. **Revogar acesso** remove tudo.
 
