@@ -1,5 +1,9 @@
 # Progresso do LUME
 
+## Avisos no celular ligados (09/12/2026)
+- Chaves VAPID na Vercel e no Supabase, função `send-notifications` publicada (Verify JWT desligado,
+  protegida pelo `CRON_SECRET`) e agendador a cada 5 minutos. Teste no celular recebido.
+
 ## Guia de primeiros passos e IA para depois (09/12/2026)
 - **Guia**: aparece uma vez depois do primeiro cadastro, em 6 passos curtos (lançar gasto,
   finanças, planner, agenda e metas, avisos e assistente). Tem "Pular" em todos os passos e termina
