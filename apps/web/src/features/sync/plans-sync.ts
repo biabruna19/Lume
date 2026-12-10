@@ -54,12 +54,16 @@ export async function syncPlans(api: CloudApi, s: PlanStores) {
   s.budgets.replaceFromServer(budgets.map(fromCloudBudget), sent.budgets)
   s.recurring.replaceFromServer(recurring.map(fromCloudRecurring), sent.recurring)
   // dívidas e empréstimos: mesma ordem (exclusões, envio, baixa)
-  if (s.loans) {
-    const ids = s.loans.pendingDeletes()
-    await api.deletePlanner('loans', ids)
-    s.loans.markDeletesSent(ids)
-    const sentLoans = s.loans.pending()
-    await api.upsertPlanner('loans', sentLoans.map(toCloudLoan))
-    s.loans.replaceFromServer((await api.listPlanner('loans')).map(fromCloudLoan), sentLoans)
-  }
+  // (se a tabela ainda não existe no banco, fica neste aparelho e tenta de novo depois,
+  // sem atrapalhar o resto da sincronização)
+  if (s.loans) await syncLoans(api, s.loans).catch(() => {})
+}
+
+async function syncLoans(api: CloudApi, loans: Collection<Loan>) {
+  const ids = loans.pendingDeletes()
+  await api.deletePlanner('loans', ids)
+  loans.markDeletesSent(ids)
+  const sent = loans.pending()
+  await api.upsertPlanner('loans', sent.map(toCloudLoan))
+  loans.replaceFromServer((await api.listPlanner('loans')).map(fromCloudLoan), sent)
 }
