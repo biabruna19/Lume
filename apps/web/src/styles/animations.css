@@ -40,17 +40,12 @@
   }
 }
 
-/* Respiração da onda (textura + borda juntas): sobe e desce poucos pixels */
-@keyframes lume-wave-breathe {
-  0%, 100% {
-    transform: translateY(0) scaleY(1);
+/* Ondas em camadas: cada camada desliza de lado no seu ritmo (LumeWaves) */
+@keyframes lume-wave-slide {
+  0% {
+    transform: translate3d(-90px, 0, 0);
   }
-  50% {
-    transform: translateY(-0.5%) scaleY(1.008);
+  100% {
+    transform: translate3d(85px, 0, 0);
   }
-}
-@utility lume-wave-breathe {
-  transform-box: view-box;
-  transform-origin: 50% 100%;
-  animation: lume-wave-breathe 12s ease-in-out infinite;
 }

@@ -6,6 +6,8 @@
   receber** (próxima entrada fixa), outro dia ou sem data. Valor opcional, total por grupo, "Enviar"
   pelo WhatsApp, "Comprados" com "Limpar". Aviso no sino e no celular no dia da compra. O que é
   "quando eu receber" entra no plano do salário. Banco: `20261211000000_compras.sql` (07 §10).
+- **Ondas novas**: camadas que deslizam de lado bem devagar (inspiradas no rodapé do site de doces),
+  delicadas, com fio de luz na crista, seguindo a cor do tema. Paradas com "reduzir movimento".
 - "Planner" passou a se chamar **Organizar** (rotas iguais). Logo maior na tela do PIN.
 - `vitest` 236/236 · `e2e` 124/124 · RLS ok · app inicial 496,3 kB.
 
