@@ -32,35 +32,37 @@ export function AssistantPage() {
 }
 
 const BENEFITS: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: Wallet, title: 'Pergunte sobre seu dinheiro', text: '"Quanto gastei com comida este mês?" A resposta vem na hora, a partir dos seus lançamentos.' },
-  { icon: Mic, title: 'Registre falando', text: 'Diga "Uber 23 ontem" ou "dentista sexta 15h" e ele lança ou agenda para você.' },
-  { icon: CalendarCheck, title: 'Organize sua semana', text: 'Ele sugere a ordem das tarefas e compromissos, pelos prazos e prioridades.' },
-  { icon: Target, title: 'Planeje suas metas', text: 'Diga quanto quer juntar e até quando. Ele calcula quanto guardar por mês.' },
-  { icon: ShieldCheck, title: 'Você no controle', text: 'Nada é salvo sem você confirmar. E dá para desligar a IA quando quiser.' },
+  { icon: Wallet, title: 'Pergunte sobre seu dinheiro', text: '"Quanto gastei com comida este mês?" e a resposta vem na hora.' },
+  { icon: Mic, title: 'Registre falando', text: '"Uber 23 ontem" ou "dentista sexta 15h": ele lança ou agenda.' },
+  { icon: CalendarCheck, title: 'Organize sua semana', text: 'Sugere a ordem das tarefas pelos prazos e prioridades.' },
+  { icon: Target, title: 'Planeje suas metas', text: 'Calcula quanto guardar por mês para chegar lá.' },
+  { icon: ShieldCheck, title: 'Você no controle', text: 'Nada é salvo sem você confirmar.' },
 ]
 
 function AssistantSoon() {
   return (
     <div className="space-y-6 pb-4">
       <PageHeader title="Assistente" />
-      <LumeSurface radius="lg" className="space-y-3 p-5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-lume-aux font-medium text-accent-2">
-          <Sparkles className="size-3.5" aria-hidden /> Próxima versão
-        </span>
-        <h2 className="text-lume-section font-semibold">Um assistente com IA para o seu dia a dia</h2>
-        <p className="text-lume-body text-fg-2">Em breve, você conversa com o LUME como fala com uma pessoa. Ele conhece seus dados e ajuda a decidir.</p>
+      <LumeSurface radius="lg" className="space-y-5 p-5">
+        <div className="space-y-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-lume-aux font-medium text-accent-2">
+            <Sparkles className="size-3.5" aria-hidden /> Próxima versão
+          </span>
+          <h2 className="text-lume-section font-semibold">Um assistente com IA para o seu dia a dia</h2>
+          <p className="text-lume-body text-fg-2">Você conversa com o LUME como fala com uma pessoa. Ele conhece seus dados e ajuda a decidir.</p>
+        </div>
+        <ul className="space-y-4 border-t border-line pt-4" aria-label="O que o assistente vai fazer">
+          {BENEFITS.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="flex items-start gap-3">
+              <Icon className="mt-0.5 size-5 shrink-0 text-accent-2" aria-hidden />
+              <span className="min-w-0">
+                <span className="block text-lume-body font-medium text-fg">{title}</span>
+                <span className="block text-lume-aux text-fg-2">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </LumeSurface>
-      <ul className="space-y-3" aria-label="O que o assistente vai fazer">
-        {BENEFITS.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="flex items-start gap-3.5 rounded-[var(--lume-radius-md)] border border-line bg-surface p-4">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-2"><Icon className="size-5" aria-hidden /></span>
-            <span className="min-w-0 space-y-1">
-              <span className="block text-lume-card font-medium">{title}</span>
-              <span className="block text-lume-body text-fg-2">{text}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }

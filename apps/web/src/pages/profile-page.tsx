@@ -79,14 +79,11 @@ export function ProfilePage() {
       <section className="space-y-3">
         <SectionTitle>Modo</SectionTitle>
         <ColorModePicker />
+        <p className="pt-1 text-[0.7rem] text-fg-3">Versão {__APP_VERSION__} · Desenvolvido por Beatriz Oliveira</p>
       </section>
 
-      <footer className="flex flex-col items-center gap-4 pt-8 text-lume-aux text-fg-3">
+      <footer className="flex justify-center pt-8">
         <LumeLogo size="sm" layout="inline" />
-        <div className="space-y-1 text-center">
-          <p>Versão {__APP_VERSION__}</p>
-          <p>Desenvolvido por Beatriz Oliveira</p>
-        </div>
       </footer>
     </div>
   )

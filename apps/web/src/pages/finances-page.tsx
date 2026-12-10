@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 
 import { EmptyState } from '@/components/ui/empty-state'
-import { PageHeader, SectionTitle } from '@/components/ui/page-header'
+import { BackLink, PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { BANK_LINK_ENABLED } from '@/features/banking/bank-flag'
 import { categoryInfo } from '@/features/finance/categories'
@@ -49,7 +49,8 @@ export function FinancesPage() {
   const incomeCents = list.reduce((s, t) => s + (t.type === 'income' ? t.amountCents : 0), 0)
 
   return (
-    <div className="space-y-6 pt-5 lg:pt-2">
+    <div className="space-y-6">
+      <BackLink to="/" label="Início" />
       <PageHeader title="Finanças" />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:gap-10">

@@ -24,7 +24,7 @@ export function HabitsPage() {
   const detail = all.find((h) => h.id === detailId) ?? null
   const open = (h: Habit) => setDetailId(h.id)
   // modelos que ainda não viraram hábito (até 3 depois do primeiro hábito)
-  const ideas = HABIT_TEMPLATES.filter((t) => !all.some((h) => h.name.toLowerCase() === t.name.toLowerCase())).slice(0, active.length ? 3 : 5)
+  const ideas = HABIT_TEMPLATES.filter((t) => !all.some((h) => h.name.toLowerCase() === t.name.toLowerCase())).slice(0, active.length ? 3 : 6)
 
   return (
     <div className="space-y-5 lg:max-w-3xl">

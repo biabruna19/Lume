@@ -1,5 +1,12 @@
 # Progresso do LUME
 
+## Mais ajustes (10/12/2026)
+- Finanças com "< Início". Nova ideia de hábito: Meditar (10 minutos por dia).
+- Rotinas numa função só: o que se repete na Agenda, as contas e entradas fixas e as tarefas que
+  repetem aparecem junto das rotinas, em "Hoje" e "Outros dias" (sem seção separada).
+- Rodapé só com a logo; versão e autoria em letra pequena no Perfil, abaixo do Modo.
+- Assistente (próxima versão) num cartão só, com os benefícios em lista.
+
 ## Ajustes de uso (10/12/2026)
 - Mais espaço entre títulos e campos no app inteiro. Os exemplos dos campos rápidos (lançamento,
   nova tarefa, novo compromisso) só aparecem até o primeiro uso. Saíram as dicas longas da Agenda

@@ -194,4 +194,4 @@ Conexão com o banco e extrato OFX ficam desligados até `VITE_OPEN_FINANCE=on` 
 
 ## Rotina automática
 
-`features/planner/auto-routine.ts` monta "Se repete sozinho" (tela Rotinas) a partir dos compromissos com repetição, das contas fixas e das tarefas que repetem. Nada é copiado: editar o original muda a rotina.
+`features/planner/auto-routine.ts` junta à tela Rotinas (em "Hoje" e "Outros dias") a partir dos compromissos com repetição, das contas fixas e das tarefas que repetem. Nada é copiado: editar o original muda a rotina.

@@ -272,6 +272,7 @@ export const HABIT_TEMPLATES: (Omit<HabitInput, 'color'> & { hint: string })[] =
   { name: 'Estudar', icon: 'study', schedule: { kind: 'days', days: [1, 2, 3, 4, 5] }, target: 1, unit: '', hint: 'Dias úteis' },
   { name: 'Treinar', icon: 'workout', schedule: { kind: 'weekly', times: 3 }, target: 1, unit: '', hint: '3 vezes por semana' },
   { name: 'Dormir até 23h', icon: 'sleep', schedule: { kind: 'daily' }, target: 1, unit: '', hint: 'Todo dia' },
+  { name: 'Meditar', icon: 'meditate', schedule: { kind: 'daily' }, target: 10, unit: 'minutos', hint: '10 minutos por dia' },
 ]
 
 /** "5 dias" · "1 semana". */
