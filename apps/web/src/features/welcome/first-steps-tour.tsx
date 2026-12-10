@@ -20,7 +20,7 @@ const STEPS: Step[] = [
   { targets: ['nav-/financas', 'balance'], title: 'Seu dinheiro', text: 'Saldo, contas, cartões, contas fixas, dívidas e limite por categoria ficam em Finanças.' },
   { targets: ['add'], title: 'Botão +', text: 'Gasto, tarefa ou compromisso: tudo começa aqui.' },
   { targets: ['nav-/agenda'], title: 'Agenda', text: 'Compromissos e contas a pagar no calendário.' },
-  { targets: ['nav-/planner'], title: 'Planner', text: 'Tarefas, hábitos, rotinas e notas. O que se repete entra sozinho na rotina.' },
+  { targets: ['nav-/planner'], title: 'Organizar', text: 'Tarefas, hábitos, rotinas e notas. O que se repete entra sozinho na rotina.' },
   { targets: ['bell'], title: 'Avisos', text: 'O sino lembra contas, tarefas e compromissos. Também dá para receber no celular.' },
   { targets: ['nav-/perfil'], title: 'Perfil', text: 'Foto, temas, bloqueio com PIN ou Face ID e compartilhados com outra pessoa.' },
 ]

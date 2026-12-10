@@ -4,13 +4,14 @@ const LINKS = [
   { to: '/planner', label: 'Tarefas', end: true },
   { to: '/planner/habitos', label: 'Hábitos' },
   { to: '/planner/rotinas', label: 'Rotinas' },
+  { to: '/planner/compras', label: 'Compras' },
   { to: '/planner/notas', label: 'Notas' },
 ]
 
 /** Seções do Planner (logo abaixo do título). */
 export function PlannerNav() {
   return (
-    <nav aria-label="Seções do Planner" className="-mx-1 flex gap-1 overflow-x-auto px-1">
+    <nav aria-label="Seções de Organizar" className="-mx-1 flex gap-1 overflow-x-auto px-1">
       {LINKS.map((l) => (
         <NavLink key={l.to} to={l.to} end={l.end} replace
           className={({ isActive }) =>

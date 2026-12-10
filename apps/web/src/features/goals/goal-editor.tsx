@@ -254,7 +254,7 @@ function ProjectForm({ project, draft, onDone }: { project?: Project; draft: Par
             onDone()
             navigate('/metas?ver=projetos', { replace: true })
           }}>
-          <Trash2 className="size-4" aria-hidden /> {confirm ? 'Confirmar: as tarefas continuam no Planner' : 'Excluir projeto'}
+          <Trash2 className="size-4" aria-hidden /> {confirm ? 'Confirmar: as tarefas continuam em Organizar' : 'Excluir projeto'}
         </LumeButton>
       ) : null}
     </form>

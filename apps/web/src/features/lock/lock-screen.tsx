@@ -56,7 +56,7 @@ export function LockScreen({ config, onUnlock }: { config: LockConfig; onUnlock:
 
   return (
     <div role="dialog" aria-modal="true" aria-label="App bloqueado" className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-8 bg-[var(--lume-black-deep)] px-6 text-fg">
-      <LumeLogo size="sm" layout="inline" tagline={false} />
+      <LumeLogo size="md" tagline={false} />
       <div className="space-y-4 text-center">
         <p className="text-lume-card font-medium">Digite seu PIN</p>
         <div className="flex justify-center gap-3" aria-live="polite" aria-label={`${pin.length} números digitados`}>

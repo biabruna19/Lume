@@ -7,7 +7,7 @@ import { weekStats } from '@/features/planner/productivity'
 import { monthKey, monthName } from '@/features/report/monthly-report'
 import { formatCents } from '@/lib/money'
 
-import { amountText, billItems, cardUsage, daysWord, hm, loanText, monthSpentCents, namesText, openGoalsWithDeadline, openLoansWithDue, pendingHabits, urlFor, type NotifySources } from './notify-items'
+import { amountText, billItems, cardUsage, daysWord, hm, loanText, monthSpentCents, shoppingDue, namesText, openGoalsWithDeadline, openLoansWithDue, pendingHabits, urlFor, type NotifySources } from './notify-items'
 import type { NotificationSettings } from './settings'
 
 export type AlertLevel = 'danger' | 'warning' | 'info'
@@ -44,6 +44,12 @@ export function buildAlerts(src: NotifySources, s: NotificationSettings, now: Da
       const title = n < 0 ? (l.direction === 'lent' ? 'Hora de cobrar' : 'Pagamento combinado passou') : `Combinado para ${daysWord(n)}`
       out.push({ key: `loan:${l.id}:${l.dueOn}`, kind: 'bill', level: n < 0 ? 'warning' : n <= 1 ? 'warning' : 'info', title, body: loanText(l), url: '/financas/dividas' })
     }
+
+  // lista de compras: o que ficou para hoje
+  if (s.tasks.on) {
+    const buy = shoppingDue(src, today)
+    if (buy.length) out.push({ key: `shopping:${today}`, kind: 'task', level: 'info', title: buy.length === 1 ? '1 compra para hoje' : `${buy.length} compras para hoje`, body: namesText(buy.map((i) => i.title)), url: '/planner/compras' })
+  }
 
   const todayItems = agendaByDay(src, today, today, today).get(today) ?? []
   if (s.events.on)

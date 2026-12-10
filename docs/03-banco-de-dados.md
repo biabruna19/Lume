@@ -263,3 +263,9 @@ do assistente, histórico de alterações).
   - Limites: 30 compartilhados por dono, 20 participantes e 1000 itens por compartilhado.
   - Convite por e-mail não revela se o e-mail tem conta: o convite só aparece para quem entrar
     com aquele e-mail.
+
+## Lista de compras (migração `20261211000000_compras.sql`)
+
+- `shopping_items`: título (1–120), tipo (`category`, padrão Mercado), valor opcional em centavos,
+  `plan` (`none` | `date` | `payday`), `planned_on` (obrigatório quando `plan = 'date'`), `bought_at`,
+  exclusão suave (`deleted_at`). RLS "dados próprios"; sem acesso para `anon`.

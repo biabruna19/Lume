@@ -18,6 +18,8 @@ export type SalaryPlan = {
   incomeCents: number
   bills: { cents: number; count: number; paidCents: number }
   goals: { cents: number; savedCents: number; items: { id: string; name: string; cents: number }[] }
+  /** Compras marcadas para "quando eu receber" (valor estimado). */
+  shoppingCents: number
   freeCents: number
 }
 
@@ -26,7 +28,19 @@ const activeIn = (r: Recurring, month: string) => {
   return r.startsOn <= d && (!r.endsOn || r.endsOn >= d)
 }
 
-export function salaryPlan(src: { recurring: Recurring[]; goals: Goal[]; contributions: Contribution[]; tasks: Task[] }, today: Day): SalaryPlan | null {
+/** Próximo dia em que cai a maior entrada fixa (hoje conta). Sem entrada fixa: null. */
+export function nextPayday(recurring: Recurring[], today: Day): Day | null {
+  const month = today.slice(0, 7)
+  const [y, m] = month.split('-').map(Number)
+  const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`
+  const incomes = recurring.filter((r) => r.type === 'income' && (activeIn(r, month) || activeIn(r, next)))
+  if (!incomes.length) return null
+  const main = incomes.reduce((a, b) => (b.amountCents > a.amountCents ? b : a))
+  const here = dueDate(month, main.day)
+  return here >= today && activeIn(main, month) ? here : dueDate(next, main.day)
+}
+
+export function salaryPlan(src: { recurring: Recurring[]; goals: Goal[]; contributions: Contribution[]; tasks: Task[]; shoppingCents?: number }, today: Day): SalaryPlan | null {
   const month = today.slice(0, 7)
   const active = src.recurring.filter((r) => activeIn(r, month))
   const incomes = active.filter((r) => r.type === 'income')
@@ -61,6 +75,7 @@ export function salaryPlan(src: { recurring: Recurring[]; goals: Goal[]; contrib
     incomeCents,
     bills: { cents: billsCents, count: bills.length, paidCents },
     goals: { cents: goalsCents, savedCents, items: items.sort((a, b) => b.cents - a.cents) },
-    freeCents: incomeCents - billsCents - goalsCents,
+    shoppingCents: src.shoppingCents ?? 0,
+    freeCents: incomeCents - billsCents - goalsCents - (src.shoppingCents ?? 0),
   }
 }

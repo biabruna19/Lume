@@ -1,5 +1,14 @@
 # Progresso do LUME
 
+## Lista de compras e "Organizar" (10/12/2026)
+- **Lista de compras** (Organizar → Compras): checklist para mercado e qualquer compra (Casa,
+  Farmácia, Roupas, Presentes, Outros). Cada item pode ser para **hoje**, **daqui 2 dias**, **quando eu
+  receber** (próxima entrada fixa), outro dia ou sem data. Valor opcional, total por grupo, "Enviar"
+  pelo WhatsApp, "Comprados" com "Limpar". Aviso no sino e no celular no dia da compra. O que é
+  "quando eu receber" entra no plano do salário. Banco: `20261211000000_compras.sql` (07 §10).
+- "Planner" passou a se chamar **Organizar** (rotas iguais). Logo maior na tela do PIN.
+- `vitest` 236/236 · `e2e` 124/124 · RLS ok · app inicial 496,3 kB.
+
 ## Versão 3 (10/12/2026)
 - **Guia novo**: cada passo acende a própria função na tela (lançamento rápido, saldo/Finanças,
   botão +, Agenda, Planner, sino, Perfil) com uma caixa de texto ao lado. "Pular" e "Voltar" em todos.

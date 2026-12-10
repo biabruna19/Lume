@@ -48,6 +48,13 @@ export function buildSchedule(src: NotifySources, s: NotificationSettings, now: 
       add({ ...base, key: `loan:${l.id}:${l.dueOn}:day`, title: l.direction === 'lent' ? 'Dia de cobrar' : 'Dia de pagar', at: at(l.dueOn, s.bills.time) })
     }
 
+  // lista de compras: um aviso por dia com o que comprar (no horário dos avisos de contas)
+  if (s.tasks.on)
+    for (let d = today; d <= last; d = addDays(d, 1)) {
+      const buy = (src.shopping ?? []).filter((i) => !i.boughtAt && i.plan === 'date' && i.plannedOn === d)
+      if (buy.length) add({ key: `shopping:${d}`, kind: 'task', title: buy.length === 1 ? 'Compra de hoje' : `${buy.length} compras para hoje`, body: namesText(buy.map((i) => i.title)), url: '/planner/compras', at: at(d, s.bills.time) })
+    }
+
   if (s.events.on || s.tasks.on) {
     for (const list of agendaByDay(src, today, addDays(last, 1), today).values())
       for (const it of list) {

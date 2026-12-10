@@ -164,7 +164,7 @@ function KindLegend() {
   return (
     <div className="grid gap-1.5 text-lume-aux text-fg-3 sm:grid-cols-2" aria-label="Legenda">
       <span className="flex items-center gap-2"><span className="h-4 w-6 shrink-0 rounded-[0.35rem] border border-line bg-surface" aria-hidden /><span><b className="font-medium text-fg-2">Compromisso</b>: hora marcada, como consulta ou reunião.</span></span>
-      <span className="flex items-center gap-2"><span className="h-4 w-6 shrink-0 rounded-[0.35rem] border border-dashed border-line-strong" aria-hidden /><span><b className="font-medium text-fg-2">Tarefa</b>: algo para fazer, vem do Planner.</span></span>
+      <span className="flex items-center gap-2"><span className="h-4 w-6 shrink-0 rounded-[0.35rem] border border-dashed border-line-strong" aria-hidden /><span><b className="font-medium text-fg-2">Tarefa</b>: algo para fazer, vem de Organizar.</span></span>
     </div>
   )
 }

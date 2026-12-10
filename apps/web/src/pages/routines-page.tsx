@@ -59,7 +59,7 @@ export function RoutinesPage() {
   return (
     <div className="space-y-5 lg:max-w-3xl">
       <div className="space-y-2">
-        <PageHeader title="Planner" />
+        <PageHeader title="Organizar" />
         <PlannerNav />
       </div>
 

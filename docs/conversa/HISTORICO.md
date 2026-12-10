@@ -296,3 +296,10 @@ com uma animação a cada entrada; Rotinas mais bonitas; bloqueio com senha ou d
 empréstimos com lembrete para cobrar; foto no perfil; plano do salário (contas fixas, metas e o que
 sobra); compartilhar lista, meta ou agenda pelo WhatsApp e com outra pessoa do LUME. Tudo feito;
 o Compartilhar e a foto precisam da migração da versão 3 no Supabase.
+
+## 35. Lista de compras e o nome "Organizar"
+
+A Beatriz pediu uma lista de compras em forma de checklist, para mercado e qualquer compra, com
+planejar para hoje, daqui a dois dias ou quando receber. Pediu também trocar "Planner" por um nome
+em português fácil (ficou **Organizar**) e aumentar a logo da tela da senha. Feito; a lista sincroniza
+depois da migração `20261211000000_compras.sql`.

@@ -39,7 +39,7 @@ export default defineConfig({
         shortcuts: [
           { name: 'Nova despesa', short_name: 'Despesa', url: '/?novo=despesa', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
           { name: 'Nova entrada', short_name: 'Entrada', url: '/?novo=entrada', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
-          { name: 'Planner', url: '/planner', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Organizar', url: '/planner', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
           { name: 'Agenda', url: '/agenda', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
         ],
       },

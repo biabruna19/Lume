@@ -46,7 +46,7 @@ export function MyDay({ title, style }: { title: ReactNode; style?: CSSPropertie
               <li key={t.id}><TaskItem task={t} lists={lists} today={today} onOpen={openTaskEditor} /></li>
             ))}
           </ul>
-          {todays.length > MAX ? <Link to="/planner" className="block px-1 text-lume-aux font-medium text-accent-2">+ {todays.length - MAX} no Planner</Link> : null}
+          {todays.length > MAX ? <Link to="/planner" className="block px-1 text-lume-aux font-medium text-accent-2">+ {todays.length - MAX} em Organizar</Link> : null}
         </>
       ) : null}
       {habits.length ? (

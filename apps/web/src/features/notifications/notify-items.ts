@@ -1,5 +1,6 @@
 import type { Budget } from '@/features/finance/plans-store'
 import { isOpen, remainingCents, type Loan } from '@/features/finance/loan-math'
+import type { ShoppingItem } from '@/features/shopping/shopping-store'
 import { agendaByDay, type AgendaItem, type AgendaSources } from '@/features/agenda/agenda-items'
 import type { CreditCard } from '@/features/finance/accounts-store'
 import { cardSummary } from '@/features/finance/card-cycle'
@@ -23,7 +24,12 @@ export type NotifySources = AgendaSources & {
   budgets?: Budget[]
   /** Dívidas e empréstimos (ausente = nenhum). */
   loans?: Loan[]
+  /** Lista de compras (ausente = nenhuma). */
+  shopping?: ShoppingItem[]
 }
+
+/** Compras marcadas para o dia (ou atrasadas) e ainda não feitas. */
+export const shoppingDue = (src: NotifySources, day: Day) => (src.shopping ?? []).filter((i) => !i.boughtAt && i.plan === 'date' && !!i.plannedOn && i.plannedOn <= day)
 
 /** Empréstimos em aberto com data combinada (para lembrar de cobrar ou pagar). */
 export const openLoansWithDue = (src: NotifySources) => (src.loans ?? []).filter((l): l is Loan & { dueOn: Day } => isOpen(l) && !!l.dueOn && remainingCents(l) > 0)

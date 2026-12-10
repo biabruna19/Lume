@@ -686,6 +686,13 @@ set role authenticated;
 insert into public.loans (user_id, direction, person, amount_cents, started_on, due_on)
 values (auth.uid(), 'lent', 'Ana', 20000, current_date, current_date + 7);
 select pg_temp.check((select amount_cents from public.loans) = 20000, 'E registra empréstimo em centavos');
+insert into public.shopping_items (user_id, title, category, price_cents, plan) values (auth.uid(), 'Arroz', 'Mercado', 2500, 'payday');
+select pg_temp.check((select count(*) from public.shopping_items) = 1, 'E anota item na lista de compras');
+do $$ begin
+  insert into public.shopping_items (user_id, title, plan) values (auth.uid(), 'Sem dia', 'date');
+  raise exception 'FALHOU: aceitou compra "no dia" sem o dia';
+exception when check_violation then raise notice 'ok: compra com dia precisa da data';
+end $$;
 do $$ begin
   insert into public.loans (user_id, direction, person, amount_cents, started_on) values (auth.uid(), 'lent', 'Ana', 0, current_date);
   raise exception 'FALHOU: aceitou empréstimo de 0';
@@ -713,6 +720,7 @@ end $$;
 -- F não participa: não vê nada nem grava
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
 select pg_temp.check((select count(*) from public.loans) = 0, 'F não vê empréstimos de E');
+select pg_temp.check((select count(*) from public.shopping_items) = 0, 'F não vê a lista de compras de E');
 select pg_temp.check((select count(*) from public.shared_spaces) + (select count(*) from public.shared_items) + (select count(*) from public.shared_invites) = 0, 'F não vê o compartilhado de E');
 do $$ begin
   insert into public.shared_items (space_id, title) values ('5aaaaaaa-0000-0000-0000-000000000001', 'Invasão');

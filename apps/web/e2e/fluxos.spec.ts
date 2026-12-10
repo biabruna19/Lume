@@ -230,3 +230,25 @@ test('versão 3: dívida com lembrete e bloqueio com PIN', async ({ page }) => {
   await expect(lock).toBeHidden()
   await expect(page.getByText('Bloqueio ligado')).toBeVisible()
 })
+
+test('lista de compras: hoje, daqui 2 dias, quando receber, e marcar como comprado', async ({ page }) => {
+  await start(page, { path: '/planner/compras' })
+  const add = async (title: string, when: string) => {
+    await page.getByLabel('Novo item').fill(title)
+    await page.getByRole('radio', { name: when }).click()
+    await page.getByRole('button', { name: 'Adicionar à lista' }).click()
+  }
+  await add('Leite', 'Hoje')
+  await add('Presente da Ana', 'Daqui 2 dias')
+  await add('Tênis', 'Quando receber')
+  await expect(page.getByRole('region', { name: 'Hoje' }).getByRole('checkbox', { name: 'Leite' })).toBeVisible()
+  await expect(page.getByRole('region', { name: /Quando eu receber/ }).getByRole('checkbox', { name: 'Tênis' })).toBeVisible()
+  await expect(page.getByText('3 para comprar')).toBeVisible()
+  // comprei o leite: vai para Comprados
+  await page.getByRole('checkbox', { name: 'Leite' }).click()
+  await expect(page.getByRole('region', { name: 'Comprados' }).getByRole('checkbox', { name: 'Leite' })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('button', { name: 'Limpar' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Leite' })).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('checkbox', { name: 'Presente da Ana' })).toBeVisible()
+})

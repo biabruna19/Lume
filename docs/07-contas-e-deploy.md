@@ -177,3 +177,10 @@ Recuperar senha: link por e-mail que abre a tela **Nova senha**.
 3. **Testar**: Finanças → Dívidas e empréstimos; Perfil → foto; Perfil → Compartilhados (crie uma
    lista e mande o convite para outra conta de teste).
 4. Bloqueio do app e plano do salário não usam o banco.
+
+## 10. Lista de compras
+
+1. **Banco**: no Supabase, abra **SQL Editor**, cole `supabase/migrations/20261211000000_compras.sql`
+   e clique em **Run**. Sem ela, a lista funciona só no aparelho.
+2. Nada muda na Vercel.
+3. **Testar**: Organizar → Compras; adicione itens para hoje, daqui 2 dias e quando receber.

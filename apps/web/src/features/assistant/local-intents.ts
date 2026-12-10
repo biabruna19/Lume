@@ -196,7 +196,7 @@ export function answerLocally(input: string, ctx: LocalContext): Reply | null {
     const plan = planWeek(src, today)
     const loadText = plan.load.map((d) => `${shortDay(d.day, today)}: ${d.count === 0 ? 'livre' : `${d.count} ${d.count === 1 ? 'item' : 'itens'}`}`)
     if (!plan.moves.length)
-      return { text: `Sua semana já está em ordem: nada atrasado nem pendente de data.\n${list(loadText, 7)}`, buttons: [{ label: 'Abrir Planner', kind: 'link', url: '/planner?ver=semana' }] }
+      return { text: `Sua semana já está em ordem: nada atrasado nem pendente de data.\n${list(loadText, 7)}`, buttons: [{ label: 'Abrir Organizar', kind: 'link', url: '/planner?ver=semana' }] }
     return {
       text: `Como está a semana:\n${list(loadText, 7)}\n\nSugiro distribuir ${plan.moves.length === 1 ? 'esta tarefa' : `estas ${plan.moves.length} tarefas`} pelos dias mais leves. Confirme as que fizerem sentido:`,
       actions: plan.moves.map(({ task, to }) => ({ kind: 'task-update', taskId: task.id, title: task.title, patch: { dueOn: to, dueTime: task.dueTime } })),
@@ -206,8 +206,8 @@ export function answerLocally(input: string, ctx: LocalContext): Reply | null {
   // prioridades
   if (/prioridade|o que (eu )?(devo )?fazer primeiro|por onde comec/.test(q)) {
     const top = topPriorities(src, today)
-    if (!top.length) return { text: 'Nada urgente agora: nenhuma tarefa atrasada, para hoje ou com prioridade alta. Bom momento para adiantar algo da semana!', buttons: [{ label: 'Abrir Planner', kind: 'link', url: '/planner' }] }
-    return { text: `Comece por estas:\n${list(top.map((t, i) => `${i + 1}. **${t.task.title}** · ${t.why}`))}\n\nDica: marque as mais importantes com prioridade alta para elas subirem na lista.`, buttons: [{ label: 'Abrir Planner', kind: 'link', url: '/planner' }] }
+    if (!top.length) return { text: 'Nada urgente agora: nenhuma tarefa atrasada, para hoje ou com prioridade alta. Bom momento para adiantar algo da semana!', buttons: [{ label: 'Abrir Organizar', kind: 'link', url: '/planner' }] }
+    return { text: `Comece por estas:\n${list(top.map((t, i) => `${i + 1}. **${t.task.title}** · ${t.why}`))}\n\nDica: marque as mais importantes com prioridade alta para elas subirem na lista.`, buttons: [{ label: 'Abrir Organizar', kind: 'link', url: '/planner' }] }
   }
 
   // dicas de economia
@@ -240,8 +240,8 @@ export function answerLocally(input: string, ctx: LocalContext): Reply | null {
     const filter = /atrasad/.test(q) ? 'atrasadas' : /semana/.test(q) ? 'semana' : 'hoje'
     const tasks = openTasks(src, filter, today)
     const label = { hoje: 'para hoje', atrasadas: 'atrasadas', semana: 'nos próximos 7 dias' }[filter]
-    if (!tasks.length) return { text: `Nenhuma tarefa ${label}.`, buttons: [{ label: 'Abrir Planner', kind: 'link', url: '/planner' }] }
-    return { text: `Tarefas ${label}:\n${list(tasks.map((t) => `${t.title}${t.dueTime ? ` · ${t.dueTime}` : ''}${filter !== 'hoje' && t.dueOn ? ` · ${shortDay(t.dueOn, today).toLowerCase()}` : ''}`))}`, buttons: [{ label: 'Abrir Planner', kind: 'link', url: '/planner' }] }
+    if (!tasks.length) return { text: `Nenhuma tarefa ${label}.`, buttons: [{ label: 'Abrir Organizar', kind: 'link', url: '/planner' }] }
+    return { text: `Tarefas ${label}:\n${list(tasks.map((t) => `${t.title}${t.dueTime ? ` · ${t.dueTime}` : ''}${filter !== 'hoje' && t.dueOn ? ` · ${shortDay(t.dueOn, today).toLowerCase()}` : ''}`))}`, buttons: [{ label: 'Abrir Organizar', kind: 'link', url: '/planner' }] }
   }
 
   // hábitos

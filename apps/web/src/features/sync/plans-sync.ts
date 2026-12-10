@@ -1,8 +1,9 @@
 import type { Budget } from '@/features/finance/plans-store'
 import type { Loan, LoanPayment } from '@/features/finance/loans-store'
+import type { ShoppingItem } from '@/features/shopping/shopping-store'
 import type { Recurring } from '@/features/finance/recurring-store'
 
-import type { CloudApi, CloudBudget, CloudLoan, CloudRecurring } from './cloud-api'
+import type { CloudApi, CloudBudget, CloudLoan, CloudRecurring, CloudShopping } from './cloud-api'
 
 type Collection<T> = {
   pending(): T[]
@@ -10,7 +11,7 @@ type Collection<T> = {
   markDeletesSent(ids: string[]): void
   replaceFromServer(rows: Omit<T, 'synced'>[], sent?: T[]): void
 }
-export type PlanStores = { budgets: Collection<Budget>; recurring: Collection<Recurring>; loans?: Collection<Loan> }
+export type PlanStores = { budgets: Collection<Budget>; recurring: Collection<Recurring>; loans?: Collection<Loan>; shopping?: Collection<ShoppingItem> }
 
 const iso = (v: string) => new Date(v).toISOString()
 
@@ -40,6 +41,16 @@ export const fromCloudLoan = (r: CloudLoan): Omit<Loan, 'synced'> => ({
   settledAt: r.settled_at ? iso(r.settled_at) : null, createdAt: iso(r.created_at), updatedAt: iso(r.updated_at),
 })
 
+export const toCloudShopping = (i: ShoppingItem): CloudShopping => ({
+  id: i.id, title: i.title, category: i.category, price_cents: i.priceCents, plan: i.plan, planned_on: i.plannedOn, bought_at: i.boughtAt,
+  created_at: i.createdAt, updated_at: i.updatedAt,
+})
+export const fromCloudShopping = (r: CloudShopping): Omit<ShoppingItem, 'synced'> => ({
+  id: r.id, title: r.title, category: r.category, priceCents: r.price_cents === null ? null : Number(r.price_cents),
+  plan: r.plan === 'date' || r.plan === 'payday' ? r.plan : 'none', plannedOn: r.planned_on, boughtAt: r.bought_at ? iso(r.bought_at) : null,
+  createdAt: iso(r.created_at), updatedAt: iso(r.updated_at),
+})
+
 /** Orçamentos e contas fixas: exclusões primeiro, depois o que mudou; baixa tudo. */
 export async function syncPlans(api: CloudApi, s: PlanStores) {
   for (const [table, store] of [['budgets', s.budgets], ['recurring_transactions', s.recurring]] as const) {
@@ -57,6 +68,7 @@ export async function syncPlans(api: CloudApi, s: PlanStores) {
   // (se a tabela ainda não existe no banco, fica neste aparelho e tenta de novo depois,
   // sem atrapalhar o resto da sincronização)
   if (s.loans) await syncLoans(api, s.loans).catch(() => {})
+  if (s.shopping) await syncShopping(api, s.shopping).catch(() => {})
 }
 
 async function syncLoans(api: CloudApi, loans: Collection<Loan>) {
@@ -66,4 +78,13 @@ async function syncLoans(api: CloudApi, loans: Collection<Loan>) {
   const sent = loans.pending()
   await api.upsertPlanner('loans', sent.map(toCloudLoan))
   loans.replaceFromServer((await api.listPlanner('loans')).map(fromCloudLoan), sent)
+}
+
+async function syncShopping(api: CloudApi, items: Collection<ShoppingItem>) {
+  const ids = items.pendingDeletes()
+  await api.deletePlanner('shopping_items', ids)
+  items.markDeletesSent(ids)
+  const sent = items.pending()
+  await api.upsertPlanner('shopping_items', sent.map(toCloudShopping))
+  items.replaceFromServer((await api.listPlanner('shopping_items')).map(fromCloudShopping), sent)
 }
