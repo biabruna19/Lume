@@ -26,12 +26,13 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// Abertura animada (index.html): fica pelo menos ~1,2 s desde o início e some com um fade.
+// Abertura animada (index.html): fica pelo menos ~2,8 s desde o início (dá para ver a
+// estrela girar e o nome aparecer) e some com um fade.
 const splash = document.getElementById('lume-splash')
 if (splash) {
-  const min = navigator.webdriver ? 0 : 1200
+  const min = navigator.webdriver ? 0 : 2800
   setTimeout(() => {
     splash.classList.add('out')
-    setTimeout(() => splash.remove(), 500)
+    setTimeout(() => splash.remove(), 850)
   }, Math.max(0, min - performance.now()))
 }
