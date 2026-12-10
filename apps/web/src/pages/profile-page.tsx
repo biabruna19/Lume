@@ -1,4 +1,4 @@
-import { Bell, Camera, ChevronRight, Compass, Lock, Users } from 'lucide-react'
+import { Bell, Camera, ChevronDown, ChevronRight, Compass, Lock, Users } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 
@@ -11,6 +11,7 @@ import { tourStore } from '@/features/welcome/tour-store'
 import { avatarFromFile } from '@/features/preferences/avatar'
 import { usePreferences } from '@/features/preferences/use-preferences'
 import { AccentPicker, ColorModePicker } from '@/features/preferences/theme-picker'
+import { accentThemes } from '@/features/preferences/themes'
 
 /** Perfil: nome, "Nossos temas" e "Modo" (como na prancha). */
 export function ProfilePage() {
@@ -18,6 +19,7 @@ export function ProfilePage() {
   const [name, setName] = useState(preferences.displayName)
   const initial = (preferences.displayName.trim()[0] ?? '?').toUpperCase()
   const lock = useLockConfig()
+  const [themesOpen, setThemesOpen] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const [photoError, setPhotoError] = useState<string | null>(null)
 
@@ -122,8 +124,21 @@ export function ProfilePage() {
 
       <section className="space-y-3">
         <SectionTitle>Nossos temas</SectionTitle>
-        <Card>
-          <AccentPicker />
+        <Card className="!p-0">
+          <button type="button" onClick={() => setThemesOpen((v) => !v)} aria-expanded={themesOpen} aria-controls="temas"
+            className="flex w-full items-center gap-3 px-4 py-3 text-left">
+            <span aria-hidden className="size-9 shrink-0 rounded-full" style={{ backgroundImage: `linear-gradient(135deg, ${accentThemes[preferences.accent].swatch[0]}, ${accentThemes[preferences.accent].swatch[1]})` }} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-lume-card font-medium">{accentThemes[preferences.accent].label}</span>
+              <span className="block text-lume-aux text-fg-3">{themesOpen ? 'Escolha uma cor' : 'Toque para trocar'}</span>
+            </span>
+            <ChevronDown className={`size-4 text-fg-3 transition-transform ${themesOpen ? 'rotate-180' : ''}`} aria-hidden />
+          </button>
+          {themesOpen ? (
+            <div id="temas" className="border-t border-line px-3 pb-4 pt-4">
+              <AccentPicker compact />
+            </div>
+          ) : null}
         </Card>
       </section>
 

@@ -4,10 +4,10 @@ import { usePreferences } from './use-preferences'
 import { accentNames, accentThemes, type ColorMode } from './themes'
 
 /** Grade "Nossos temas" (3 colunas), como na prancha. */
-export function AccentPicker() {
+export function AccentPicker({ compact = false }: { compact?: boolean }) {
   const { preferences, update } = usePreferences()
   return (
-    <div role="radiogroup" aria-label="Tema de cor" className="grid grid-cols-3 gap-x-2 gap-y-4">
+    <div role="radiogroup" aria-label="Tema de cor" className={compact ? 'grid grid-cols-4 gap-x-1 gap-y-3 sm:grid-cols-6' : 'grid grid-cols-3 gap-x-2 gap-y-4'}>
       {accentNames.map((name) => {
         const t = accentThemes[name]
         const selected = preferences.accent === name
@@ -22,14 +22,14 @@ export function AccentPicker() {
             onClick={() => update({ accent: name })}
             className="flex flex-col items-center gap-1 rounded-2xl p-1 text-center">
             <span
-              className={`flex size-16 items-center justify-center rounded-[var(--lume-radius-md)] ${
+              className={`flex items-center justify-center ${compact ? 'size-11 rounded-full' : 'size-16 rounded-[var(--lume-radius-md)]'} ${
                 selected ? 'ring-2 ring-accent-2 ring-offset-2 ring-offset-surface shadow-[var(--lume-shadow-glow)]' : ''
               }`}
               style={{ backgroundImage: `linear-gradient(135deg, ${t.swatch[0]}, ${t.swatch[1]})` }}>
-              {selected ? <Check className={`size-6 ${darkCheck ? 'text-[#17151F]' : 'text-white'}`} strokeWidth={2.6} /> : null}
+              {selected ? <Check className={`${compact ? 'size-5' : 'size-6'} ${darkCheck ? 'text-[#17151F]' : 'text-white'}`} strokeWidth={2.6} /> : null}
             </span>
-            <span className="text-lume-body font-medium leading-tight">{t.label}</span>
-            <span className="text-lume-aux leading-tight text-fg-2">({t.meaning})</span>
+            <span className={`${compact ? 'text-lume-aux' : 'text-lume-body'} font-medium leading-tight`}>{t.label}</span>
+            {compact ? null : <span className="text-lume-aux leading-tight text-fg-2">({t.meaning})</span>}
           </button>
         )
       })}
