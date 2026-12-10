@@ -1,15 +1,17 @@
 import { ArrowDownCircle, ArrowUpCircle, CalendarPlus, ChevronLeft, FolderPlus, ListPlus, StickyNote, Target, type LucideIcon } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 
 import { IconBadge } from '@/components/ui/icon-badge'
 import { Sheet } from '@/components/ui/sheet'
 import type { EntryType } from '@/features/finance/parse-entry'
 import { QuickEntry } from '@/features/finance/quick-entry'
 import { openNewEvent } from '@/features/agenda/event-editor-store'
-import { QuickEvent } from '@/features/agenda/quick-event'
 import { openNewGoal, openNewProject } from '@/features/goals/goal-editor-store'
 import { openNote } from '@/features/planner/note-editor-store'
-import { QuickTask } from '@/features/planner/quick-task'
+
+// tarefa e compromisso: baixados quando escolhidos (o app inicial fica menor)
+const QuickTask = lazy(() => import('@/features/planner/quick-task').then((m) => ({ default: m.QuickTask })))
+const QuickEvent = lazy(() => import('@/features/agenda/quick-event').then((m) => ({ default: m.QuickEvent })))
 
 type Mode = EntryType | 'task' | 'note' | 'event' | 'goal' | 'project'
 type Action = { label: string; description: string; icon: LucideIcon; mode?: Mode; stage?: string }
@@ -51,7 +53,7 @@ export function QuickAddSheet({ open, initialMode, onClose }: { open: boolean; i
       }>
         {mode ? (
           <div className="pb-2">
-            {mode === 'task' ? <QuickTask defaultDue="hoje" autoFocus label="Tarefa" /> : mode === 'event' ? <EventQuick onClose={onClose} /> : mode === 'note' || mode === 'goal' || mode === 'project' ? null : <QuickEntry key={mode} defaultType={mode} autoFocus />}
+            {mode === 'task' ? <Suspense fallback={null}><QuickTask defaultDue="hoje" autoFocus label="Tarefa" /></Suspense> : mode === 'event' ? <EventQuick onClose={onClose} /> : mode === 'note' || mode === 'goal' || mode === 'project' ? null : <QuickEntry key={mode} defaultType={mode} autoFocus />}
           </div>
         ) : (
           <ul className="space-y-2 pb-2">
@@ -90,7 +92,7 @@ export function QuickAddSheet({ open, initialMode, onClose }: { open: boolean; i
 function EventQuick({ onClose }: { onClose: () => void }) {
   return (
     <div className="space-y-3">
-      <QuickEvent autoFocus label="Compromisso" />
+      <Suspense fallback={null}><QuickEvent autoFocus label="Compromisso" /></Suspense>
       <button type="button" onClick={() => { onClose(); openNewEvent() }} className="flex min-h-10 items-center text-lume-body font-medium text-accent-2 hover:text-fg">
         Preencher os campos
       </button>

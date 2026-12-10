@@ -244,3 +244,22 @@ do assistente, histórico de alterações).
 - As duas tabelas: RLS "dados próprios", nada para `anon`, `on delete cascade` com `auth.users`.
 - **Excluir conta**: a função `delete-account` apaga o usuário em `auth.users`; todas as tabelas
   vão junto pelo `on delete cascade`.
+
+## Versão 3 (migração `20261210000000_versao3.sql`)
+
+- `loans`: dívidas e empréstimos (`direction` lent/borrowed, pessoa, `amount_cents` bigint,
+  `started_on`, `due_on`, `payments` jsonb com até 200 pagamentos parciais, `settled_at`). RLS
+  "dados próprios", exclusão lógica, sincroniza como as contas fixas.
+- `profiles.avatar_url`: a foto, só como `data:image/jpeg;base64,…` de até 200 mil caracteres.
+- **Compartilhados** (só no servidor, sem cópia no aparelho):
+  - `shared_spaces` (tipo list/goal/agenda, nome, meta em centavos e prazo, `invite_code`
+    aleatório); `shared_members` (quem participa); `shared_invites` (e-mail convidado);
+    `shared_items` (título, feito, valor, dia e horário, `created_by`).
+  - Quem participa vê e altera os itens; só o dono renomeia, troca a meta ou apaga; o dono não
+    sai (apaga). Ninguém se coloca como participante: só pelas funções abaixo.
+  - Funções `security definer` que o app chama (cada uma confere `auth.uid()`):
+    `shared_preview(code)`, `shared_join(code)`, `shared_my_invites()`,
+    `shared_answer_invite(invite, ok)`; `is_space_member` serve às políticas.
+  - Limites: 30 compartilhados por dono, 20 participantes e 1000 itens por compartilhado.
+  - Convite por e-mail não revela se o e-mail tem conta: o convite só aparece para quem entrar
+    com aquele e-mail.

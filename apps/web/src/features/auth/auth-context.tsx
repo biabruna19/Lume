@@ -1,15 +1,16 @@
 import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-import { supabase } from '@/lib/supabase'
+import { storedSession, supabase } from '@/lib/supabase'
 
 import { leavePushOnThisDevice } from '../notifications/push'
 import { AuthContext } from './use-auth'
 
 /** Sessão do Supabase Auth. Sem Supabase configurado, fica sempre "sem sessão". */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null)
-  const [loading, setLoading] = useState(supabase !== null)
+  // Abre na hora com a sessão salva; o Supabase confirma/renova em segundo plano.
+  const [session, setSession] = useState<Session | null>(() => (supabase ? storedSession() : null))
+  const [loading, setLoading] = useState(() => supabase !== null && session === null)
   const [recovering, setRecovering] = useState(false)
 
   useEffect(() => {

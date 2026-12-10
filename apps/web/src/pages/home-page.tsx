@@ -20,6 +20,7 @@ import { monthKey, monthName } from '@/features/report/monthly-report'
 import { usePreferences } from '@/features/preferences/use-preferences'
 
 /** Dicas de economia: calculadas num pedaço à parte (o Início abre mais rápido). */
+const SalaryPlanCard = lazy(() => import('@/features/finance/salary-plan-card').then((m) => ({ default: m.SalaryPlanCard })))
 const Suggestions = lazy(() => import('@/features/assistant/home-suggestions').then((m) => ({ default: m.Suggestions })))
 
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties
@@ -60,7 +61,7 @@ export function HomePage() {
 
       <div className="grid grid-cols-1 gap-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
         <div className="space-y-7">
-          <div className="animate-rise" style={delay(90)}>
+          <div className="animate-rise" style={delay(90)} data-tour="balance">
             <BalanceCard
               cents={balanceCents(txs, undefined, opening)}
               monthly={monthlyExpenses(txs, today)}
@@ -70,7 +71,10 @@ export function HomePage() {
             />
           </div>
           <ClosingReady today={today} />
-          <div className="animate-rise" style={delay(140)}>
+          <Suspense fallback={null}>
+            <SalaryPlanCard hidden={preferences.hideBalance} style={delay(120)} />
+          </Suspense>
+          <div className="animate-rise" style={delay(140)} data-tour="quick-entry">
             <QuickEntry ref={entryRef} />
           </div>
           <div className="animate-rise" style={delay(190)}>

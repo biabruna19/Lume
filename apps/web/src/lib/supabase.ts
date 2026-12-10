@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 
 import { supabaseBaseUrl } from './supabase-url'
 
@@ -21,3 +21,20 @@ export const supabase: SupabaseClient | null =
     : null
 
 export const cloudEnabled = supabase !== null
+
+/**
+ * Sessão já salva neste aparelho, lida na hora (sem rede). Serve para o app abrir
+ * direto no Início, sem esperar o Supabase renovar o login pela internet (no iPhone,
+ * o app instalado costuma reabrir do zero). A renovação continua em segundo plano;
+ * se o login não valer mais, o Supabase avisa "saiu" e o app volta para a abertura.
+ */
+export function storedSession(): Session | null {
+  if (!url) return null
+  try {
+    const key = `sb-${new URL(url).hostname.split('.')[0]}-auth-token`
+    const raw = JSON.parse(localStorage.getItem(key) ?? 'null') as Session | null
+    return raw && typeof raw.refresh_token === 'string' && raw.user?.id ? raw : null
+  } catch {
+    return null
+  }
+}

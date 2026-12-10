@@ -1,5 +1,23 @@
 # Progresso do LUME
 
+## Versão 3 (10/12/2026)
+- **Guia novo**: cada passo acende a própria função na tela (lançamento rápido, saldo/Finanças,
+  botão +, Agenda, Planner, sino, Perfil) com uma caixa de texto ao lado. "Pular" e "Voltar" em todos.
+- **Abertura rápida no iPhone**: o app abre com o login salvo no aparelho, sem esperar a internet; a
+  renovação acontece em segundo plano. Animação curta da marca a cada abertura.
+- **Rotinas** com resumo do dia (anel de progresso), linha do tempo de "Hoje" e "Na semana".
+- **Bloqueio do app**: PIN de 4 a 6 números (guardado só como resumo PBKDF2) e Face ID/digital
+  (WebAuthn do próprio aparelho). Bloqueia ao abrir e depois de 0, 1, 5 ou 15 min fora. Perfil → Bloqueio.
+- **Dívidas e empréstimos** (Finanças → Dívidas e empréstimos): quem te deve e quem você deve,
+  pagamentos parciais, quitar, lembrete no dia combinado (sino e celular) e "Lembrar no WhatsApp".
+- **Foto do perfil**: reduzida no aparelho para 256 px (JPEG) e sincronizada com a conta.
+- **Plano do salário** no Início: depois que a entrada fixa cai, mostra contas fixas, metas (o
+  necessário por mês até o prazo) e o que sobra livre.
+- **Compartilhados**: lista, meta ou agenda da casa com outra pessoa do LUME. Convite por link
+  (WhatsApp) ou por e-mail; resumo em texto para mandar no WhatsApp a quem não usa o app. Precisa de
+  internet e de conta. Banco: migração `20261210000000_versao3.sql` (07 §9).
+- `vitest` 232/232 · `e2e` 118/118 · RLS ok · app inicial 495,8 kB.
+
 ## Mais ajustes (10/12/2026)
 - Finanças com "< Início". Nova ideia de hábito: Meditar (10 minutos por dia).
 - Rotinas numa função só: o que se repete na Agenda, as contas e entradas fixas e as tarefas que

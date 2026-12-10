@@ -288,3 +288,11 @@ Espaçamentos, exemplos só no primeiro uso, entrar/criar conta mais limpo, assi
 próxima versão com os benefícios, onda acompanhando o tema, Planner sem foco e sem gráfico, repetições
 indo sozinhas para a rotina, Agenda distinguindo compromisso de tarefa e vindo antes do Planner,
 voltar no Fechamento e no Painel anual, Perfil sem exportar e sem modo do sistema, rodapé espaçado.
+
+## 34. Versão 3: guia na própria função, bloqueio, dívidas, salário e compartilhar
+
+A Beatriz pediu: guia que destaca cada função com uma caixa ao lado; abrir mais rápido no iPhone,
+com uma animação a cada entrada; Rotinas mais bonitas; bloqueio com senha ou digital; dívidas e
+empréstimos com lembrete para cobrar; foto no perfil; plano do salário (contas fixas, metas e o que
+sobra); compartilhar lista, meta ou agenda pelo WhatsApp e com outra pessoa do LUME. Tudo feito;
+o Compartilhar e a foto precisam da migração da versão 3 no Supabase.

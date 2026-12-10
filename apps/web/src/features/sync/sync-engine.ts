@@ -1,6 +1,6 @@
 import type { PaymentMethod } from '@/features/finance/accounts-store'
 import type { Transaction } from '@/features/finance/transactions-store'
-import type { Preferences } from '@/features/preferences/preferences-storage'
+import { isAvatar, type Preferences } from '@/features/preferences/preferences-storage'
 import { buildMonthlyReport, monthKey, reportSnapshot, shiftMonth } from '@/features/report/monthly-report'
 
 import type { CloudAccount, CloudApi, CloudCard, CloudMonthlyReport, CloudPreferences, CloudTransaction } from './cloud-api'
@@ -201,6 +201,7 @@ export const toCloudPreferences = (p: Preferences): CloudPreferences => ({
   hide_balance: p.hideBalance,
   onboarding_completed: p.onboardingCompleted,
   display_name: p.displayName,
+  avatar_url: p.avatar,
 })
 
 const fromCloud = (c: CloudPreferences): Partial<Preferences> => ({
@@ -209,6 +210,7 @@ const fromCloud = (c: CloudPreferences): Partial<Preferences> => ({
   hideBalance: c.hide_balance,
   onboardingCompleted: c.onboarding_completed,
   ...(c.display_name ? { displayName: c.display_name } : {}),
+  avatar: isAvatar(c.avatar_url) ? c.avatar_url : null,
 })
 
 /**

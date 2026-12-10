@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { eventsStore } from '@/features/agenda/events-store'
 import { accountsStore } from '@/features/finance/accounts-store'
 import { categoryMemory } from '@/features/finance/category-memory'
+import { loansStore } from '@/features/finance/loans-store'
 import { budgetsStore } from '@/features/finance/plans-store'
 import { recurringStore } from '@/features/finance/recurring-store'
 import { transactionsStore } from '@/features/finance/transactions-store'
@@ -39,7 +40,7 @@ export async function syncAll(api: CloudApi) {
   await finishPaymentMethods(api, accountsStore)
   await syncCategoryRules(api, categoryMemory)
   // contas fixas: com a lista do banco em mãos, cria os lançamentos do mês que faltam
-  await syncPlans(api, { budgets: budgetsStore, recurring: recurringStore })
+  await syncPlans(api, { budgets: budgetsStore, recurring: recurringStore, loans: loansStore })
   recurringStore.generate()
   // metas e projetos antes das tarefas (que apontam para eles)
   await syncGoals(api, goalStores)

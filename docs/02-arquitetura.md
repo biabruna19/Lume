@@ -195,3 +195,20 @@ Conexão com o banco e extrato OFX ficam desligados até `VITE_OPEN_FINANCE=on` 
 ## Rotina automática
 
 `features/planner/auto-routine.ts` junta à tela Rotinas (em "Hoje" e "Outros dias") a partir dos compromissos com repetição, das contas fixas e das tarefas que repetem. Nada é copiado: editar o original muda a rotina.
+
+## Versão 3
+
+- **Abertura**: `lib/supabase.ts` (`storedSession`) e `auth-context.tsx` abrem com o login salvo;
+  animação em `index.html` (`#lume-splash`), removida em `main.tsx`.
+- **Guia**: `features/welcome/first-steps-tour.tsx` acha os elementos `[data-tour]` (barra de baixo,
+  lateral, sino, Início) e desenha o destaque e a caixa ao lado.
+- **Bloqueio**: `features/lock/lock-store.ts` (configuração, no app inicial), `lock-crypto.ts`
+  (PBKDF2 e WebAuthn) e `lock-screen.tsx`, baixados à parte; `LockGate` em `main.tsx`.
+- **Dívidas**: `features/finance/loans-store.ts` + `loan-math.ts`, sincroniza em `plans-sync.ts`;
+  avisos em `alerts.ts`/`schedule.ts`; tela `pages/loans-page.tsx`.
+- **Plano do salário**: `features/finance/salary-plan.ts` (cálculo) e `salary-plan-card.tsx`.
+- **Foto**: `features/preferences/avatar.ts` (recorte e redução), em `Preferences.avatar`.
+- **Compartilhados**: `features/shared/shared-api.ts` (Supabase direto, sem fila offline),
+  `use-shared.ts`, páginas `shared-page.tsx`, `shared-space-page.tsx` e `invite-page.tsx`
+  (`/convite/:código`; aberto sem login, volta depois de entrar). WhatsApp: `lib/share.ts`.
+- **Tarefa e compromisso na ação rápida** são baixados quando escolhidos (app inicial < 500 kB).

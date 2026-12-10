@@ -42,7 +42,7 @@ function fakeCloud() {
     scheduled: new Map<string, CloudScheduled & { sent: boolean }>(),
     calls: 0,
   }
-  let prefs: CloudPreferences = { accent: 'roxo', color_mode: 'dark', hide_balance: false, onboarding_completed: false, display_name: '' }
+  let prefs: CloudPreferences = { accent: 'roxo', color_mode: 'dark', hide_balance: false, onboarding_completed: false, display_name: '', avatar_url: null }
   const calls = { insert: 0, savePrefs: 0 }
   let failInsert = false
   const api: CloudApi = {

@@ -68,3 +68,17 @@ Todo teste E2E falha se aparecer erro de JavaScript ou erro no console.
 Precisam das contas reais configuradas (passo a passo no `07`): login por e-mail e Google no
 Supabase de verdade, sincronização entre dois aparelhos reais, Web Push no celular, respostas da
 IA e a conexão com bancos pela Pluggy. A lógica de cada um tem testes com o serviço simulado.
+
+## Versão 3
+
+- `loans.test.ts` (pagamento parcial e quitação, valores inválidos, lembrete no sino e no celular,
+  ida e volta do banco), `salary-plan.test.ts`, `shared.test.ts` (resumo do WhatsApp, link e
+  convite guardado antes do login), `lock.test.tsx` (PIN guardado só como resumo, abre trancado e
+  libera com o PIN certo).
+- E2E `versão 3`: dívida com lembrete e WhatsApp, pagamento parcial, bloqueio com PIN depois de
+  recarregar. Guia novo no E2E `cadastro local`. Telas novas na varredura de axe.
+- Banco: empréstimo em centavos, foto só JPEG pequeno, compartilhados (quem não participa não vê
+  nem grava, entra pelo link, aceita convite por e-mail, item no nome de quem criou, só o dono
+  apaga, o dono não sai, apagar leva os itens). A varredura de funções `security definer` só libera
+  as do Compartilhados para quem está logado.
+- Face ID/digital real só no aparelho (o navegador de teste não tem leitor).

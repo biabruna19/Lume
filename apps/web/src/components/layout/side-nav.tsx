@@ -10,13 +10,13 @@ export function SideNav({ onQuickAdd }: { onQuickAdd: () => void }) {
   return (
     <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-[color-mix(in_oklab,var(--bg)_70%,transparent)] px-4 py-6 backdrop-blur-xl lg:flex">
       <LumeLogo size="sm" layout="inline" tagline={false} className="px-2" />
-      <button type="button" onClick={onQuickAdd} aria-haspopup="dialog"
+      <button type="button" onClick={onQuickAdd} aria-haspopup="dialog" data-tour="add"
         className="lume-grad-button lume-sheen mt-8 flex min-h-11 items-center justify-center gap-2 rounded-full text-lume-body font-medium text-white shadow-[var(--lume-shadow-glow)] transition hover:brightness-110 active:scale-[0.97]">
         <Plus className="size-4" strokeWidth={2.6} aria-hidden /> Lançar
       </button>
       <nav aria-label="Navegação principal" className="mt-6 flex flex-col gap-1">
         {sideItems.map(({ to, label, icon: Icon, end }) => (
-          <NavLink key={to} to={to} end={end}
+          <NavLink key={to} to={to} end={end} data-tour={`nav-${to}`}
             className={({ isActive }) =>
               `flex min-h-11 items-center gap-3 rounded-[0.9rem] px-3 text-lume-body font-medium transition ${isActive ? 'bg-surface-2 text-fg' : 'text-fg-2 hover:bg-surface hover:text-fg'}`
             }>

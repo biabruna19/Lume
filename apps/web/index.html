@@ -28,8 +28,24 @@
         document.documentElement.dataset.accent = p.accent || 'roxo';
       } catch (e) {}
     </script>
+    <style>
+      /* Abertura animada: aparece antes do app carregar e some quando ele está pronto. */
+      #lume-splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #09090d; transition: opacity .45s ease, visibility .45s; }
+      :root[data-mode='light'] #lume-splash { background: #f6f5fa; }
+      #lume-splash.out { opacity: 0; visibility: hidden; }
+      #lume-splash .box { position: relative; display: grid; justify-items: center; gap: 18px; }
+      #lume-splash .glow { position: absolute; left: calc(50% - 110px); top: -68px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(closest-side, rgba(168, 85, 247, .35), transparent); animation: lume-glow 1.6s ease-out both; }
+      #lume-splash svg { position: relative; width: 84px; height: 84px; animation: lume-star 1.1s cubic-bezier(.2, .8, .2, 1) both; }
+      #lume-splash .word { position: relative; font: 600 26px/1 system-ui, -apple-system, sans-serif; letter-spacing: .32em; margin-right: -.32em; color: #ece9f5; animation: lume-word .9s .35s ease-out both; }
+      :root[data-mode='light'] #lume-splash .word { color: #17151f; }
+      @keyframes lume-star { from { opacity: 0; transform: scale(.4) rotate(-90deg); } to { opacity: 1; transform: none; } }
+      @keyframes lume-word { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      @keyframes lume-glow { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { #lume-splash svg, #lume-splash .word, #lume-splash .glow { animation: none; } }
+    </style>
   </head>
   <body>
+    <div id="lume-splash" aria-hidden="true"><div class="box"><span class="glow"></span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true">  <defs>    <linearGradient id="sw" x1="0.3" y1="0" x2="0.5" y2="0.7"><stop offset="0" stop-color="#F9B8AC"/><stop offset="0.5" stop-color="#F38C98"/><stop offset="1" stop-color="#E4587F"/></linearGradient>    <linearGradient id="sc" x1="0.5" y1="0.35" x2="0.6" y2="1"><stop offset="0" stop-color="#B64DF2"/><stop offset="0.5" stop-color="#9A2FEA"/><stop offset="1" stop-color="#7420D6"/></linearGradient>    <clipPath id="sa"><polygon points="-40.59,169.59 135.74,-73.12 14.39,-161.28 -161.95,81.42"/></clipPath>    <clipPath id="sb"><polygon points="-35.74,173.12 140.59,-69.59 261.95,18.58 85.61,261.28"/></clipPath>  </defs>  <g clip-path="url(#sa)"><path d="M50 2 C53 35 63 46 97 50 C63 54 53 65 50 98 C47 65 37 54 3 50 C37 46 47 35 50 2 Z" transform="rotate(9 50 50)" fill="url(#sw)"/></g>  <g clip-path="url(#sb)"><path d="M50 2 C53 35 63 46 97 50 C63 54 53 65 50 98 C47 65 37 54 3 50 C37 46 47 35 50 2 Z" transform="rotate(9 50 50)" fill="url(#sc)"/></g></svg><span class="word">LUME</span></div></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

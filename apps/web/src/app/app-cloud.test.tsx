@@ -13,6 +13,7 @@ const { signInWithPassword, verifyOtp } = vi.hoisted(() => ({
 }))
 vi.mock('@/lib/supabase', () => ({
   cloudEnabled: true,
+  storedSession: () => null,
   supabase: {
     auth: {
       getSession: async () => ({ data: { session: null } }),

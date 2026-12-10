@@ -674,6 +674,102 @@ end $$;
 reset role;
 select pg_temp.check((select limit_cents from public.budgets where category = 'Alimentação') = 80000 and (select count(*) from public.recurring_transactions) = 1, 'D não alterou orçamento nem apagou conta fixa de C');
 
+-- ── Versão 3: dívidas, foto do perfil e compartilhados ──
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000e1', 'eva@teste.local', '{"display_name":"Eva"}'),
+  ('00000000-0000-0000-0000-0000000000f1', 'fabi@teste.local', '{"display_name":"Fabi"}'),
+  ('00000000-0000-0000-0000-0000000000a9', 'gui@teste.local', '{"display_name":"Gui"}');
+
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
+set role authenticated;
+insert into public.loans (user_id, direction, person, amount_cents, started_on, due_on)
+values (auth.uid(), 'lent', 'Ana', 20000, current_date, current_date + 7);
+select pg_temp.check((select amount_cents from public.loans) = 20000, 'E registra empréstimo em centavos');
+do $$ begin
+  insert into public.loans (user_id, direction, person, amount_cents, started_on) values (auth.uid(), 'lent', 'Ana', 0, current_date);
+  raise exception 'FALHOU: aceitou empréstimo de 0';
+exception when check_violation then raise notice 'ok: empréstimo precisa de valor';
+end $$;
+update public.profiles set avatar_url = 'data:image/jpeg;base64,AAAA' where id = auth.uid();
+select pg_temp.check((select avatar_url from public.profiles) like 'data:image/jpeg%', 'E salva a foto do perfil');
+do $$ begin
+  update public.profiles set avatar_url = 'https://exemplo.com/x.png' where id = auth.uid();
+  raise exception 'FALHOU: aceitou foto que não é JPEG embutido';
+exception when check_violation then raise notice 'ok: foto só como JPEG pequeno';
+end $$;
+
+-- E cria uma lista compartilhada (o id vem do app) e já participa dela
+insert into public.shared_spaces (id, owner_id, kind, name) values ('5aaaaaaa-0000-0000-0000-000000000001', auth.uid(), 'list', 'Mercado da casa');
+select pg_temp.check((select count(*) from public.shared_members) = 1, 'quem cria o compartilhado já participa');
+insert into public.shared_items (space_id, title) values ('5aaaaaaa-0000-0000-0000-000000000001', 'Arroz');
+insert into public.shared_invites (space_id, email) values ('5aaaaaaa-0000-0000-0000-000000000001', 'gui@teste.local');
+do $$ begin
+  update public.shared_spaces set owner_id = '00000000-0000-0000-0000-0000000000f1';
+  raise exception 'FALHOU: trocou o dono';
+exception when insufficient_privilege then raise notice 'ok: ninguém troca o dono do compartilhado';
+end $$;
+
+-- F não participa: não vê nada nem grava
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
+select pg_temp.check((select count(*) from public.loans) = 0, 'F não vê empréstimos de E');
+select pg_temp.check((select count(*) from public.shared_spaces) + (select count(*) from public.shared_items) + (select count(*) from public.shared_invites) = 0, 'F não vê o compartilhado de E');
+do $$ begin
+  insert into public.shared_items (space_id, title) values ('5aaaaaaa-0000-0000-0000-000000000001', 'Invasão');
+  raise exception 'FALHOU: F gravou sem participar';
+exception when insufficient_privilege then raise notice 'ok: F não grava sem participar';
+end $$;
+do $$ begin
+  insert into public.shared_members (space_id, user_id) values ('5aaaaaaa-0000-0000-0000-000000000001', auth.uid());
+  raise exception 'FALHOU: F se colocou como participante';
+exception when insufficient_privilege then raise notice 'ok: F não entra sem convite';
+end $$;
+select pg_temp.check((select shared_join('codigo-errado')) is null, 'código errado não entra');
+select pg_temp.check((select count(*) from public.shared_my_invites()) = 0, 'F não vê convite que é de outra pessoa');
+
+-- F entra pelo link (código) e passa a ver e editar
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
+set role authenticated;
+select pg_temp.check((select name from public.shared_preview((select invite_code from public.shared_spaces where id = '5aaaaaaa-0000-0000-0000-000000000001'))) is null, 'sem o código de verdade, F nem vê a prévia');
+reset role;
+select set_config('lume.code', (select invite_code from public.shared_spaces where id = '5aaaaaaa-0000-0000-0000-000000000001'), false);
+set role authenticated;
+select pg_temp.check((select name from public.shared_preview(current_setting('lume.code'))) = 'Mercado da casa', 'com o link, F vê a prévia do convite');
+select pg_temp.check((select shared_join(current_setting('lume.code'))) = '5aaaaaaa-0000-0000-0000-000000000001', 'F entra pelo link');
+update public.shared_items set done = true where title = 'Arroz';
+select pg_temp.check((select done from public.shared_items where title = 'Arroz'), 'F marca item da lista compartilhada');
+do $$ begin
+  insert into public.shared_items (space_id, title, created_by) values ('5aaaaaaa-0000-0000-0000-000000000001', 'Falso', '00000000-0000-0000-0000-0000000000e1');
+  raise exception 'FALHOU: F criou item em nome de E';
+exception when insufficient_privilege then raise notice 'ok: item fica no nome de quem criou';
+end $$;
+select pg_temp.check((select display_name from public.shared_members where user_id = auth.uid()) = 'Fabi', 'participante aparece com o nome');
+do $$ begin
+  delete from public.shared_spaces;
+  if exists (select 1 from public.shared_spaces) then raise notice 'ok: só o dono apaga o compartilhado'; else raise exception 'FALHOU: F apagou o compartilhado'; end if;
+end $$;
+delete from public.shared_members where user_id <> auth.uid();
+select pg_temp.check((select count(*) from public.shared_members) = 2, 'F não remove outros participantes');
+
+-- G aceita o convite por e-mail
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a9');
+select pg_temp.check((select name from public.shared_my_invites()) = 'Mercado da casa', 'G vê o convite pelo e-mail');
+select pg_temp.check((select shared_answer_invite((select invite_id from public.shared_my_invites()), true)) is not null, 'G aceita o convite');
+select pg_temp.check((select count(*) from public.shared_items) = 1 and (select count(*) from public.shared_invites) = 0, 'G vê a lista e o convite some');
+
+-- F sai; o dono não sai (apaga)
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
+delete from public.shared_members where user_id = auth.uid();
+select pg_temp.check((select count(*) from public.shared_spaces) = 0, 'F saiu e não vê mais');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
+delete from public.shared_members where user_id = auth.uid();
+select pg_temp.check((select count(*) from public.shared_members where user_id = auth.uid()) = 1, 'o dono não sai do próprio compartilhado');
+delete from public.shared_spaces;
+select pg_temp.check((select count(*) from public.shared_spaces) = 0, 'o dono apaga o compartilhado');
+reset role;
+select pg_temp.check((select count(*) from public.shared_items) = 0, 'apagar o compartilhado apaga os itens');
+
 -- Varredura geral (vale para qualquer tabela nova): RLS ligado em todas as tabelas de
 -- public, visitante sem login (anon) sem nenhum acesso e funções privilegiadas fechadas.
 reset role;
@@ -690,8 +786,11 @@ select pg_temp.check(not exists (
 select pg_temp.check(not exists (
   select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.prosecdef and p.prorettype <> 'trigger'::regtype
-    and (has_function_privilege('anon', p.oid, 'EXECUTE') or has_function_privilege('authenticated', p.oid, 'EXECUTE'))
-), 'funções security definer não podem ser chamadas pelo app');
+    and (has_function_privilege('anon', p.oid, 'EXECUTE')
+      or (has_function_privilege('authenticated', p.oid, 'EXECUTE')
+        -- exceções conferidas: só as do Compartilhados, que checam auth.uid() (testadas acima)
+        and p.proname not in ('is_space_member', 'shared_preview', 'shared_join', 'shared_my_invites', 'shared_answer_invite')))
+), 'funções security definer: anon nunca; o app só chama as do Compartilhados');
 select pg_temp.check(not exists (
   select 1 from pg_policies where schemaname = 'public' and ('anon' = any(roles))
 ), 'nenhuma política de acesso para anon');

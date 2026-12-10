@@ -5,7 +5,7 @@ import { bottomLeft, bottomRight, type NavItem } from './nav-items'
 
 function Tab({ to, label, icon: Icon, end }: NavItem) {
   return (
-    <NavLink to={to} end={end} className="group flex min-h-12 flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium">
+    <NavLink to={to} end={end} data-tour={`nav-${to}`} className="group flex min-h-12 flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium">
       {({ isActive }) => (
         <>
           <Icon
@@ -31,7 +31,7 @@ export function BottomNav({ onQuickAdd }: { onQuickAdd: () => void }) {
           <Tab key={i.to} {...i} />
         ))}
         <div className="flex flex-1 justify-center">
-          <button type="button" onClick={onQuickAdd} aria-label="Ação rápida" aria-haspopup="dialog"
+          <button type="button" onClick={onQuickAdd} aria-label="Ação rápida" aria-haspopup="dialog" data-tour="add"
             className="-mt-5 grid size-[3.25rem] place-items-center rounded-full text-white shadow-[var(--lume-shadow-glow-strong)] ring-4 ring-bg transition active:scale-90"
             style={{ background: 'radial-gradient(circle at 35% 28%, var(--accent-mid), var(--accent) 65%)' }}>
             <Plus className="size-6" strokeWidth={2.4} aria-hidden />

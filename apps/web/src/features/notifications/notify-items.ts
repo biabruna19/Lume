@@ -1,4 +1,5 @@
 import type { Budget } from '@/features/finance/plans-store'
+import { isOpen, remainingCents, type Loan } from '@/features/finance/loan-math'
 import { agendaByDay, type AgendaItem, type AgendaSources } from '@/features/agenda/agenda-items'
 import type { CreditCard } from '@/features/finance/accounts-store'
 import { cardSummary } from '@/features/finance/card-cycle'
@@ -20,7 +21,13 @@ export type NotifySources = AgendaSources & {
   habitIdx: LogIndex
   /** Orçamentos por categoria (ausente = nenhum). */
   budgets?: Budget[]
+  /** Dívidas e empréstimos (ausente = nenhum). */
+  loans?: Loan[]
 }
+
+/** Empréstimos em aberto com data combinada (para lembrar de cobrar ou pagar). */
+export const openLoansWithDue = (src: NotifySources) => (src.loans ?? []).filter((l): l is Loan & { dueOn: Day } => isOpen(l) && !!l.dueOn && remainingCents(l) > 0)
+export const loanText = (l: Loan) => (l.direction === 'lent' ? `Cobrar ${formatCents(remainingCents(l))} de ${l.person}` : `Pagar ${formatCents(remainingCents(l))} para ${l.person}`)
 
 export const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 /** Dia + "HH:MM" no horário deste aparelho. */

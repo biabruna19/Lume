@@ -106,6 +106,7 @@ export function NotificationsButton() {
         onClick={() => setOpen(true)}
         aria-label={unread ? `Notificações: ${unread} ${unread === 1 ? 'nova' : 'novas'}` : 'Notificações'}
         aria-haspopup="dialog"
+        data-tour="bell"
         className="relative -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-fg transition hover:bg-surface-2 active:scale-90">
         <Bell className="size-[1.35rem]" strokeWidth={1.7} aria-hidden />
         {unread ? <span className="absolute right-2 top-2 size-2.5 rounded-full bg-[var(--lume-coral)] ring-2 ring-bg" aria-hidden /> : null}

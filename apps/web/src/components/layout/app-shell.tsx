@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Outlet, ScrollRestoration, useLocation, useSearchParams } from 'react-router'
+import { Outlet, ScrollRestoration, useLocation, useNavigate, useSearchParams } from 'react-router'
 
+import { pendingInvite } from '@/features/shared/pending-invite'
 import { LumeBackground } from '@/components/visual/LumeBackground'
 import { LazyTransactionEditor } from '@/features/finance/transaction-editor-lazy'
 import { LazyEventEditor } from '@/features/agenda/event-editor-lazy'
@@ -33,6 +34,12 @@ export function AppShell() {
     return () => clearTimeout(id)
   }, [params, setParams])
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  // convite aberto antes de entrar na conta
+  useEffect(() => {
+    const path = pendingInvite.take()
+    if (path) navigate(path, { replace: true })
+  }, [navigate])
   const tourPending = useTourPending()
   const openQuickAdd = (mode?: 'expense' | 'income') => setQuickAdd({ open: true, mode })
   // contas fixas: cria os lançamentos que venceram (ao abrir e ao voltar para o app)

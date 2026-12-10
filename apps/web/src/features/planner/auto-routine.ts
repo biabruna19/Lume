@@ -24,6 +24,8 @@ export type AutoItem = {
   /** O que é, em uma palavra: "Compromisso", "Conta fixa", "Entrada fixa", "Tarefa". */
   label: string
   amountCents: number | null
+  /** Horário ("HH:MM") ou null. */
+  time: string | null
   /** Acontece hoje. */
   today: boolean
 }
@@ -46,7 +48,7 @@ export function autoRoutine({ events, fixed, tasks, today }: { events: CalendarE
       key: `e:${e.id}`, source: 'event', refId: e.id, title: e.title,
       when: withTime(describeRecurrence(rule, e.startsOn), e.startTime),
       label: e.kind === 'bill' ? 'Conta' : 'Compromisso',
-      amountCents: e.amountCents, today: occurrenceStarts(e, today, today).length > 0,
+      amountCents: e.amountCents, time: e.startTime, today: occurrenceStarts(e, today, today).length > 0,
     })
   }
 
@@ -57,7 +59,7 @@ export function autoRoutine({ events, fixed, tasks, today }: { events: CalendarE
       key: `f:${r.id}`, source: 'fixed', refId: r.id, title: r.description,
       when: `Todo mês, dia ${r.day}`,
       label: r.type === 'income' ? 'Entrada fixa' : 'Conta fixa',
-      amountCents: r.amountCents, today: due === today && r.startsOn <= today,
+      amountCents: r.amountCents, time: null, today: due === today && r.startsOn <= today,
     })
   }
 
@@ -67,7 +69,7 @@ export function autoRoutine({ events, fixed, tasks, today }: { events: CalendarE
     out.push({
       key: `t:${t.id}`, source: 'task', refId: t.id, title: t.title,
       when: withTime(describeRecurrence(rule, t.dueOn), t.dueTime),
-      label: 'Tarefa', amountCents: null, today: t.dueOn === today && t.completedAt === null,
+      label: 'Tarefa', amountCents: null, time: t.dueTime, today: t.dueOn === today && t.completedAt === null,
     })
   }
 

@@ -3,7 +3,7 @@ import { addDays, dayOf, weekday, type Day } from '@/features/planner/days'
 import { monthKey, monthName } from '@/features/report/monthly-report'
 import { formatCents } from '@/lib/money'
 
-import { amountText, at, billItems, cardUsage, daysWord, monthSpentCents, namesText, nextDays, openGoalsWithDeadline, pendingHabits, urlFor, type NotifySources } from './notify-items'
+import { amountText, at, billItems, cardUsage, daysWord, loanText, monthSpentCents, namesText, nextDays, openGoalsWithDeadline, openLoansWithDue, pendingHabits, urlFor, type NotifySources } from './notify-items'
 import type { NotificationSettings } from './settings'
 
 /**
@@ -40,6 +40,13 @@ export function buildSchedule(src: NotifySources, s: NotificationSettings, now: 
         add({ ...base, key: `bill:${it.key}:late${o}`, title: 'Conta atrasada', body: `${it.title} venceu há ${o} ${o === 1 ? 'dia' : 'dias'}${amountText(it)}`, at: at(addDays(it.day, o), s.bills.time) })
     }
   }
+
+  if (s.bills.on)
+    for (const l of openLoansWithDue(src)) {
+      const base = { kind: 'bill' as const, url: '/financas/dividas', body: loanText(l) }
+      if (s.bills.daysBefore > 0) add({ ...base, key: `loan:${l.id}:${l.dueOn}:pre`, title: `Combinado para ${daysWord(s.bills.daysBefore)}`, at: at(addDays(l.dueOn, -s.bills.daysBefore), s.bills.time) })
+      add({ ...base, key: `loan:${l.id}:${l.dueOn}:day`, title: l.direction === 'lent' ? 'Dia de cobrar' : 'Dia de pagar', at: at(l.dueOn, s.bills.time) })
+    }
 
   if (s.events.on || s.tasks.on) {
     for (const list of agendaByDay(src, today, addDays(last, 1), today).values())

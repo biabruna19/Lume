@@ -130,6 +130,19 @@ export type CloudRecurring = {
   created_at: string
   updated_at: string
 }
+export type CloudLoan = {
+  id: string
+  direction: string
+  person: string
+  amount_cents: number
+  description: string
+  started_on: string
+  due_on: string | null
+  payments: unknown
+  settled_at: string | null
+  created_at: string
+  updated_at: string
+}
 /** Tabelas da 2ª parte do Planner, da Agenda e das Metas, com a linha de cada uma. */
 export type PlannerRows = {
   habits: CloudHabit
@@ -143,10 +156,11 @@ export type PlannerRows = {
   goal_contributions: CloudContribution
   budgets: CloudBudget
   recurring_transactions: CloudRecurring
+  loans: CloudLoan
 }
 export type PlannerTable = keyof PlannerRows
 /** Chave de cada tabela (o que identifica a linha ao criar ou atualizar). */
-export const PLANNER_KEYS: Record<PlannerTable, string> = { habits: 'id', habit_logs: 'habit_id,log_date', routines: 'id', routine_logs: 'routine_id,log_date', notes: 'id', calendar_events: 'id', projects: 'id', goals: 'id', goal_contributions: 'id', budgets: 'id', recurring_transactions: 'id' }
+export const PLANNER_KEYS: Record<PlannerTable, string> = { habits: 'id', habit_logs: 'habit_id,log_date', routines: 'id', routine_logs: 'routine_id,log_date', notes: 'id', calendar_events: 'id', projects: 'id', goals: 'id', goal_contributions: 'id', budgets: 'id', recurring_transactions: 'id', loans: 'id' }
 const PLANNER_COLUMNS: Record<PlannerTable, string> = {
   habits: 'id, name, icon, color, schedule, target, unit, position, archived_at, created_at',
   habit_logs: 'habit_id, log_date, value',
@@ -159,9 +173,10 @@ const PLANNER_COLUMNS: Record<PlannerTable, string> = {
   goal_contributions: 'id, goal_id, amount_cents, contributed_on, note, created_at, updated_at',
   budgets: 'id, category, limit_cents, created_at, updated_at',
   recurring_transactions: 'id, description, amount_cents, type, category, method_id, day, starts_on, ends_on, generated_through, created_at, updated_at',
+  loans: 'id, direction, person, amount_cents, description, started_on, due_on, payments, settled_at, created_at, updated_at',
 }
-export type SoftDeleteTable = 'habits' | 'routines' | 'notes' | 'calendar_events' | 'projects' | 'goals' | 'goal_contributions' | 'budgets' | 'recurring_transactions'
-const SOFT_DELETE: PlannerTable[] = ['habits', 'routines', 'notes', 'calendar_events', 'projects', 'goals', 'goal_contributions', 'budgets', 'recurring_transactions']
+export type SoftDeleteTable = 'habits' | 'routines' | 'notes' | 'calendar_events' | 'projects' | 'goals' | 'goal_contributions' | 'budgets' | 'recurring_transactions' | 'loans'
+const SOFT_DELETE: PlannerTable[] = ['habits', 'routines', 'notes', 'calendar_events', 'projects', 'goals', 'goal_contributions', 'budgets', 'recurring_transactions', 'loans']
 
 export type CloudPushSubscription = { endpoint: string; p256dh: string; auth: string; user_agent: string }
 export type CloudScheduled = { key: string; kind: string; title: string; body: string; url: string; scheduled_for: string }
@@ -172,6 +187,8 @@ export type CloudPreferences = {
   hide_balance: boolean
   onboarding_completed: boolean
   display_name: string
+  /** Foto (profiles.avatar_url). */
+  avatar_url: string | null
 }
 
 /** Tudo que a sincronização precisa do servidor. Os testes usam uma versão em memória. */
@@ -271,17 +288,17 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
     async loadPreferences() {
       const [prefs, profile] = await Promise.all([
         sb.from('user_preferences').select('accent, color_mode, hide_balance, onboarding_completed').maybeSingle(),
-        sb.from('profiles').select('display_name').maybeSingle(),
+        sb.from('profiles').select('display_name, avatar_url').maybeSingle(),
       ])
       fail(prefs.error)
       fail(profile.error)
       if (!prefs.data) return null
-      return { ...prefs.data, display_name: profile.data?.display_name ?? '' } as CloudPreferences
+      return { ...prefs.data, display_name: profile.data?.display_name ?? '', avatar_url: profile.data?.avatar_url ?? null } as CloudPreferences
     },
-    async savePreferences({ display_name, ...prefs }) {
+    async savePreferences({ display_name, avatar_url, ...prefs }) {
       const [a, b] = await Promise.all([
         sb.from('user_preferences').update(prefs).eq('user_id', userId),
-        sb.from('profiles').update({ display_name }).eq('id', userId),
+        sb.from('profiles').update({ display_name, avatar_url }).eq('id', userId),
       ])
       fail(a.error)
       fail(b.error)

@@ -168,3 +168,12 @@ Retirado do app a pedido (09/12/2026). Nada a configurar.
 Formas de entrar: **e-mail e senha** e **Google**
 (depois de ativado, ver acima).
 Recuperar senha: link por e-mail que abre a tela **Nova senha**.
+
+## 9. Versão 3 (dívidas, foto do perfil e compartilhados)
+
+1. **Banco**: no Supabase, abra **SQL Editor**, cole o conteúdo de
+   `supabase/migrations/20261210000000_versao3.sql` e clique em **Run**.
+2. Nada muda na Vercel: não há variáveis novas.
+3. **Testar**: Finanças → Dívidas e empréstimos; Perfil → foto; Perfil → Compartilhados (crie uma
+   lista e mande o convite para outra conta de teste).
+4. Bloqueio do app e plano do salário não usam o banco.

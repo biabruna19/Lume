@@ -7,7 +7,7 @@ import { weekStats } from '@/features/planner/productivity'
 import { monthKey, monthName } from '@/features/report/monthly-report'
 import { formatCents } from '@/lib/money'
 
-import { amountText, billItems, cardUsage, daysWord, hm, monthSpentCents, namesText, openGoalsWithDeadline, pendingHabits, urlFor, type NotifySources } from './notify-items'
+import { amountText, billItems, cardUsage, daysWord, hm, loanText, monthSpentCents, namesText, openGoalsWithDeadline, openLoansWithDue, pendingHabits, urlFor, type NotifySources } from './notify-items'
 import type { NotificationSettings } from './settings'
 
 export type AlertLevel = 'danger' | 'warning' | 'info'
@@ -35,6 +35,15 @@ export function buildAlerts(src: NotifySources, s: NotificationSettings, now: Da
       out.push({ key: `due:${it.key}`, kind: 'bill', level: n <= 1 ? 'warning' : 'info', title: `Vence ${daysWord(n)}`, body: `${it.title}${amountText(it)}`, url: urlFor(it) })
     }
   }
+
+  // dívidas e empréstimos: no prazo combinado (mesma antecedência das contas)
+  if (s.bills.on)
+    for (const l of openLoansWithDue(src)) {
+      const n = daysBetween(today, l.dueOn)
+      if (n > s.bills.daysBefore) continue
+      const title = n < 0 ? (l.direction === 'lent' ? 'Hora de cobrar' : 'Pagamento combinado passou') : `Combinado para ${daysWord(n)}`
+      out.push({ key: `loan:${l.id}:${l.dueOn}`, kind: 'bill', level: n < 0 ? 'warning' : n <= 1 ? 'warning' : 'info', title, body: loanText(l), url: '/financas/dividas' })
+    }
 
   const todayItems = agendaByDay(src, today, today, today).get(today) ?? []
   if (s.events.on)

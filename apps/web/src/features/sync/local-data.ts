@@ -1,6 +1,7 @@
 import { eventsStore } from '@/features/agenda/events-store'
 import { accountsStore } from '@/features/finance/accounts-store'
 import { categoryMemory } from '@/features/finance/category-memory'
+import { loansStore } from '@/features/finance/loans-store'
 import { budgetsStore } from '@/features/finance/plans-store'
 import { recurringStore } from '@/features/finance/recurring-store'
 import { goalsStore } from '@/features/goals/goals-store'
@@ -32,6 +33,7 @@ export function clearLocalAccountData() {
   goalsStore.clear()
   budgetsStore.clear()
   recurringStore.clear()
+  loansStore.clear()
   settingsStore.clear()
   resetScheduleSignature()
   chatStore.clear()

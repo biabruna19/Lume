@@ -14,7 +14,13 @@ export type Preferences = {
   onboardingCompleted: boolean
   /** Esconde valores no cartão de saldo (ícone de olho). */
   hideBalance: boolean
+  /** Foto do perfil: JPEG pequeno (já reduzido) como data URL, ou null. */
+  avatar: string | null
 }
+
+export const AVATAR_PREFIX = 'data:image/jpeg;base64,'
+export const AVATAR_MAX = 200_000
+export const isAvatar = (v: unknown): v is string => typeof v === 'string' && v.startsWith(AVATAR_PREFIX) && v.length <= AVATAR_MAX && /^[A-Za-z0-9+/=]+$/.test(v.slice(AVATAR_PREFIX.length))
 
 export const STORAGE_KEY = 'lume.preferences.v1'
 
@@ -24,6 +30,7 @@ export const defaultPreferences: Preferences = {
   displayName: '',
   onboardingCompleted: false,
   hideBalance: false,
+  avatar: null,
 }
 
 export function loadPreferences(storage: Storage = localStorage): Preferences {
@@ -55,5 +62,6 @@ export function sanitizePreferences(value: unknown): Preferences {
     displayName: typeof v.displayName === 'string' ? v.displayName.trim().slice(0, 40) : '',
     onboardingCompleted: v.onboardingCompleted === true,
     hideBalance: v.hideBalance === true,
+    avatar: isAvatar(v.avatar) ? v.avatar : null,
   }
 }

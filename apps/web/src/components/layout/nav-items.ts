@@ -1,4 +1,4 @@
-import { CalendarDays, House, NotebookPen, Sparkles, Target, UserRound, Wallet, type LucideIcon } from 'lucide-react'
+import { CalendarDays, House, NotebookPen, Sparkles, Target, UserRound, Users, Wallet, type LucideIcon } from 'lucide-react'
 
 export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean }
 
@@ -18,6 +18,7 @@ export const sideItems: NavItem[] = [
   { to: '/planner', label: 'Planner', icon: NotebookPen },
   { to: '/financas', label: 'Finanças', icon: Wallet },
   { to: '/metas', label: 'Metas', icon: Target },
+  { to: '/compartilhados', label: 'Compartilhados', icon: Users },
   { to: '/assistente', label: 'Assistente', icon: Sparkles },
   { to: '/perfil', label: 'Perfil', icon: UserRound },
 ]

@@ -1,6 +1,7 @@
-import { Navigate, Outlet } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
 
 import { useAuth } from '@/features/auth/use-auth'
+import { pendingInvite } from '@/features/shared/pending-invite'
 import { usePreferences } from '@/features/preferences/use-preferences'
 import { useCloudSync } from '@/features/sync/use-cloud-sync'
 
@@ -17,9 +18,14 @@ export function RequireSetup() {
   const { preferences } = usePreferences()
   const { enabled, loading, session, recovering } = useAuth()
   const { status } = useCloudSync()
+  const { pathname } = useLocation()
   if (!enabled) return preferences.onboardingCompleted ? <Outlet /> : <Navigate to="/bem-vindo" replace />
   if (loading) return <Splash />
-  if (!session) return <Navigate to="/bem-vindo" replace />
+  if (!session) {
+    // link de convite aberto sem login: abre de novo depois de entrar
+    if (pathname.startsWith('/convite/')) pendingInvite.save(pathname)
+    return <Navigate to="/bem-vindo" replace />
+  }
   if (recovering) return <Navigate to="/nova-senha" replace />
   if (preferences.onboardingCompleted) return <Outlet />
   return status === 'starting' ? <Splash /> : <Navigate to="/configurar" replace />

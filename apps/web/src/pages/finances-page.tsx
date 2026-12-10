@@ -1,4 +1,4 @@
-import { CalendarRange, ChartNoAxesColumnIncreasing, ChevronRight, Landmark, ReceiptText } from 'lucide-react'
+import { CalendarRange, ChartNoAxesColumnIncreasing, ChevronRight, HandCoins, Landmark, ReceiptText } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 
@@ -17,6 +17,7 @@ import { SpendingDonut } from '@/features/finance/spending-donut'
 import { openTransactionEditor } from '@/features/finance/transaction-editor-store'
 import { TransactionRow } from '@/features/finance/transaction-row'
 import { useTransactions } from '@/features/finance/transactions-store'
+import { loanTotals, useLoans } from '@/features/finance/loans-store'
 import { formatCents } from '@/lib/money'
 
 const caption: Record<PeriodName, string> = { Mensal: 'Gastos no mês', Anual: 'Gastos no ano', Personalizado: 'Gastos no período' }
@@ -30,6 +31,7 @@ const parseDay = (s: string) => {
 /** Finanças (prancha): período, rosca por categoria, lançamento e transações do período. */
 export function FinancesPage() {
   const txs = useTransactions()
+  const loans = useLoans()
   const [today] = useState(() => new Date())
   const [name, setName] = useState<PeriodName>('Mensal')
   const [from, setFrom] = useState(() => isoDay(monthPeriod(today).from))
@@ -47,6 +49,9 @@ export function FinancesPage() {
   const spending = spendingByCategory(txs, period)
   const list = periodTransactions(txs, period)
   const incomeCents = list.reduce((s, t) => s + (t.type === 'income' ? t.amountCents : 0), 0)
+
+  const { owedToMe, iOwe } = loanTotals(loans)
+  const loanLine = owedToMe || iOwe ? [owedToMe ? `Te devem ${formatCents(owedToMe)}` : '', iOwe ? `Você deve ${formatCents(iOwe)}` : ''].filter(Boolean).join(' · ') : 'Quem te deve e quem você deve'
 
   return (
     <div className="space-y-6">
@@ -96,6 +101,14 @@ export function FinancesPage() {
             <span className="min-w-0 flex-1">
               <span className="block text-lume-card font-medium">Bancos e importação</span>
               <span className="block truncate text-lume-aux text-fg-3">{BANK_LINK_ENABLED ? 'Conexão com o banco, extrato OFX e conciliação' : 'Extrato OFX e conciliação'}</span>
+            </span>
+            <ChevronRight className="size-4 text-fg-3" aria-hidden />
+          </Link>
+          <Link to="/financas/dividas" className="flex items-center gap-3 rounded-[var(--lume-radius-md)] border border-line bg-surface px-4 py-3 transition hover:border-line-strong">
+            <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-accent-2"><HandCoins className="size-5" aria-hidden /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-lume-card font-medium">Dívidas e empréstimos</span>
+              <span className="block truncate text-lume-aux text-fg-3">{loanLine}</span>
             </span>
             <ChevronRight className="size-4 text-fg-3" aria-hidden />
           </Link>
