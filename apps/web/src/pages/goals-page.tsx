@@ -1,8 +1,7 @@
-import { ChevronDown, FolderKanban, Plus, Target } from 'lucide-react'
+import { ChevronDown, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
-import { EmptyState } from '@/components/ui/empty-state'
 import { PageHeader } from '@/components/ui/page-header'
 import { GoalCard, ProjectCard } from '@/features/goals/goal-cards'
 import { openNewGoal, openNewProject } from '@/features/goals/goal-editor-store'
@@ -59,7 +58,7 @@ export function GoalsPage() {
           ) : null}
           <Grouped
             items={goals}
-            empty={<EmptyState icon={Target} title="Nenhuma meta ainda" description="Crie um objetivo, como uma viagem, um notebook ou a reserva de emergência. O LUME calcula quanto guardar por mês." />}
+            empty={null}
             render={(g) => <GoalCard key={g.id} goal={g} contributions={contributions} tasks={tasks} today={today} />}
             doneLabel="Concluídas e pausadas"
           />
@@ -67,7 +66,7 @@ export function GoalsPage() {
       ) : (
         <Grouped
           items={projects}
-          empty={<EmptyState icon={FolderKanban} title="Nenhum projeto ainda" description="Agrupe tarefas e subtarefas de algo maior, como uma mudança ou uma reforma, com orçamento e data de entrega." />}
+          empty={null}
           render={(p) => <ProjectCard key={p.id} project={p} tasks={tasks} today={today} />}
           doneLabel="Concluídos e pausados"
         />

@@ -1,8 +1,7 @@
-import { CircleAlert, ChevronLeft, ChevronRight, CreditCard as CardIcon, Pencil, ReceiptText } from 'lucide-react'
+import { CircleAlert, ChevronLeft, ChevronRight, CreditCard as CardIcon, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 
-import { EmptyState } from '@/components/ui/empty-state'
 import { PageHeader } from '@/components/ui/page-header'
 import { LumeButton } from '@/components/visual/LumeButton'
 import { LumeSurface } from '@/components/visual/LumeSurface'
@@ -113,9 +112,7 @@ export function CardPage() {
         <p className="-mt-1 text-lume-aux text-fg-3">A data de cada linha é a da compra; o pagamento é no vencimento da fatura.</p>
         {st.items.length ? (
           <div className="space-y-2">{st.items.map((t) => <TransactionRow key={t.id} tx={t} onOpen={openTransactionEditor} />)}</div>
-        ) : (
-          <EmptyState icon={ReceiptText} title="Nenhuma compra nesta fatura" description='Lance, por exemplo, "Uber 32,50 no crédito".' />
-        )}
+        ) : null}
       </section>
 
       {st.payments.length ? (

@@ -1,8 +1,7 @@
-import { Download, FileText, ReceiptText } from 'lucide-react'
+import { Download, FileText } from 'lucide-react'
 import { useState } from 'react'
 
 import { SelectField } from '@/components/ui/field'
-import { EmptyState } from '@/components/ui/empty-state'
 import type { PaymentMethod } from '@/features/finance/accounts-store'
 import { expenseCategories, incomeCategories } from '@/features/finance/categories'
 import { isoDate } from '@/features/finance/parse-entry'
@@ -87,9 +86,9 @@ export function StatementSection({ txs, methods, fileBase, onPdf }: { txs: Trans
             ))}
           </div>
         </>
-      ) : (
-        <EmptyState icon={ReceiptText} title="Nenhum lançamento" description={txs.length ? 'Nada com esses filtros.' : 'Nenhum lançamento neste mês.'} />
-      )}
+      ) : txs.length ? (
+        <p className="text-lume-body text-fg-3">Nada com esses filtros.</p>
+      ) : null}
     </section>
   )
 }

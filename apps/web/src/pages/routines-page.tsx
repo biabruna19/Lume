@@ -1,7 +1,6 @@
-import { CalendarDays, ListChecks, ListOrdered, Plus, Wallet } from 'lucide-react'
+import { CalendarDays, ListChecks, Plus, Wallet } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
-import { EmptyState } from '@/components/ui/empty-state'
 import { PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { Sheet } from '@/components/ui/sheet'
 import { LumeSurface } from '@/components/visual/LumeSurface'
@@ -79,7 +78,6 @@ export function RoutinesPage() {
         </button>
       </LumeSurface>
 
-      {!all.length && !auto.length ? <EmptyState icon={ListOrdered} title="Nenhuma rotina ainda" description='Ex.: "Manhã, 6h30: alongar, café, revisar o dia". O que se repete na Agenda e as contas fixas também entram aqui sozinhos.' /> : null}
 
       {timeline.length ? (
         <section className="space-y-3">

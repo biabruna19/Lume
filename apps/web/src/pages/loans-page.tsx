@@ -1,7 +1,6 @@
-import { ArrowDownLeft, ArrowUpRight, HandCoins, MessageCircle, Plus, Trash2 } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, MessageCircle, Plus, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
-import { EmptyState } from '@/components/ui/empty-state'
 import { Field } from '@/components/ui/field'
 import { BackLink, PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { Sheet } from '@/components/ui/sheet'
@@ -86,9 +85,7 @@ export function LoansPage() {
         </section>
       ) : null}
 
-      {!loans.length ? (
-        <EmptyState icon={HandCoins} title="Nada registrado" description="Anote quem te deve e quem você deve. O LUME lembra no dia combinado." />
-      ) : null}
+      {!loans.length ? null : null}
 
       <Sheet open={!!editing} onClose={() => setEditing(null)} title={editing?.loan ? 'Editar' : 'Novo registro'}>
         {editing ? <LoanForm loan={editing.loan} today={today} onDone={() => setEditing(null)} /> : null}

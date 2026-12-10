@@ -1,7 +1,6 @@
-import { Plus, Repeat, Target, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
-import { EmptyState } from '@/components/ui/empty-state'
 import { Field, SelectField } from '@/components/ui/field'
 import { SectionTitle } from '@/components/ui/page-header'
 import { Sheet } from '@/components/ui/sheet'
@@ -71,9 +70,7 @@ export function BudgetsSection({ today }: { today: Date }) {
             )
           })}
         </LumeSurface>
-      ) : (
-        <EmptyState icon={Target} title="Sem orçamento definido" description="Defina quanto quer gastar por categoria no mês e acompanhe aqui." />
-      )}
+      ) : null}
       <Sheet open={!!editing} onClose={() => setEditing(null)} title={editing?.category ? `Orçamento de ${editing.category}` : 'Novo orçamento'}>
         {editing ? <BudgetForm initial={editing.category} taken={rows.map((r) => r.category)} onDone={() => setEditing(null)} /> : null}
       </Sheet>
@@ -151,9 +148,7 @@ export function RecurringSection({ today }: { today: Date }) {
           })}
           {monthlyOut ? <p className="px-4 py-3 text-lume-aux text-fg-2">Saídas fixas por mês: <span className="font-medium text-fg">{formatCents(monthlyOut)}</span></p> : null}
         </LumeSurface>
-      ) : (
-        <EmptyState icon={Repeat} title="Nenhuma conta fixa" description="Aluguel, assinaturas ou salário: cadastre uma vez e o lançamento aparece sozinho todo mês." />
-      )}
+      ) : null}
       <Sheet open={!!editing} onClose={() => setEditing(null)} title={editing?.id ? 'Conta fixa' : 'Nova conta fixa'}>
         {editing ? <RecurringForm today={today} item={editing.id ? recurringStore.get(editing.id) : undefined} onDone={() => setEditing(null)} /> : null}
       </Sheet>

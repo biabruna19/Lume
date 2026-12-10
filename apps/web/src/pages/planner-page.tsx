@@ -1,8 +1,7 @@
-import { AlertCircle, ChevronLeft, ChevronRight, CircleCheckBig, Inbox, Pencil, Plus } from 'lucide-react'
+import { AlertCircle, ChevronLeft, ChevronRight, Inbox, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
-import { EmptyState } from '@/components/ui/empty-state'
 import { PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { MonthCalendar } from '@/features/agenda/month-calendar'
@@ -119,9 +118,7 @@ function TodayView({ tasks, lists, today, open }: ViewProps) {
             <ProgressBar p={progress(todays)} label="de hoje" />
             <TaskStack tasks={todays} lists={lists} today={today} open={open} reorder />
           </>
-        ) : (
-          <EmptyState icon={CircleCheckBig} title="Nada planejado para hoje" description='Escreva acima, por exemplo "Mercado 18h" ou "Ler 20 páginas".' />
-        )}
+        ) : null}
       </section>
 
       <TodayRoutinesAndHabits today={today} />
@@ -197,9 +194,7 @@ function MonthView({ tasks, lists, today, selected, setSelected, open, listId }:
         </div>
         {dayTasks.length ? (
           <TaskStack tasks={dayTasks} lists={lists} today={today} open={open} reorder />
-        ) : (
-          <EmptyState icon={CircleCheckBig} title="Nenhuma tarefa neste dia" description="Toque em um dia do calendário para ver ou planejar." />
-        )}
+        ) : null}
       </section>
     </div>
   )

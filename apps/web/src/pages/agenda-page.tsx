@@ -1,8 +1,7 @@
-import { CalendarClock, ChevronLeft, ChevronRight, ListTodo, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ListTodo, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
-import { EmptyState } from '@/components/ui/empty-state'
 import { PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { AgendaItemRow } from '@/features/agenda/agenda-item-row'
@@ -148,9 +147,7 @@ function DayView({ selected, today, onSelect, nav }: { selected: Day; today: Day
       {items.some((it) => it.source === 'task') ? <KindLegend /> : null}
       {items.length ? (
         <ItemList items={items} today={today} />
-      ) : (
-        <EmptyState icon={CalendarClock} title="Nada marcado" description="Compromissos, tarefas com horário, vencimentos e prazos deste dia aparecem aqui." />
-      )}
+      ) : null}
       {untimed ? (
         <Link to={selected === today ? '/planner' : '/planner?ver=semana'} className="flex min-h-11 items-center gap-2 rounded-[var(--lume-radius-md)] border border-dashed border-line px-4 text-lume-body text-fg-2 hover:text-fg">
           <ListTodo className="size-4 text-accent-2" aria-hidden />

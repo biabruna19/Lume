@@ -1,7 +1,6 @@
-import { Pin, Plus, Search, StickyNote } from 'lucide-react'
+import { Pin, Plus, Search } from 'lucide-react'
 import { useState } from 'react'
 
-import { EmptyState } from '@/components/ui/empty-state'
 import { PageHeader } from '@/components/ui/page-header'
 import { openNote } from '@/features/planner/note-editor-store'
 import { searchNotes, useNotes, type Note } from '@/features/planner/notes-store'
@@ -36,7 +35,6 @@ export function NotesPage() {
           <Plus className="size-4" aria-hidden /> Nota
         </button>
       </div>
-      {!notes.length ? <EmptyState icon={StickyNote} title="Nenhuma nota ainda" description="Também dá para criar pelo botão + em qualquer tela." /> : null}
       {notes.length && !shown.length ? <p className="text-lume-body text-fg-3">Nada encontrado para "{q}".</p> : null}
       <ul className="gap-3 space-y-3 sm:columns-2 lg:columns-3">
         {shown.map((n) => <li key={n.id} className="break-inside-avoid"><NoteCard note={n} /></li>)}

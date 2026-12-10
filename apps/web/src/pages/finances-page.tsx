@@ -1,8 +1,7 @@
-import { CalendarRange, ChartNoAxesColumnIncreasing, ChevronRight, HandCoins, Landmark, ReceiptText } from 'lucide-react'
+import { CalendarRange, ChartNoAxesColumnIncreasing, ChevronRight, HandCoins, Landmark } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 
-import { EmptyState } from '@/components/ui/empty-state'
 import { BackLink, PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { BANK_LINK_ENABLED } from '@/features/banking/bank-flag'
@@ -130,9 +129,7 @@ export function FinancesPage() {
                   <TransactionRow key={t.id} tx={t} onOpen={openTransactionEditor} />
                 ))}
               </div>
-            ) : (
-              <EmptyState icon={ReceiptText} title="Nenhuma transação no período" description='Escreva, por exemplo, "Mc Donalds - 80 reais" no campo acima.' />
-            )}
+            ) : null}
           </section>
         </div>
       </div>

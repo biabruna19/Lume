@@ -1,7 +1,6 @@
-import { Plus, Repeat } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 
-import { EmptyState } from '@/components/ui/empty-state'
 import { PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { dayOf } from '@/features/planner/days'
@@ -60,9 +59,7 @@ export function HabitsPage() {
               </div>
             )} />
         </section>
-      ) : (
-        <EmptyState icon={Repeat} title="Nenhum hábito ainda" description="Comece por um modelo ou crie o seu. Você ajusta frequência e meta." />
-      )}
+      ) : null}
 
       {ideas.length ? (
         <section className="space-y-2.5">

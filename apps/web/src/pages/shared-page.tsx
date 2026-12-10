@@ -105,8 +105,6 @@ export function SharedPage() {
             )
           })}
         </ul>
-      ) : spaces.data ? (
-        <EmptyState icon={Users} title="Nada compartilhado ainda" description="Crie uma lista, uma meta ou a agenda da casa e chame alguém pelo WhatsApp ou e-mail." />
       ) : null}
 
       <Sheet open={creating} onClose={() => setCreating(false)} title="Novo compartilhado">
