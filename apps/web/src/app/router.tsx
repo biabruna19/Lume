@@ -41,7 +41,6 @@ export const router = createBrowserRouter([
           { path: 'planner', lazy: page(() => import('@/pages/planner-page'), 'PlannerPage') },
           { path: 'planner/habitos', lazy: page(() => import('@/pages/habits-page'), 'HabitsPage') },
           { path: 'planner/rotinas', lazy: page(() => import('@/pages/routines-page'), 'RoutinesPage') },
-          { path: 'planner/foco', lazy: page(() => import('@/pages/focus-page'), 'FocusPage') },
           { path: 'planner/notas', lazy: page(() => import('@/pages/notes-page'), 'NotesPage') },
           { path: 'agenda', lazy: page(() => import('@/pages/agenda-page'), 'AgendaPage') },
           { path: 'financas', lazy: page(() => import('@/pages/finances-page'), 'FinancesPage') },

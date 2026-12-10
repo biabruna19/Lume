@@ -27,6 +27,6 @@ ponta, com testes, e não apenas com a tela.
 | Contas fixas e assinaturas automáticas | ✅ |
 | Painel anual | ✅ |
 | Exportar meus dados; excluir conta | ✅ no código; **falta publicar `delete-account`** |
-| Modo foco (Pomodoro); atalhos do app | ✅ |
+| Atalhos do app (o modo foco saiu em 10/12) | ✅ |
 | Anexos (foto do comprovante), compartilhar com outra pessoa | ⏳ versão 3 |
 | Google Agenda | ❌ retirado do app (09/12/2026) |

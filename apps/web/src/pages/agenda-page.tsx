@@ -111,6 +111,7 @@ function WeekView({ selected, today, onSelect }: { selected: Day; today: Day; on
           className="grid size-10 place-items-center rounded-full text-fg-2 hover:bg-surface-2"><ChevronRight className="size-5" aria-hidden /></button>
       </div>
       {!total ? <p className="text-center text-lume-body text-fg-3">Semana livre. Escreva um compromisso acima para começar.</p> : null}
+      {[...map.values()].some((l) => l.some((it) => it.source === 'task')) ? <KindLegend /> : null}
       {[...map].map(([day, items]) => (
         <div key={day} className="space-y-2">
           <button type="button" onClick={() => onSelect(day)} aria-pressed={day === selected}
@@ -144,6 +145,7 @@ function DayView({ selected, today, onSelect, nav }: { selected: Day; today: Day
       ) : (
         <SectionTitle>{label}</SectionTitle>
       )}
+      {items.some((it) => it.source === 'task') ? <KindLegend /> : null}
       {items.length ? (
         <ItemList items={items} today={today} />
       ) : (
@@ -157,6 +159,16 @@ function DayView({ selected, today, onSelect, nav }: { selected: Day; today: Day
         </Link>
       ) : null}
     </section>
+  )
+}
+
+/** Legenda curta: aparece quando há tarefas junto com os compromissos. */
+function KindLegend() {
+  return (
+    <div className="grid gap-1.5 text-lume-aux text-fg-3 sm:grid-cols-2" aria-label="Legenda">
+      <span className="flex items-center gap-2"><span className="h-4 w-6 shrink-0 rounded-[0.35rem] border border-line bg-surface" aria-hidden /><span><b className="font-medium text-fg-2">Compromisso</b>: hora marcada, como consulta ou reunião.</span></span>
+      <span className="flex items-center gap-2"><span className="h-4 w-6 shrink-0 rounded-[0.35rem] border border-dashed border-line-strong" aria-hidden /><span><b className="font-medium text-fg-2">Tarefa</b>: algo para fazer, vem do Planner.</span></span>
+    </div>
   )
 }
 

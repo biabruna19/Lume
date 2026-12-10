@@ -128,8 +128,8 @@ export function FinancesPage() {
 
 function DateField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
-    <label className="block space-y-1.5">
-      <span className="text-lume-aux font-medium uppercase tracking-[0.08em] text-fg-3">{label}</span>
+    <label className="block space-y-2.5">
+      <span className="block text-lume-aux font-medium uppercase tracking-[0.08em] text-fg-3">{label}</span>
       <input type="date" value={value} required onChange={(e) => e.target.value && onChange(e.target.value)}
         className="block min-h-11 w-full rounded-[var(--lume-radius-md)] border border-line bg-surface px-3 text-lume-body text-fg [color-scheme:dark] in-data-[mode=light]:[color-scheme:light] focus:border-accent focus:outline-none" />
     </label>

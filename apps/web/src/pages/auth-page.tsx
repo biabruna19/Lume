@@ -95,13 +95,11 @@ export function AuthPage() {
         </div>
 
         <h1 className="text-lume-title font-semibold tracking-[-0.01em]">{titles[mode]}</h1>
-        <p className="mt-1 text-lume-body text-fg-2">
-          {mode === 'criar'
-            ? 'Seus dados ficam guardados com segurança e aparecem em todos os seus aparelhos.'
-            : mode === 'recuperar'
-              ? 'Informe seu e-mail para receber o link de nova senha.'
-              : 'Que bom ter você de volta.'}
-        </p>
+        {mode !== 'criar' ? (
+          <p className="mt-1 text-lume-body text-fg-2">
+            {mode === 'recuperar' ? 'Informe seu e-mail para receber o link de nova senha.' : 'Que bom ter você de volta.'}
+          </p>
+        ) : null}
 
         {mode === 'entrar' || mode === 'criar' ? (
           <div role="tablist" aria-label="Acesso" className="mt-6 grid grid-cols-2 gap-1 rounded-full border border-line bg-surface p-1">
@@ -135,6 +133,11 @@ export function AuthPage() {
                 required
               />
             ) : null}
+            {mode === 'entrar' ? (
+              <div className="-mt-2 flex justify-end">
+                <button type="button" onClick={() => setMode('recuperar')} className="min-h-10 px-1 text-lume-aux font-medium text-accent-2 hover:text-fg">Esqueci minha senha</button>
+              </div>
+            ) : null}
             {error ? <p role="alert" className="text-lume-body text-[var(--lume-danger)]">{error}</p> : null}
             <LumeButton type="submit" className="w-full" disabled={!canSubmit || busy}>
               {busy ? 'Aguarde…' : mode === 'criar' ? 'Criar conta' : mode === 'entrar' ? 'Entrar' : 'Enviar link'}
@@ -154,9 +157,7 @@ export function AuthPage() {
         ) : null}
 
         <div className="mt-6 flex flex-col items-center gap-1">
-          {mode === 'entrar' ? (
-            <LumeButton variant="link" onClick={() => setMode('recuperar')}>Esqueci minha senha</LumeButton>
-          ) : mode !== 'criar' ? (
+          {mode === 'recuperar' ? (
             <LumeButton variant="link" onClick={() => setMode('entrar')}>Voltar para entrar</LumeButton>
           ) : null}
         </div>

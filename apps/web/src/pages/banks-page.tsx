@@ -1,8 +1,6 @@
-import { ChevronLeft } from 'lucide-react'
 import { useMemo } from 'react'
-import { Link } from 'react-router'
 
-import { PageHeader, SectionTitle } from '@/components/ui/page-header'
+import { BackLink, PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { useAuth } from '@/features/auth/use-auth'
 import { supabaseBankApi } from '@/features/banking/bank-api'
 import { BANK_LINK_ENABLED } from '@/features/banking/bank-flag'
@@ -18,9 +16,7 @@ export function BanksPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/financas" className="-mb-3 inline-flex min-h-10 items-center gap-1 pt-3 text-lume-body text-fg-2 hover:text-fg lg:pt-0">
-        <ChevronLeft className="size-4" aria-hidden /> Finanças
-      </Link>
+      <BackLink to="/financas" label="Finanças" />
       <PageHeader title="Bancos e importação" />
 
       {BANK_LINK_ENABLED ? (

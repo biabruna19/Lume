@@ -1,4 +1,4 @@
-import { Bell, ChevronRight, Compass, Download } from 'lucide-react'
+import { Bell, ChevronRight, Compass } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
@@ -6,7 +6,6 @@ import { LumeLogo } from '@/components/visual/LumeLogo'
 import { Card } from '@/components/ui/card'
 import { PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { AccountCard } from '@/features/auth/account-card'
-import { downloadBackup } from '@/features/backup/export-data'
 import { tourStore } from '@/features/welcome/tour-store'
 import { usePreferences } from '@/features/preferences/use-preferences'
 import { AccentPicker, ColorModePicker } from '@/features/preferences/theme-picker'
@@ -70,16 +69,6 @@ export function ProfilePage() {
         </Card>
       </button>
 
-      <button type="button" onClick={() => downloadBackup()} className="block w-full text-left">
-        <Card className="flex items-center gap-3 transition hover:border-line-strong">
-          <Download className="size-5 text-accent-2" aria-hidden />
-          <span className="min-w-0 flex-1">
-            <span className="block text-lume-card font-medium">Exportar meus dados</span>
-            <span className="block text-lume-body text-fg-2">Cópia completa em arquivo (JSON)</span>
-          </span>
-        </Card>
-      </button>
-
       <section className="space-y-3">
         <SectionTitle>Nossos temas</SectionTitle>
         <Card>
@@ -92,9 +81,12 @@ export function ProfilePage() {
         <ColorModePicker />
       </section>
 
-      <footer className="flex flex-col items-center gap-2 pt-4 text-lume-aux text-fg-3">
+      <footer className="flex flex-col items-center gap-4 pt-8 text-lume-aux text-fg-3">
         <LumeLogo size="sm" layout="inline" />
-        <p>Versão {__APP_VERSION__} · Desenvolvido por Beatriz Oliveira</p>
+        <div className="space-y-1 text-center">
+          <p>Versão {__APP_VERSION__}</p>
+          <p>Desenvolvido por Beatriz Oliveira</p>
+        </div>
       </footer>
     </div>
   )

@@ -61,7 +61,7 @@ function HabitForm({ habit, draft, onDone }: { habit?: Habit; draft: Partial<Hab
       <Field label="Hábito" value={name} maxLength={HABIT_LIMITS.name} onChange={(e) => { setName(e.target.value); setError('') }} placeholder="Ex.: Beber água, Ler, Treinar" autoFocus={!habit} required />
 
       <fieldset>
-        <legend className="mb-2 text-lume-body font-medium">Ícone</legend>
+        <legend className="mb-2.5 text-lume-body font-medium">Ícone</legend>
         <div className="grid grid-cols-5 gap-2">
           {HABIT_ICONS.map((k) => {
             const { icon: Icon, label } = habitIcon[k]
@@ -76,7 +76,7 @@ function HabitForm({ habit, draft, onDone }: { habit?: Habit; draft: Partial<Hab
       </fieldset>
 
       <fieldset className="space-y-2">
-        <legend className="mb-2 text-lume-body font-medium">Frequência</legend>
+        <legend className="mb-2.5 text-lume-body font-medium">Frequência</legend>
         <div className="grid grid-cols-3 gap-1.5">
           {seg('daily', 'Todo dia')}
           {seg('days', 'Dias da semana')}
@@ -99,7 +99,7 @@ function HabitForm({ habit, draft, onDone }: { habit?: Habit; draft: Partial<Hab
       </fieldset>
 
       <fieldset className="space-y-2">
-        <legend className="mb-2 text-lume-body font-medium">Meta do dia</legend>
+        <legend className="mb-2.5 text-lume-body font-medium">Meta do dia</legend>
         <Stepper label="Meta do dia" value={target} min={1} max={HABIT_LIMITS.target} onChange={setTarget} suffix={target === 1 ? 'vez (só marcar)' : unit || 'vezes'} />
         {target > 1 ? <Field label="Unidade (opcional)" value={unit} maxLength={HABIT_LIMITS.unit} onChange={(e) => setUnit(e.target.value)} placeholder="Ex.: copos, páginas, minutos" /> : null}
       </fieldset>

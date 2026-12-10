@@ -2,7 +2,7 @@ import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
-import { PageHeader } from '@/components/ui/page-header'
+import { BackLink, PageHeader } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { usePaymentMethods } from '@/features/finance/accounts-store'
 import { categoryInfo } from '@/features/finance/categories'
@@ -32,7 +32,8 @@ export function ReportPage() {
   const canGoNext = month < monthKey(now)
 
   return (
-    <div className="space-y-6 pt-5 lg:pt-2">
+    <div className="space-y-6">
+      <BackLink to="/financas" label="Finanças" />
       <PageHeader title="Fechamento do mês" />
 
       <div className="lume-no-print flex items-center justify-between gap-2 rounded-full border border-line bg-surface p-1">

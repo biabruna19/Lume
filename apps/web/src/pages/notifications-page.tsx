@@ -119,8 +119,8 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
 
 function TimeField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
-    <label className="block space-y-1.5">
-      <span className="text-lume-body font-medium">{label}</span>
+    <label className="block space-y-2.5">
+      <span className="block text-lume-body font-medium">{label}</span>
       <input type="time" value={value} onChange={(e) => e.target.value && onChange(e.target.value)}
         className="block min-h-12 w-full rounded-[var(--lume-radius-md)] border border-line bg-surface px-4 text-base text-fg [color-scheme:dark] in-data-[mode=light]:[color-scheme:light] focus:border-accent focus:outline-none" />
     </label>
@@ -139,8 +139,8 @@ function LimitField({ value }: { value: number | null }) {
     settingsStore.update({ spending: { monthlyLimitCents: cents } })
   }
   return (
-    <label className="block space-y-1.5">
-      <span className="text-lume-body font-medium">Limite de gastos do mês (opcional)</span>
+    <label className="block space-y-2.5">
+      <span className="block text-lume-body font-medium">Limite de gastos do mês (opcional)</span>
       <input inputMode="decimal" value={text} placeholder="Ex.: 3.000,00" onChange={(e) => { setText(e.target.value); setError('') }} onBlur={save}
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
         className="block min-h-12 w-full rounded-[var(--lume-radius-md)] border border-line bg-surface px-4 text-base text-fg placeholder:text-fg-3 focus:border-accent focus:outline-none" />

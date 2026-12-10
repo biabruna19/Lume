@@ -84,8 +84,8 @@ export function OfxImport() {
                 {a.balanceCents !== null ? (
                   <p className="text-lume-body text-fg-2">Saldo no banco{a.balanceOn ? ` em ${a.balanceOn.slice(8)}/${a.balanceOn.slice(5, 7)}` : ''}: <b className="font-semibold text-fg">{formatCents(a.balanceCents)}</b></p>
                 ) : null}
-                <label className="block space-y-1.5">
-                  <span className="text-lume-body font-medium">{a.kind === 'credit_card' ? 'Qual cartão do LUME é este?' : 'Qual conta do LUME é esta?'}</span>
+                <label className="block space-y-2.5">
+                  <span className="block text-lume-body font-medium">{a.kind === 'credit_card' ? 'Qual cartão do LUME é este?' : 'Qual conta do LUME é esta?'}</span>
                   <select value={links[i] ?? ''} onChange={(e) => setLinks((l) => l.map((v, j) => (j === i ? e.target.value : v)))}
                     className="block min-h-11 w-full rounded-[var(--lume-radius-md)] border border-line bg-surface px-3 text-lume-body text-fg [color-scheme:dark] in-data-[mode=light]:[color-scheme:light]">
                     <option value="">Nenhuma (não informar)</option>

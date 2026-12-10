@@ -161,7 +161,7 @@ export function RecurringSection({ today }: { today: Date }) {
   )
 }
 
-function RecurringForm({ today, item, onDone }: { today: Date; item?: Recurring; onDone: () => void }) {
+export function RecurringForm({ today, item, onDone }: { today: Date; item?: Recurring; onDone: () => void }) {
   const methods = usePaymentMethods()
   const [description, setDescription] = useState(item?.description ?? '')
   const [type, setType] = useState<'expense' | 'income'>(item?.type ?? 'expense')

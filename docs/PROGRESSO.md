@@ -1,5 +1,20 @@
 # Progresso do LUME
 
+## Ajustes de uso (10/12/2026)
+- Mais espaço entre títulos e campos no app inteiro. Os exemplos dos campos rápidos (lançamento,
+  nova tarefa, novo compromisso) só aparecem até o primeiro uso. Saíram as dicas longas da Agenda
+  e do Planner.
+- Entrar/criar conta: sem o texto de "dados guardados"; "Esqueci minha senha" logo abaixo da senha.
+- Assistente: a tela inteira fica para a próxima versão e explica os benefícios da IA.
+- Início: a onda de baixo segue a cor do tema.
+- Planner: saíram o modo foco e o gráfico de produtividade; ícone de caderno. Nova seção
+  **Se repete sozinho** em Rotinas: compromissos que repetem, contas e entradas fixas (salário,
+  vale-transporte, aluguel) e tarefas que repetem aparecem sozinhos; tocar abre a edição do original.
+- Agenda antes do Planner na barra. Tarefa aparece com cartão tracejado e o selo "Tarefa"; legenda
+  curta explica compromisso × tarefa.
+- Finanças: seta "< Finanças" no Fechamento e no Painel anual.
+- Perfil: saíram "Exportar meus dados" e o modo "Sistema"; rodapé com logo, versão e autoria separados.
+
 ## Bancos para a parte 2 (09/12/2026)
 - Conexão com o banco (Pluggy) e importação de extrato (OFX) ficam para a parte 2, junto com a IA.
   A tela Bancos mostra só o aviso "Em breve"; o cartão em Finanças diz "Em breve". O código segue

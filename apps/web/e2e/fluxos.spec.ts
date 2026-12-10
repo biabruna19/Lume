@@ -27,9 +27,9 @@ test('cadastro local: abertura, nome e tema levam ao Início', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Boas-vindas ao LUME' })).toBeVisible()
   await page.getByRole('button', { name: 'Vamos lá' }).click()
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Próximo' }).click()
-  await expect(page.getByRole('heading', { name: 'Avisos e assistente' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Avisos no celular' })).toBeVisible()
   await page.getByRole('button', { name: 'Fazer meu primeiro lançamento' }).click()
-  await expect(page.getByRole('heading', { name: 'Avisos e assistente' })).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Avisos no celular' })).toBeHidden()
   await expect(page.getByRole('dialog').filter({ visible: true })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('heading', { name: /Olá, Beatriz!/ })).toBeVisible()
@@ -41,11 +41,12 @@ test('cadastro local: abertura, nome e tema levam ao Início', async ({ page }) 
 
 test('comando rápido: interpreta, salva, edita e aprende a categoria', async ({ page }) => {
   await start(page, { path: '/financas' })
-  const input = page.getByPlaceholder(/Mc Donalds/).first()
+  const input = page.getByLabel('Lançamento rápido').first()
   await input.fill('Mc Donalds - 80 reais')
   await expect(page.getByRole('combobox', { name: 'Categoria' })).toHaveValue('Alimentação')
   await input.press('Enter')
   await expect(page.getByText('Despesa lançada:')).toBeVisible()
+  await expect(input).not.toHaveAttribute('placeholder') // o exemplo só aparece na primeira vez
   expect(await stored(page, 'lume.transactions.v1')).toMatchObject([{ description: "McDonald's", amountCents: 8000, type: 'expense', category: 'Alimentação' }])
 
   // edição: valor e categoria
@@ -63,7 +64,7 @@ test('comando rápido: interpreta, salva, edita e aprende a categoria', async ({
 
 test('parcelamento: "TV 1200 em 3x" vira três parcelas que somam o total', async ({ page }) => {
   await start(page, { path: '/financas' })
-  const input = page.getByPlaceholder(/Mc Donalds/).first()
+  const input = page.getByLabel('Lançamento rápido').first()
   await input.fill('TV 1200 em 3x')
   await expect(page.getByText(/3x de R\$\s*400,00/).first()).toBeVisible()
   await input.press('Enter')
@@ -93,7 +94,7 @@ test('bancos: conexão e extrato ficam para a parte 2 (aviso, sem botões soltos
 
 test('tarefas e compromissos: criar, ver no dia e concluir', async ({ page }) => {
   await start(page, { path: '/planner' })
-  const task = page.getByPlaceholder(/Ligar para o banco/).first()
+  const task = page.getByLabel('Nova tarefa').first()
   await task.fill('Comprar pão hoje')
   await task.press('Enter')
   await expect(page.getByText('Comprar pão').first()).toBeVisible()
@@ -101,7 +102,7 @@ test('tarefas e compromissos: criar, ver no dia e concluir', async ({ page }) =>
   await expect.poll(async () => (await stored<{ completedAt: string | null }[]>(page, 'lume.tasks.v1'))[0].completedAt).not.toBeNull()
 
   await page.goto('/agenda')
-  const ev = page.getByPlaceholder(/Dentista sexta/).first()
+  const ev = page.getByLabel(/Novo compromisso/).first()
   await ev.fill('Reunião com a escola amanhã 15h')
   await ev.press('Enter')
   const events = await stored<{ title: string; startTime: string }[]>(page, 'lume.events.v1')
@@ -137,14 +138,11 @@ test('tema: trocar para claro vale na hora e depois de recarregar', async ({ pag
   await expect(page.getByText(/Seus dados estão salvos só neste aparelho/)).toBeVisible()
 })
 
-test('assistente: o pedido vira cartão e só salva ao confirmar', async ({ page }) => {
+test('assistente: fica para a próxima versão, com os benefícios explicados', async ({ page }) => {
   await start(page, { path: '/assistente' })
-  await page.getByRole('button', { name: 'Registre Mc Donalds - 80 reais' }).click()
-  await expect(page.getByText('Registrar despesa')).toBeVisible()
-  expect(await stored(page, 'lume.transactions.v1')).toBeNull()
-  await page.getByRole('button', { name: 'Confirmar' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Despesa registrada' })).toBeVisible()
-  expect(await stored(page, 'lume.transactions.v1')).toMatchObject([{ amountCents: 8000 }])
+  await expect(page.getByText('Próxima versão')).toBeVisible()
+  await expect(page.getByRole('list', { name: 'O que o assistente vai fazer' }).getByRole('listitem')).toHaveCount(5)
+  await expect(page.getByLabel('Mensagem para o assistente')).toHaveCount(0)
 })
 
 test('dados continuam depois de fechar e abrir (persistência offline)', async ({ page, context }) => {
@@ -156,15 +154,15 @@ test('dados continuam depois de fechar e abrir (persistência offline)', async (
   await again.close()
 })
 
-test('versão 2: orçamento, conta fixa, painel anual, atalho e modo foco', async ({ page }) => {
+test('versão 2: orçamento, conta fixa na rotina, painel anual e atalho', async ({ page }) => {
   await start(page, { path: '/financas' })
   // orçamento de Alimentação e um gasto que passa de 80%
   await page.getByRole('button', { name: 'Adicionar orçamento' }).click()
   await page.getByRole('combobox', { name: 'Categoria' }).last().selectOption('Alimentação')
   await page.getByLabel('Limite por mês (R$)').fill('100')
   await page.getByRole('button', { name: 'Salvar' }).click()
-  await page.getByPlaceholder(/Mc Donalds/).first().fill('Mercado 90')
-  await page.getByPlaceholder(/Mc Donalds/).first().press('Enter')
+  await page.getByLabel('Lançamento rápido').first().fill('Mercado 90')
+  await page.getByLabel('Lançamento rápido').first().press('Enter')
   await expect(page.getByText(/Perto do limite/)).toBeVisible()
 
   // conta fixa com vencimento hoje: o lançamento do mês aparece sozinho
@@ -183,19 +181,16 @@ test('versão 2: orçamento, conta fixa, painel anual, atalho e modo foco', asyn
   await page.getByRole('link', { name: /Painel anual/ }).click()
   await expect(page.getByRole('heading', { name: 'Painel anual' })).toBeVisible()
   await expect(page.getByText('Onde foi o dinheiro')).toBeVisible()
+  await page.getByRole('link', { name: 'Finanças' }).first().click()
+  await expect(page).toHaveURL(/\/financas$/)
 
   // atalho do app abre o lançamento
   await page.goto('/?novo=despesa')
   await expect(page.getByRole('dialog')).toBeVisible()
   await expect(page).toHaveURL(/\/$/)
 
-  // modo foco: começa, pausa e guarda o tempo
-  await page.goto('/planner/foco')
-  await expect(page.getByRole('timer')).toHaveText('25:00')
-  await page.getByRole('button', { name: 'Começar o bloco', exact: true }).click()
-  await page.waitForTimeout(1500)
-  await page.getByRole('button', { name: 'Pausar o bloco' }).click()
-  await expect(page.getByRole('timer')).toHaveText(/24:5\d/)
-  await page.reload()
-  await expect(page.getByRole('timer')).toHaveText(/24:5\d/)
+  // a conta fixa entra sozinha na rotina e abre a edição dali
+  await page.goto('/planner/rotinas')
+  await page.getByRole('button', { name: /Streaming/ }).click()
+  await expect(page.getByRole('dialog').filter({ visible: true }).getByLabel('Nome')).toHaveValue('Streaming')
 })

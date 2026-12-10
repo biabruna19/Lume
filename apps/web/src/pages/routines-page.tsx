@@ -1,14 +1,23 @@
-import { ListOrdered, Plus } from 'lucide-react'
+import { CalendarDays, ListChecks, ListOrdered, Plus, Repeat, Wallet } from 'lucide-react'
 import { useState } from 'react'
 
 import { EmptyState } from '@/components/ui/empty-state'
 import { PageHeader, SectionTitle } from '@/components/ui/page-header'
+import { Sheet } from '@/components/ui/sheet'
 import { LumeSurface } from '@/components/visual/LumeSurface'
+import { openEvent } from '@/features/agenda/event-editor-store'
+import { useEvents } from '@/features/agenda/events-store'
+import { RecurringForm } from '@/features/finance/plans-section'
+import { recurringStore, useRecurring } from '@/features/finance/recurring-store'
+import { autoRoutine, type AutoItem } from '@/features/planner/auto-routine'
 import { dayOf } from '@/features/planner/days'
 import { PlannerNav } from '@/features/planner/planner-nav'
 import { RoutineCard, RoutineEditorSheet, type RoutineTarget } from '@/features/planner/routine-ui'
 import { describeDays, isRoutineDay, routineLogs, useRoutineLogs, useRoutines, type Routine } from '@/features/planner/routines'
+import { openTaskEditor } from '@/features/planner/task-editor-store'
 import { listColorValue } from '@/features/planner/task-style'
+import { useTasks } from '@/features/planner/tasks-store'
+import { formatCents } from '@/lib/money'
 
 /** Rotinas: as de hoje para marcar; as outras com seus dias. */
 export function RoutinesPage() {
@@ -43,8 +52,53 @@ export function RoutinesPage() {
           <ul className="space-y-2">{others.map((r) => <li key={r.id}><RoutineSummary routine={r} onOpen={setEdit} /></li>)}</ul>
         </section>
       ) : null}
+      <AutoRoutineSection today={today} />
       <RoutineEditorSheet target={edit} onClose={() => setEdit(null)} />
     </div>
+  )
+}
+
+const autoIcon = { event: CalendarDays, fixed: Wallet, task: ListChecks } as const
+
+/** O que já se repete na Agenda, em Finanças e no Planner entra aqui sozinho. Tocar abre a edição do original. */
+function AutoRoutineSection({ today }: { today: string }) {
+  const events = useEvents()
+  const fixed = useRecurring()
+  const tasks = useTasks()
+  const [fixedId, setFixedId] = useState<string | null>(null)
+  const [now] = useState(() => new Date())
+  const items = autoRoutine({ events, fixed, tasks, today })
+  const open = (it: AutoItem) => (it.source === 'event' ? openEvent(it.refId) : it.source === 'task' ? openTaskEditor(it.refId) : setFixedId(it.refId))
+  const editing = fixedId ? recurringStore.get(fixedId) : undefined
+  return (
+    <section className="space-y-2.5" aria-labelledby="auto-rotina">
+      <SectionTitle><span id="auto-rotina">Se repete sozinho</span></SectionTitle>
+      <p className="text-lume-body text-fg-2">Compromissos, contas fixas e tarefas que se repetem entram aqui sozinhos. Toque para alterar.</p>
+      {items.length ? (
+        <LumeSurface radius="md" className="divide-y divide-line">
+          {items.map((it) => {
+            const Icon = autoIcon[it.source]
+            return (
+              <button key={it.key} type="button" onClick={() => open(it)} className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-surface-2">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-2"><Icon className="size-[1.1rem]" aria-hidden /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className="truncate text-lume-card font-medium">{it.title}</span>
+                    {it.today ? <span className="shrink-0 rounded-full bg-accent px-2 text-lume-aux font-medium leading-5 text-on-accent">Hoje</span> : null}
+                  </span>
+                  <span className="block truncate text-lume-aux text-fg-3">{it.label} · {it.when}{it.amountCents ? ` · ${formatCents(it.amountCents)}` : ''}</span>
+                </span>
+              </button>
+            )
+          })}
+        </LumeSurface>
+      ) : (
+        <EmptyState icon={Repeat} title="Nada se repete ainda" description='Ex.: na Agenda, "salário todo dia 5"; em Finanças, uma conta fixa como o aluguel.' />
+      )}
+      <Sheet open={!!editing} onClose={() => setFixedId(null)} title="Conta fixa">
+        {editing ? <RecurringForm today={now} item={editing} onDone={() => setFixedId(null)} /> : null}
+      </Sheet>
+    </section>
   )
 }
 

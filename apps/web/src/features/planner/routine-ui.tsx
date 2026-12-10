@@ -112,7 +112,7 @@ function RoutineForm({ routine, onDone }: { routine?: Routine; onDone: () => voi
         <Field label="Horário" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
       </div>
       <fieldset className="space-y-2">
-        <legend className="mb-2 text-lume-body font-medium">Dias</legend>
+        <legend className="mb-2.5 text-lume-body font-medium">Dias</legend>
         <div className="flex justify-between gap-1" role="group" aria-label="Dias da semana">
           {'DSTQQSS'.split('').map((l, d) => (
             <button key={d} type="button" onClick={() => setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort())} aria-pressed={days.includes(d)} aria-label={DAY_NAMES[d]}
@@ -124,7 +124,7 @@ function RoutineForm({ routine, onDone }: { routine?: Routine; onDone: () => voi
         <div className="flex flex-wrap gap-1.5">{preset([0, 1, 2, 3, 4, 5, 6])}{preset([1, 2, 3, 4, 5])}{preset([0, 6])}</div>
       </fieldset>
       <fieldset className="space-y-2">
-        <legend className="mb-2 text-lume-body font-medium">Passos</legend>
+        <legend className="mb-2.5 text-lume-body font-medium">Passos</legend>
         {steps.length ? (
           <ol className="space-y-1">
             {steps.map((s, i) => (

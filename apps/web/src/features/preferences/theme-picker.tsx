@@ -1,7 +1,7 @@
-import { Check, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
+import { Check, Moon, Sun, type LucideIcon } from 'lucide-react'
 
 import { usePreferences } from './use-preferences'
-import { accentNames, accentThemes, type ColorModePreference } from './themes'
+import { accentNames, accentThemes, type ColorMode } from './themes'
 
 /** Grade "Nossos temas" (3 colunas), como na prancha. */
 export function AccentPicker() {
@@ -37,19 +37,18 @@ export function AccentPicker() {
   )
 }
 
-const modes: { value: ColorModePreference; label: string; icon: LucideIcon }[] = [
+const modes: { value: ColorMode; label: string; icon: LucideIcon }[] = [
   { value: 'dark', label: 'Escuro', icon: Moon },
   { value: 'light', label: 'Claro', icon: Sun },
-  { value: 'system', label: 'Sistema', icon: Monitor },
 ]
 
-/** "Modo: Escuro / Claro" da prancha, com a opção de seguir o sistema. */
+/** "Modo: Escuro / Claro" da prancha. Quem ainda segue o sistema vê o modo em uso marcado. */
 export function ColorModePicker() {
-  const { preferences, update } = usePreferences()
+  const { preferences, update, mode } = usePreferences()
   return (
     <div role="radiogroup" aria-label="Modo de cor" className="flex gap-1 rounded-full border border-line bg-surface p-1">
       {modes.map(({ value, label, icon: Icon }) => {
-        const selected = preferences.colorMode === value
+        const selected = (preferences.colorMode === 'system' ? mode : preferences.colorMode) === value
         return (
           <button
             key={value}

@@ -238,19 +238,12 @@ describe('app configurado', () => {
     expect(screen.queryByRole('button', { name: 'Ativar neste aparelho' })).not.toBeInTheDocument()
   })
 
-  it('assistente: sugestão vira cartão e só salva ao confirmar', async () => {
+  it('assistente: fica para a próxima versão e explica os benefícios', async () => {
     setup()
     renderAt('/assistente')
-    fireEvent.click(await screen.findByRole('button', { name: 'Registre Mc Donalds - 80 reais' }))
-    expect(await screen.findByText('Registrar despesa')).toBeInTheDocument()
-    expect(localStorage.getItem(TX_STORAGE_KEY) ?? '[]').toBe('[]')
-    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
-    expect(JSON.parse(localStorage.getItem(TX_STORAGE_KEY)!)[0]).toMatchObject({ amountCents: 8000 })
-    expect(screen.getByRole('status')).toHaveTextContent('Despesa registrada')
-    // pergunta aberta: avisa que a IA chega depois, sem inventar resposta
-    fireEvent.change(screen.getByLabelText('Mensagem para o assistente'), { target: { value: 'Escreva um poema' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
-    expect(await screen.findByText(/Ainda não sei responder isso\. A conversa com IA chega/)).toBeInTheDocument()
+    expect(await screen.findByText('Próxima versão')).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'O que o assistente vai fazer' }).children).toHaveLength(5)
+    expect(screen.queryByLabelText('Mensagem para o assistente')).toBeNull()
   })
 
   it('bancos: conexão e extrato ficam para a parte 2 (só o aviso)', async () => {

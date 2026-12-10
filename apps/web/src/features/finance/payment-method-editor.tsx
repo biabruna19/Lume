@@ -84,7 +84,7 @@ function MethodForm({ editing, accounts, onDone }: { editing?: PaymentMethod; ac
       {kind === 'account' ? (
         <>
           <fieldset>
-            <legend className="mb-2 text-lume-body font-medium">Tipo</legend>
+            <legend className="mb-2.5 text-lume-body font-medium">Tipo</legend>
             <div className="flex flex-wrap gap-2">
               {KINDS.map((k) => {
                 const Icon = accountIcon[k]

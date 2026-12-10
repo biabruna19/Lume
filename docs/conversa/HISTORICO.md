@@ -281,3 +281,10 @@ explicativos. Feito: guia de 6 passos com "Pular", reabrível no Perfil; aviso n
 Push configurado pela Beatriz (chaves VAPID, função `send-notifications`, agendador) e testado no
 celular. Ela decidiu deixar a Pluggy para a parte 2 junto com a IA, com aviso no app, e retirar
 também a importação de extrato por enquanto.
+
+## 33. Ajustes de uso pedidos pela Beatriz
+
+Espaçamentos, exemplos só no primeiro uso, entrar/criar conta mais limpo, assistente inteiro para a
+próxima versão com os benefícios, onda acompanhando o tema, Planner sem foco e sem gráfico, repetições
+indo sozinhas para a rotina, Agenda distinguindo compromisso de tarefa e vindo antes do Planner,
+voltar no Fechamento e no Painel anual, Perfil sem exportar e sem modo do sistema, rodapé espaçado.

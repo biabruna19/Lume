@@ -5,7 +5,6 @@ const LINKS = [
   { to: '/planner/habitos', label: 'Hábitos' },
   { to: '/planner/rotinas', label: 'Rotinas' },
   { to: '/planner/notas', label: 'Notas' },
-  { to: '/planner/foco', label: 'Foco' },
 ]
 
 /** Seções do Planner (logo abaixo do título). */

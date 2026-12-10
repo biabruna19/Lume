@@ -1,6 +1,8 @@
 import { CalendarDays, Check, Clock, Pencil, Plus, Repeat, Undo2 } from 'lucide-react'
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 
+import { useFirstUse } from '@/lib/first-use'
+
 import { dayOf, type Day } from './days'
 import { parseTask, shortDay } from './parse-task'
 import { describeRecurrence, parseRRule } from './recurrence'
@@ -19,6 +21,7 @@ export function QuickTask({ defaultDue, autoFocus, label = 'Nova tarefa', extra 
   const id = useId()
   const [text, setText] = useState('')
   const [saved, setSaved] = useState<Task | null>(null)
+  const [firstUse, markUsed] = useFirstUse('quick-task')
   const [today] = useState(() => dayOf(new Date()))
   const parsed = parseTask(text, { lists })
   const fallback = defaultDue === 'hoje' ? today : defaultDue
@@ -30,23 +33,24 @@ export function QuickTask({ defaultDue, autoFocus, label = 'Nova tarefa', extra 
     e.preventDefault()
     if (!draft) return
     setSaved(tasksStore.add({ ...draft, ...extra }))
+    markUsed()
     setText('')
   }
 
   return (
-    <form onSubmit={submit} className="space-y-2">
-      <label htmlFor={id} className="text-lume-aux font-medium uppercase tracking-[0.08em] text-fg-2">{label}</label>
+    <form onSubmit={submit} className="space-y-3">
+      <label htmlFor={id} className="block text-lume-aux font-medium uppercase tracking-[0.08em] text-fg-2">{label}</label>
       <div className="flex items-center gap-2 rounded-[var(--lume-radius-md)] border border-[color-mix(in_oklab,var(--accent-mid)_35%,transparent)] bg-surface p-1.5 pl-4 shadow-[0_0_0_4px_color-mix(in_oklab,var(--accent)_10%,transparent)] transition focus-within:border-accent-mid">
         <input id={id} value={text} autoFocus={autoFocus} autoComplete="off" enterKeyHint="done" maxLength={300}
           onChange={(e) => { setText(e.target.value); setSaved(null) }}
-          placeholder='Ex.: "Ligar para o banco amanhã às 15h"'
+          placeholder={firstUse ? 'Ex.: "Ligar para o banco amanhã às 15h"' : undefined}
           className="min-w-0 flex-1 bg-transparent text-lume-card text-fg placeholder:text-fg-3 focus:outline-none" />
         <button type="submit" aria-label="Criar tarefa" disabled={!draft}
           className="lume-grad-button grid size-10 shrink-0 place-items-center rounded-[0.8rem] text-white shadow-[var(--lume-shadow-glow)] transition active:scale-95 disabled:opacity-40 disabled:shadow-none">
           <Plus className="size-5" aria-hidden />
         </button>
       </div>
-      <div className="flex min-h-8 flex-wrap items-center gap-1.5 text-lume-aux" aria-live="polite">
+      <div className="flex min-h-8 flex-wrap items-center gap-1.5 text-lume-aux empty:min-h-0" aria-live="polite">
         {saved ? (
           <>
             <span className="inline-flex min-w-0 items-center gap-1 text-fg-2">
@@ -69,9 +73,7 @@ export function QuickTask({ defaultDue, autoFocus, label = 'Nova tarefa', extra 
             {draft.priority ? <Chip><PriorityFlag priority={draft.priority} />{priorityLabel[draft.priority]}</Chip> : null}
             {list ? <Chip><ListDot color={list.color} />{list.name}</Chip> : null}
           </>
-        ) : (
-          <span className="text-fg-3">Escreva a tarefa e, se quiser, quando: "amanhã", "sexta 15h", "toda segunda", "!alta"{lists.length ? `, "#${lists[0].name.replace(/\s+/g, '')}"` : ''}.</span>
-        )}
+        ) : null}
       </div>
     </form>
   )

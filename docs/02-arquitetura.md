@@ -116,7 +116,6 @@ lume/
 | `/assistente` | Assistente | depois do onboarding |
 | `/financas/bancos` | Bancos e importação | depois do onboarding |
 | `/financas/ano` | Painel anual | depois do onboarding |
-| `/planner/foco` | Modo foco (Pomodoro) | depois do onboarding |
 | `/perfil` | Perfil, temas, modo | depois do onboarding |
 
 Na Etapa 2, "depois do onboarding" passa a significar "com sessão autenticada".
@@ -182,7 +181,6 @@ A IA fica desligada no app até `VITE_ASSISTANT_AI=on` (`features/assistant/ai-f
 - **Painel anual**: `features/report/year-summary.ts` (cálculo) e `pages/year-page.tsx`.
 - **Exportar dados**: `features/backup/export-data.ts` junta todas as chaves `lume.*` do aparelho.
 - **Excluir conta**: Edge Function `delete-account` + `features/auth/delete-account.tsx`.
-- **Modo foco**: `features/planner/focus.ts` guarda o horário de término (não conta segundos).
 - **Atalhos do app**: `shortcuts` no manifesto (`vite.config.ts`); `/?novo=despesa|entrada` abre o
   lançamento.
 
@@ -193,3 +191,7 @@ A IA fica desligada no app até `VITE_ASSISTANT_AI=on` (`features/assistant/ai-f
 ## Parte 2: bancos
 
 Conexão com o banco e extrato OFX ficam desligados até `VITE_OPEN_FINANCE=on` (`features/banking/bank-flag.ts`). Desligados, `/financas/bancos` mostra só o aviso.
+
+## Rotina automática
+
+`features/planner/auto-routine.ts` monta "Se repete sozinho" (tela Rotinas) a partir dos compromissos com repetição, das contas fixas e das tarefas que repetem. Nada é copiado: editar o original muda a rotina.

@@ -7,11 +7,8 @@ import { PageHeader, SectionTitle } from '@/components/ui/page-header'
 import { LumeSurface } from '@/components/visual/LumeSurface'
 import { MonthCalendar } from '@/features/agenda/month-calendar'
 import { addDays, dayOf, toDate, type Day } from '@/features/planner/days'
-import { indexLogs, useHabitLogs, useHabits } from '@/features/planner/habits'
 import { ListSheet } from '@/features/planner/list-sheet'
 import { PlannerNav } from '@/features/planner/planner-nav'
-import { ProductivityCard } from '@/features/planner/productivity-card'
-import { weekStats } from '@/features/planner/productivity'
 import { TodayRoutinesAndHabits } from '@/features/planner/today-extras'
 import { QuickTask } from '@/features/planner/quick-task'
 import { openNewTask, openTaskEditor } from '@/features/planner/task-editor-store'
@@ -148,8 +145,6 @@ const rangeLabel = (from: Day, to: Day) => {
 
 function WeekView({ tasks, lists, today, anchor, setAnchor, open, listId }: ViewProps & { anchor: Day; setAnchor: (d: Day) => void; listId: string | null }) {
   const days = weekDays(anchor)
-  const habits = useHabits()
-  const idx = indexLogs(useHabitLogs())
   const groups = groupByDay(tasks, days, { today })
   const isCurrent = days.includes(today)
   const late = isCurrent ? overdue(tasks, today).length : 0
@@ -173,7 +168,6 @@ function WeekView({ tasks, lists, today, anchor, setAnchor, open, listId }: View
           </section>
         ))}
       </div>
-      {days[0] <= today ? <ProductivityCard stats={weekStats(tasks, habits, idx, days, today)} today={today} /> : null}
     </div>
   )
 }

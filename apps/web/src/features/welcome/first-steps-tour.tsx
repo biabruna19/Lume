@@ -31,7 +31,7 @@ const STEPS: Step[] = [
   {
     icon: NotebookPen,
     title: 'Planner do dia a dia',
-    text: 'Tarefas, hábitos, notas e modo foco de 25 minutos.',
+    text: 'Tarefas, hábitos, rotinas e notas. O que se repete na Agenda entra sozinho na rotina.',
     where: 'Em Planner.',
   },
   {
@@ -42,8 +42,8 @@ const STEPS: Step[] = [
   },
   {
     icon: Bell,
-    title: 'Avisos e assistente',
-    text: 'O sino lembra contas e tarefas. Ao assistente, pergunte "quanto gastei este mês?".',
+    title: 'Avisos no celular',
+    text: 'O sino lembra contas, tarefas e compromissos. O assistente com IA chega na próxima versão.',
     where: 'Temas e ajustes ficam no Perfil.',
   },
 ]

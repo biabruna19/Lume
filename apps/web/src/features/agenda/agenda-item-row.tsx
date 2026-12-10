@@ -1,4 +1,5 @@
 import { Check, MapPin, Repeat } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { LumeSurface } from '@/components/visual/LumeSurface'
@@ -28,6 +29,8 @@ const linkTo = (it: AgendaItem) =>
 export function AgendaItemRow({ item, today, showDay = false }: { item: AgendaItem; today: string; showDay?: boolean }) {
   const Icon = kindIcon[item.kind]
   const color = listColorValue[item.color]
+  // Compromisso = cartão cheio. Tarefa = cartão tracejado, com o círculo para concluir.
+  const isTask = item.source === 'task'
   const time = item.time ? (
     <>
       <span className="text-lume-body font-medium tabular-nums text-fg">{item.time}</span>
@@ -41,7 +44,7 @@ export function AgendaItemRow({ item, today, showDay = false }: { item: AgendaIt
 
   const meta = [
     showDay ? <span key="d">{shortDay(item.day, today)}</span> : null,
-    <span key="k">{label(item)}</span>,
+    isTask ? <span key="k" className="rounded-full border border-line-strong px-1.5 leading-5 text-fg-2">Tarefa</span> : <span key="k">{label(item)}</span>,
     item.amountCents != null && item.amountCents > 0 ? <span key="v" className="tabular-nums">{formatCents(item.amountCents)}</span> : null,
     item.part ? <span key="p">Dia {item.part.n} de {item.part.of}</span> : null,
     item.location ? <span key="l" className="inline-flex min-w-0 items-center gap-0.5"><MapPin className="size-3 shrink-0" aria-hidden /><span className="truncate">{item.location}</span></span> : null,
@@ -62,8 +65,9 @@ export function AgendaItemRow({ item, today, showDay = false }: { item: AgendaIt
     </>
   )
 
+  const Box = isTask ? TaskBox : LumeSurface
   return (
-    <LumeSurface radius="md" className="flex items-stretch gap-3 py-2.5 pl-3 pr-2">
+    <Box radius="md" className="flex items-stretch gap-3 py-2.5 pl-3 pr-2">
       <span className="flex w-11 shrink-0 flex-col justify-center text-center">{time}</span>
       <span className="w-[3px] shrink-0 rounded-full" style={{ background: color }} aria-hidden />
       {linkTo(item) ? (
@@ -84,6 +88,10 @@ export function AgendaItemRow({ item, today, showDay = false }: { item: AgendaIt
           </span>
         </button>
       ) : null}
-    </LumeSurface>
+    </Box>
   )
+}
+
+function TaskBox({ className, children }: { radius: 'md'; className: string; children: ReactNode }) {
+  return <div className={`rounded-[var(--lume-radius-md)] border border-dashed border-line-strong ${className}`}>{children}</div>
 }

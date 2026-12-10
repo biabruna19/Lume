@@ -7,7 +7,7 @@ import { LIST_COLORS, type ListColor } from './tasks-store'
 export function ColorPicker({ value, onChange, label = 'Cor' }: { value: ListColor | null; onChange: (c: ListColor) => void; label?: string }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-lume-body font-medium">{label}</legend>
+      <legend className="mb-2.5 text-lume-body font-medium">{label}</legend>
       <div className="flex flex-wrap gap-2.5">
         {LIST_COLORS.map((c) => (
           <button key={c} type="button" onClick={() => onChange(c)} aria-pressed={value === c} aria-label={c}

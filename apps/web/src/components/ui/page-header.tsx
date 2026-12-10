@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
@@ -31,6 +31,15 @@ export function SeeAll({ to, label = 'Ver tudo' }: { to: string; label?: string 
   return (
     <Link to={to} className="inline-flex min-h-9 items-center gap-0.5 text-lume-aux font-medium text-accent-2 hover:text-fg">
       {label} <ChevronRight className="size-3.5" aria-hidden />
+    </Link>
+  )
+}
+
+/** Seta para voltar à tela de origem (ex.: "< Finanças"). */
+export function BackLink({ to, label }: { to: string; label: string }) {
+  return (
+    <Link to={to} className="-mb-3 inline-flex min-h-10 items-center gap-1 pt-3 text-lume-body text-fg-2 hover:text-fg lg:pt-0">
+      <ChevronLeft className="size-4" aria-hidden /> {label}
     </Link>
   )
 }

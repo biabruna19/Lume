@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowUpRight, CalendarDays, Check, CreditCard as CardIcon, Pencil, SendHorizontal, Undo2, Wallet } from 'lucide-react'
 import { forwardRef, useState, type FormEvent, type ReactNode } from 'react'
 
+import { useFirstUse } from '@/lib/first-use'
 import { formatCents } from '@/lib/money'
 
 import { accountsStore, usePaymentMethods } from './accounts-store'
@@ -37,6 +38,7 @@ export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; init
     const [amountPick, setAmountPick] = useState<number | undefined>()
     const [saved, setSaved] = useState<Transaction[] | null>(null)
     const [error, setError] = useState('')
+    const [firstUse, markUsed] = useFirstUse('quick-entry')
     const [today] = useState(() => new Date())
 
     const lastMethodId = accountsStore.lastUsed()
@@ -75,6 +77,7 @@ export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; init
       const created = transactionsStore.addEntry(entry)
       if (entry.methodId) accountsStore.setLastUsed(entry.methodId)
       setSaved(created)
+      markUsed()
       reset()
       setError('')
       onSaved?.(created)
@@ -89,8 +92,8 @@ export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; init
     const when = entry ? dayLabel(entry.date, today) : null
 
     return (
-      <form onSubmit={submit} className="space-y-2">
-        <label htmlFor="quick-entry" className="text-lume-aux font-medium uppercase tracking-[0.08em] text-fg-2">
+      <form onSubmit={submit} className="space-y-3">
+        <label htmlFor="quick-entry" className="block text-lume-aux font-medium uppercase tracking-[0.08em] text-fg-2">
           Lançamento rápido
         </label>
         <div className="flex items-center gap-2 rounded-[var(--lume-radius-md)] border border-[color-mix(in_oklab,var(--accent-mid)_35%,transparent)] bg-surface p-1.5 pl-4 shadow-[0_0_0_4px_color-mix(in_oklab,var(--accent)_10%,transparent)] transition focus-within:border-accent-mid">
@@ -105,7 +108,7 @@ export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; init
               setSaved(null)
               setAmountPick(undefined)
             }}
-            placeholder='Ex.: "Mc Donalds - 80 reais"'
+            placeholder={firstUse ? 'Ex.: "Mc Donalds - 80 reais"' : undefined}
             autoComplete="off"
             enterKeyHint="send"
             className="min-w-0 flex-1 bg-transparent text-lume-card text-fg placeholder:text-fg-3 focus:outline-none"

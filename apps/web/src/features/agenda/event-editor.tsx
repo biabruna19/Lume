@@ -94,7 +94,7 @@ function EventForm({ event, draft, onDone }: { event?: CalendarEvent; draft: Par
       <Field label="Título" value={title} maxLength={EVENT_LIMITS.title} onChange={(e) => { setTitle(e.target.value); setError('') }} placeholder="Ex.: Dentista, Reunião com a equipe" autoFocus={!event && !draft.title} required />
 
       <fieldset>
-        <legend className="mb-2 text-lume-body font-medium">Tipo</legend>
+        <legend className="mb-2.5 text-lume-body font-medium">Tipo</legend>
         <div className="grid grid-cols-4 gap-1.5">
           {EVENT_KINDS.map((k) => {
             const Icon = kindIcon[k]
@@ -156,8 +156,8 @@ function EventForm({ event, draft, onDone }: { event?: CalendarEvent; draft: Par
           <div className="mt-2 space-y-3">
             <Field label={kind === 'trip' ? 'Volta (último dia)' : 'Termina em outro dia (opcional)'} type="date" value={endsOn} min={startsOn} onChange={(e) => setEndsOn(e.target.value)} />
             <Field label="Local" value={location} maxLength={EVENT_LIMITS.location} onChange={(e) => setLocation(e.target.value)} placeholder="Endereço, sala ou link" />
-            <label className="block space-y-1.5">
-              <span className="text-lume-body font-medium">Observações</span>
+            <label className="block space-y-2.5">
+              <span className="block text-lume-body font-medium">Observações</span>
               <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={EVENT_LIMITS.notes} rows={3}
                 className="block w-full resize-y rounded-[var(--lume-radius-md)] border border-line bg-surface px-4 py-3 text-base text-fg placeholder:text-fg-3 focus:border-accent focus:outline-none" />
             </label>

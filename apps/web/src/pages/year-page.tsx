@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
-import { PageHeader } from '@/components/ui/page-header'
+import { BackLink, PageHeader } from '@/components/ui/page-header'
 import { useTransactions } from '@/features/finance/transactions-store'
 import { monthName, monthTitle } from '@/features/report/monthly-report'
 import { Block, Muted, RankList } from '@/features/report/report-blocks'
@@ -27,7 +27,8 @@ export function YearPage() {
   const empty = !s.incomeCents && !s.expenseCents
 
   return (
-    <div className="space-y-6 pt-5 lg:pt-2">
+    <div className="space-y-6">
+      <BackLink to="/financas" label="Finanças" />
       <PageHeader title="Painel anual" />
 
       <div className="flex items-center justify-between gap-2 rounded-full border border-line bg-surface p-1">

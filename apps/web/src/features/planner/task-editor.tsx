@@ -108,7 +108,7 @@ function TaskForm({ task, draft, onDone }: { task?: Task; draft: Partial<TaskInp
       </div>
 
       <fieldset className="space-y-1.5">
-        <legend className="mb-1.5 text-lume-body font-medium">Prioridade</legend>
+        <legend className="mb-2.5 text-lume-body font-medium">Prioridade</legend>
         <div className="grid grid-cols-4 gap-1.5">
           {([0, 1, 2, 3] as Priority[]).map((p) => (
             <button key={p} type="button" onClick={() => setPriority(p)} aria-pressed={priority === p}
@@ -156,7 +156,7 @@ function TaskForm({ task, draft, onDone }: { task?: Task; draft: Partial<TaskInp
       ) : null}
 
       <fieldset className="space-y-2">
-        <legend className="mb-1.5 text-lume-body font-medium">Subtarefas {subtasks.length ? <span className="font-normal text-fg-3">({subtasks.filter((s) => s.done).length}/{subtasks.length})</span> : null}</legend>
+        <legend className="mb-2.5 text-lume-body font-medium">Subtarefas {subtasks.length ? <span className="font-normal text-fg-3">({subtasks.filter((s) => s.done).length}/{subtasks.length})</span> : null}</legend>
         {subtasks.length ? (
           <ul className="space-y-1">
             {subtasks.map((s) => (
@@ -184,8 +184,8 @@ function TaskForm({ task, draft, onDone }: { task?: Task; draft: Partial<TaskInp
         </div>
       </fieldset>
 
-      <label className="block space-y-1.5">
-        <span className="text-lume-body font-medium">Observações</span>
+      <label className="block space-y-2.5">
+        <span className="block text-lume-body font-medium">Observações</span>
         <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={LIMITS.notes} rows={3} placeholder="Detalhes, links, endereço…"
           className="block w-full resize-y rounded-[var(--lume-radius-md)] border border-line bg-surface px-4 py-3 text-base text-fg placeholder:text-fg-3 focus:border-accent focus:outline-none" />
       </label>

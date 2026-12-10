@@ -34,8 +34,8 @@ const textareaClass = 'block w-full resize-y rounded-[var(--lume-radius-md)] bor
 
 function TextArea({ label, value, onChange, max, placeholder, rows = 3 }: { label: string; value: string; onChange: (v: string) => void; max: number; placeholder?: string; rows?: number }) {
   return (
-    <label className="block space-y-1.5">
-      <span className="text-lume-body font-medium">{label}</span>
+    <label className="block space-y-2.5">
+      <span className="block text-lume-body font-medium">{label}</span>
       <textarea value={value} onChange={(e) => onChange(e.target.value)} maxLength={max} rows={rows} placeholder={placeholder} className={textareaClass} />
     </label>
   )
@@ -56,7 +56,7 @@ function More({ children }: { children: ReactNode }) {
 function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-lume-body font-medium">{label}</legend>
+      <legend className="mb-2.5 text-lume-body font-medium">{label}</legend>
       <div className="grid grid-cols-2 gap-1.5">
         {options.map(([v, l]) => (
           <button key={v} type="button" onClick={() => onChange(v)} aria-pressed={value === v}
@@ -147,7 +147,7 @@ function GoalForm({ goal, draft, onDone }: { goal?: Goal; draft: Partial<GoalInp
         options={hasContributions ? [['financial', 'Financeira']] : [['financial', 'Financeira'], ['personal', 'Pessoal']]} />
 
       <fieldset>
-        <legend className="mb-2 text-lume-body font-medium">Categoria</legend>
+        <legend className="mb-2.5 text-lume-body font-medium">Categoria</legend>
         <div className="grid grid-cols-4 gap-1.5">
           {GOAL_ICONS.map((i) => {
             const { icon: Icon, label } = goalIcon[i]

@@ -88,7 +88,7 @@ function EditorForm({ tx, siblings, onDone }: { tx: Transaction; siblings: Trans
         </SelectField>
       ) : null}
       <fieldset>
-        <legend className="mb-2 text-lume-body font-medium">Categoria</legend>
+        <legend className="mb-2.5 text-lume-body font-medium">Categoria</legend>
         <div className="flex flex-wrap gap-2">
           {options.map((c) => {
             const { icon: Icon, color } = categoryInfo(c)

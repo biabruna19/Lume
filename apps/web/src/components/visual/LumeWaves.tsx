@@ -57,7 +57,8 @@ const V = 'var(--lume-violet)'
 const VL = 'var(--lume-violet-light)'
 const M = 'var(--lume-magenta)'
 const C = 'var(--lume-coral)'
-const DEEP = '#2a0c55'
+// tons escuros tirados do tema, para a onda acompanhar a cor escolhida
+const DEEP = 'color-mix(in oklab, var(--accent) 35%, #000)'
 const NIGHT = '#0b0614'
 
 /* Celular / retrato — opção híbrida: a luz difusa, a névoa e o granulado vêm de
@@ -162,7 +163,7 @@ const landscape: Scene = {
 const ambient: Scene = {
   viewBox: '0 0 400 300',
   preserve: 'none',
-  floor: { y: 120, color: '#14072a', opacity: 0.6 },
+  floor: { y: 120, color: 'color-mix(in oklab, var(--accent) 16%, #000)', opacity: 0.6 },
   glows: [
     { cx: 380, cy: 150, rx: 140, ry: 60, color: M, opacity: 0.14, blur: 30 },
     { cx: 60, cy: 220, rx: 180, ry: 60, color: P, opacity: 0.18, blur: 30 },
@@ -184,7 +185,7 @@ const ambient: Scene = {
       top: [[-30, 236], [110, 228], [230, 240], [330, 222], [430, 206]],
       sway: [4, -5, 5, -4, 4],
       close: 'L430,300 L-30,300 Z',
-      fill: [[0, NIGHT, 0.85], [1, '#1d0a30', 0.8]],
+      fill: [[0, NIGHT, 0.85], [1, 'color-mix(in oklab, var(--accent) 18%, #000)', 0.8]],
       fillDir: [0, 0, 400, 0],
       rim: { stops: [[0, P, 0.1], [1, V, 0.3]], width: 0.8, glow: 3, glowOpacity: 0.25 },
       depth: 12,
