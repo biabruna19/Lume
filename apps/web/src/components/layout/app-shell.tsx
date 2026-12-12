@@ -58,9 +58,9 @@ export function AppShell() {
         <LumeBackground variant="ambient" fixed />
       </div>
       {/* ondas no fim da página: ficam no rodapé e não acompanham a rolagem */}
-      <LumeWaves scene="ambient" waveClass="h-[72px] lg:h-[120px]" className="absolute inset-x-0 bottom-0 z-0 h-[calc(4rem+env(safe-area-inset-bottom)+6.5rem)] in-data-[mode=light]:hidden lg:h-44" />
+      <LumeWaves scene="ambient" waveClass="h-[110px] lg:h-[150px]" className="absolute inset-x-0 bottom-0 z-0 h-[calc(4rem+env(safe-area-inset-bottom)+8rem)] in-data-[mode=light]:hidden lg:h-52" />
       <SideNav onQuickAdd={() => openQuickAdd()} />
-      <main key={pathname} className="animate-rise relative z-10 mx-auto w-full max-w-xl flex-1 px-5 pb-[calc(11rem+env(safe-area-inset-bottom))] md:max-w-3xl md:px-8 lg:max-w-6xl lg:px-10 lg:pb-48 lg:pt-4">
+      <main key={pathname} className="animate-rise relative z-10 mx-auto w-full max-w-xl flex-1 px-5 pb-[calc(12.5rem+env(safe-area-inset-bottom))] md:max-w-3xl md:px-8 lg:max-w-6xl lg:px-10 lg:pb-56 lg:pt-4">
         <Outlet context={{ openQuickAdd } satisfies ShellContext} />
       </main>
       <BottomNav onQuickAdd={() => openQuickAdd()} />

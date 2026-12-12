@@ -41,13 +41,13 @@ export function LumeBackground({ variant = 'hero', fixed = false, children }: { 
         <>
           {/* retrato (celular, tablet em pé) */}
           <div className="landscape:hidden">
-            <LumeWaves scene="portrait" className="absolute inset-x-0 bottom-0 h-[28%]" waveClass="h-[56px]" />
+            <LumeWaves scene="portrait" className="absolute inset-x-0 bottom-0 h-[29%]" waveClass="h-[80px]" />
           </div>
           {/* paisagem (computador, tablet deitado) */}
           <div className="portrait:hidden">
             <LumeGlow color="purple" intensity={0.25} still className="-left-[10%] top-[5%] h-[70%] w-[35%]" />
             <LumeGlow color="magenta" intensity={0.12} still className="left-[25%] bottom-[-10%] h-[45%] w-[45%]" />
-            <LumeWaves scene="landscape" className="absolute inset-x-0 bottom-0 h-[20%]" waveClass="h-[86px]" />
+            <LumeWaves scene="landscape" className="absolute inset-x-0 bottom-0 h-[22%]" waveClass="h-[120px]" />
           </div>
         </>
       ) : (
