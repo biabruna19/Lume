@@ -14,28 +14,25 @@ import { useId } from 'react'
 type Layer = { y: number; color: string; /** Fio fino de luz na crista (opcional). */ line?: string; dur: number; delay: number }
 type Scene = { layers: Layer[]; /** Cor do fundo abaixo da última camada (ausente = sem fundo). */ base?: string }
 
-const DEEP = 'color-mix(in oklab, var(--accent) 38%, var(--lume-black-deep))'
+const DEEP = 'color-mix(in oklab, var(--accent) 22%, var(--lume-black-deep))'
 
 const hero: Scene = {
   layers: [
-    { y: 0, color: 'color-mix(in oklab, var(--lume-magenta) 40%, transparent)', dur: 14, delay: -2 },
-    { y: 3, color: 'color-mix(in oklab, var(--lume-violet) 45%, transparent)', dur: 19, delay: -3 },
-    { y: 5, color: 'color-mix(in oklab, var(--lume-purple) 65%, transparent)', dur: 25, delay: -4 },
-    { y: 7, color: DEEP, dur: 34, delay: -5 },
+    { y: 0, color: 'color-mix(in oklab, var(--lume-magenta) 16%, transparent)', line: 'color-mix(in oklab, var(--lume-magenta) 55%, transparent)', dur: 16, delay: -2 },
+    { y: 3, color: 'color-mix(in oklab, var(--lume-violet) 20%, transparent)', line: 'color-mix(in oklab, var(--lume-violet-light) 45%, transparent)', dur: 22, delay: -3 },
+    { y: 5, color: 'color-mix(in oklab, var(--lume-purple) 28%, transparent)', dur: 28, delay: -4 },
+    { y: 7, color: DEEP, dur: 38, delay: -5 },
   ],
-  base: DEEP,
+  base: `linear-gradient(${DEEP}, var(--lume-black-deep))`,
 }
 
-/* Rodapé das telas internas: fica no fim da página (não acompanha a rolagem). */
-const FOOT = 'color-mix(in oklab, var(--accent) 30%, var(--lume-black-deep))'
 const ambient: Scene = {
   layers: [
-    { y: 0, color: 'color-mix(in oklab, var(--lume-magenta) 30%, transparent)', dur: 16, delay: -2 },
-    { y: 3, color: 'color-mix(in oklab, var(--lume-violet) 36%, transparent)', dur: 22, delay: -3 },
-    { y: 5, color: 'color-mix(in oklab, var(--lume-purple) 50%, transparent)', dur: 28, delay: -4 },
-    { y: 7, color: FOOT, dur: 36, delay: -5 },
+    { y: 0, color: 'color-mix(in oklab, var(--lume-magenta) 9%, transparent)', line: 'color-mix(in oklab, var(--lume-magenta) 30%, transparent)', dur: 18, delay: -2 },
+    { y: 3, color: 'color-mix(in oklab, var(--lume-violet) 12%, transparent)', line: 'color-mix(in oklab, var(--lume-violet-light) 25%, transparent)', dur: 24, delay: -3 },
+    { y: 5, color: 'color-mix(in oklab, var(--lume-purple) 15%, transparent)', dur: 30, delay: -4 },
+    { y: 7, color: 'color-mix(in oklab, var(--accent) 14%, transparent)', dur: 40, delay: -5 },
   ],
-  base: FOOT,
 }
 
 const lumeScenes = { portrait: hero, landscape: hero, ambient }
