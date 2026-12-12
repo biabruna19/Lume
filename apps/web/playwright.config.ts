@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
+// As datas calculadas nos testes usam o mesmo fuso do navegador dos testes.
+process.env.TZ = 'America/Sao_Paulo'
+
 /**
  * Testes de ponta a ponta no app publicado de verdade (`vite build` + `vite preview`),
  * no modo deste aparelho (sem variáveis do Supabase). Rodar: `npm run e2e`.

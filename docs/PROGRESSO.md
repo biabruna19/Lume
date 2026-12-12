@@ -1,11 +1,10 @@
 # Progresso do LUME
 
 ## Lista de compras e "Organizar" (10/12/2026)
-- **Lista de compras** (Organizar → Compras): checklist para mercado e qualquer compra (Casa,
-  Farmácia, Roupas, Presentes, Outros). Cada item pode ser para **hoje**, **daqui 2 dias**, **quando eu
-  receber** (próxima entrada fixa), outro dia ou sem data. Valor opcional, total por grupo, "Enviar"
-  pelo WhatsApp, "Comprados" com "Limpar". Aviso no sino e no celular no dia da compra. O que é
-  "quando eu receber" entra no plano do salário. Banco: `20261211000000_compras.sql` (07 §10).
+- **Lista de compras** (Organizar → Compras): checklist limpo em blocos (Hoje, próximos dias, Sem
+  data, Comprados). Ao digitar o item aparecem só **Dia** (calendário, opcional), Valor e Tipo (Mercado,
+  Casa, Farmácia, Roupas, Presentes, Outros). Total, "Enviar lista" pelo WhatsApp, "Limpar" comprados.
+  Aviso no sino e no celular no dia da compra. Banco: `20261211000000_compras.sql` (07 §10).
 - **Ondas novas**: camadas que deslizam de lado bem devagar (inspiradas no rodapé do site de doces),
   delicadas, com fio de luz na crista, seguindo a cor do tema. Paradas com "reduzir movimento".
 - "Planner" passou a se chamar **Organizar** (rotas iguais). Logo maior na tela do PIN.

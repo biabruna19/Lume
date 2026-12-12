@@ -183,4 +183,4 @@ Recuperar senha: link por e-mail que abre a tela **Nova senha**.
 1. **Banco**: no Supabase, abra **SQL Editor**, cole `supabase/migrations/20261211000000_compras.sql`
    e clique em **Run**. Sem ela, a lista funciona só no aparelho.
 2. Nada muda na Vercel.
-3. **Testar**: Organizar → Compras; adicione itens para hoje, daqui 2 dias e quando receber.
+3. **Testar**: Organizar → Compras; adicione itens escolhendo o dia no calendário (ou sem dia).

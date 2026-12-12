@@ -231,19 +231,22 @@ test('versão 3: dívida com lembrete e bloqueio com PIN', async ({ page }) => {
   await expect(page.getByText('Bloqueio ligado')).toBeVisible()
 })
 
-test('lista de compras: hoje, daqui 2 dias, quando receber, e marcar como comprado', async ({ page }) => {
+test('lista de compras: dia pelo calendário, sem data, e marcar como comprado', async ({ page }) => {
   await start(page, { path: '/planner/compras' })
-  const add = async (title: string, when: string) => {
+  const add = async (title: string, day?: string) => {
     await page.getByLabel('Novo item').fill(title)
-    await page.getByRole('radio', { name: when }).click()
+    if (day) await page.getByLabel('Dia (opcional)').fill(day)
     await page.getByRole('button', { name: 'Adicionar à lista' }).click()
   }
-  await add('Leite', 'Hoje')
-  await add('Presente da Ana', 'Daqui 2 dias')
-  await add('Tênis', 'Quando receber')
+  const today = dayOf(new Date())
+  await add('Leite', today)
+  await page.getByLabel('Novo item').fill('x')
+  await page.getByLabel('Dia (opcional)').fill('')
+  await page.getByLabel('Novo item').fill('')
+  await add('Presente da Ana')
   await expect(page.getByRole('region', { name: 'Hoje' }).getByRole('checkbox', { name: 'Leite' })).toBeVisible()
-  await expect(page.getByRole('region', { name: /Quando eu receber/ }).getByRole('checkbox', { name: 'Tênis' })).toBeVisible()
-  await expect(page.getByText('3 para comprar')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Sem data' }).getByRole('checkbox', { name: 'Presente da Ana' })).toBeVisible()
+  await expect(page.getByText('2 itens para comprar')).toBeVisible()
   // comprei o leite: vai para Comprados
   await page.getByRole('checkbox', { name: 'Leite' }).click()
   await expect(page.getByRole('region', { name: 'Comprados' }).getByRole('checkbox', { name: 'Leite' })).toHaveAttribute('aria-checked', 'true')
