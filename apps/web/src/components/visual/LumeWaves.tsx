@@ -26,13 +26,16 @@ const hero: Scene = {
   base: `linear-gradient(${DEEP}, var(--lume-black-deep))`,
 }
 
+/* Rodapé das telas internas: fica no fim da página (não acompanha a rolagem). */
+const FOOT = 'color-mix(in oklab, var(--accent) 16%, var(--lume-black-deep))'
 const ambient: Scene = {
   layers: [
-    { y: 0, color: 'color-mix(in oklab, var(--lume-magenta) 9%, transparent)', line: 'color-mix(in oklab, var(--lume-magenta) 30%, transparent)', dur: 18, delay: -2 },
-    { y: 3, color: 'color-mix(in oklab, var(--lume-violet) 12%, transparent)', line: 'color-mix(in oklab, var(--lume-violet-light) 25%, transparent)', dur: 24, delay: -3 },
-    { y: 5, color: 'color-mix(in oklab, var(--lume-purple) 15%, transparent)', dur: 30, delay: -4 },
-    { y: 7, color: 'color-mix(in oklab, var(--accent) 14%, transparent)', dur: 40, delay: -5 },
+    { y: 0, color: 'color-mix(in oklab, var(--lume-magenta) 12%, transparent)', line: 'color-mix(in oklab, var(--lume-magenta) 45%, transparent)', dur: 18, delay: -2 },
+    { y: 3, color: 'color-mix(in oklab, var(--lume-violet) 16%, transparent)', line: 'color-mix(in oklab, var(--lume-violet-light) 35%, transparent)', dur: 24, delay: -3 },
+    { y: 5, color: 'color-mix(in oklab, var(--lume-purple) 22%, transparent)', dur: 30, delay: -4 },
+    { y: 7, color: FOOT, dur: 40, delay: -5 },
   ],
+  base: `linear-gradient(${FOOT}, var(--lume-black-deep))`,
 }
 
 const lumeScenes = { portrait: hero, landscape: hero, ambient }
