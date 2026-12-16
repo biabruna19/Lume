@@ -100,7 +100,7 @@ function MethodForm({ editing, accounts, onDone }: { editing?: PaymentMethod; ac
           </fieldset>
           <Field label="Nome" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={namePlaceholder[accountKind]} required />
           <Field label="Saldo atual (R$)" inputMode="decimal" value={balance} onChange={(e) => setBalance(e.target.value)} placeholder="0,00"
-            hint={balanceCents === null ? 'Ex.: 1.500,00 ou -200 (cheque especial)' : 'Quanto há nela hoje. Os próximos lançamentos ajustam o saldo.'} />
+            hint={balanceCents === null ? 'Ex.: 1.500,00 ou -200 (cheque especial)' : 'Seu dinheiro no débito hoje. Compras no crédito só saem daqui quando a fatura é paga.'} />
         </>
       ) : (
         <>

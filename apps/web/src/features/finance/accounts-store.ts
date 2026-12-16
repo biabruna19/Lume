@@ -38,6 +38,16 @@ export type CreditCard = {
 
 export type PaymentMethod = MoneyAccount | CreditCard
 
+/** A conta do débito: a corrente; sem ela, carteira, dinheiro ou poupança. */
+export function debitAccount(methods: PaymentMethod[]): MoneyAccount | undefined {
+  const accounts = methods.filter((m): m is MoneyAccount => m.kind === 'account')
+  for (const k of ['checking', 'wallet', 'cash', 'savings'] as const) {
+    const found = accounts.find((a) => a.accountKind === k)
+    if (found) return found
+  }
+  return undefined
+}
+
 export const accountKindLabel: Record<AccountKind, string> = {
   checking: 'Conta corrente',
   savings: 'Poupança',

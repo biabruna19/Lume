@@ -1,15 +1,25 @@
 import type { Transaction } from './transactions-store'
 
 /** Tudo em centavos inteiros (soma de inteiros não perde precisão). */
-/** Transferências e pagamentos de fatura não mudam o total (o dinheiro só troca de lugar). */
-const signed = (t: Transaction) => (t.type === 'income' ? t.amountCents : t.type === 'expense' ? -t.amountCents : 0)
+/**
+ * Efeito no saldo (dinheiro/débito). Compra no crédito não mexe no saldo: ele só
+ * diminui quando a fatura é paga. Transferência só troca o dinheiro de lugar.
+ */
+const signed = (t: Transaction, cards: ReadonlySet<string>) => {
+  if (t.type === 'payment') return t.toMethodId && cards.has(t.toMethodId) ? -t.amountCents : 0
+  if (t.type === 'transfer' || (t.methodId && cards.has(t.methodId))) return 0
+  return t.type === 'income' ? t.amountCents : -t.amountCents
+}
+
+export const cardIds = (methods: { id: string; kind: string }[]): ReadonlySet<string> =>
+  new Set(methods.filter((m) => m.kind === 'card').map((m) => m.id))
 
 /**
  * Saldo até `until` (padrão: agora). Parcelas futuras não entram no saldo de hoje.
  * `openingCents`: soma dos saldos iniciais das contas cadastradas.
  */
-export function balanceCents(txs: Transaction[], until: Date = new Date(), openingCents = 0): number {
-  return txs.filter((t) => new Date(t.occurredAt) <= until).reduce((s, t) => s + signed(t), openingCents)
+export function balanceCents(txs: Transaction[], until: Date = new Date(), openingCents = 0, cards: ReadonlySet<string> = new Set()): number {
+  return txs.filter((t) => new Date(t.occurredAt) <= until).reduce((s, t) => s + signed(t, cards), openingCents)
 }
 
 export type Period = { from: Date; to: Date } // [from, to)
@@ -61,10 +71,10 @@ export function monthlyExpenses(txs: Transaction[], ref: Date, n = 8): number[] 
  * Variação do saldo neste mês em relação ao saldo no fim do mês passado,
  * em pontos percentuais inteiros. `null` quando não há base de comparação.
  */
-export function balanceTrendPct(txs: Transaction[], ref: Date, openingCents = 0): number | null {
-  const base = balanceCents(txs, new Date(monthPeriod(ref).from.getTime() - 1), openingCents)
+export function balanceTrendPct(txs: Transaction[], ref: Date, openingCents = 0, cards: ReadonlySet<string> = new Set()): number | null {
+  const base = balanceCents(txs, new Date(monthPeriod(ref).from.getTime() - 1), openingCents, cards)
   if (base <= 0) return null
-  const now = balanceCents(txs, ref, openingCents)
+  const now = balanceCents(txs, ref, openingCents, cards)
   return Math.round(((now - base) * 100) / base)
 }
 

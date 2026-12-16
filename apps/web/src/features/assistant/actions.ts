@@ -1,6 +1,6 @@
 import { eventsStore, EVENT_KINDS, type EventInput, type EventKind } from '@/features/agenda/events-store'
 import { inferKind } from '@/features/agenda/parse-event'
-import { accountsStore } from '@/features/finance/accounts-store'
+import { accountsStore, debitAccount } from '@/features/finance/accounts-store'
 import { categoryMemory } from '@/features/finance/category-memory'
 import { parseEntry, type ParsedEntry } from '@/features/finance/parse-entry'
 import { transactionsStore } from '@/features/finance/transactions-store'
@@ -51,7 +51,7 @@ export function prepareEntry(text: string, now: Date): AssistantAction {
   const entry = parseEntry(text, { today: now, learnedRules: categoryMemory.rules(), methods: accountsStore.list(), lastMethodId })
   if (!entry) throw new Error('Não encontrei um valor nessa frase. Ex.: "Mercado 120" ou "Salário 3.500".')
   if (entry.amountOptions) throw new Error(`Há mais de um número possível para o valor (${entry.amountOptions.map(formatCents).join(' ou ')}). Pergunte qual é.`)
-  const methodId = entry.methodId ?? (entry.type === 'expense' ? lastMethodId : undefined)
+  const methodId = entry.methodId ?? debitAccount(accountsStore.list())?.id
   return { kind: 'transaction', entry: methodId ? { ...entry, methodId } : entry }
 }
 

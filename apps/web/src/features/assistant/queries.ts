@@ -1,7 +1,7 @@
 import { agendaByDay } from '@/features/agenda/agenda-items'
 import type { MoneyAccount } from '@/features/finance/accounts-store'
 import { accountBalanceCents } from '@/features/finance/card-cycle'
-import { balanceCents, inPeriod, openingTotalCents, spendingByCategory, type Period } from '@/features/finance/selectors'
+import { balanceCents, cardIds, inPeriod, openingTotalCents, spendingByCategory, type Period } from '@/features/finance/selectors'
 import { goalProgress, isActive, projectProgress, savingPlan } from '@/features/goals/goal-math'
 import { billItems, type NotifySources } from '@/features/notifications/notify-items'
 import { addDays, dayOf, daysBetween, isDay, toDate, type Day } from '@/features/planner/days'
@@ -21,7 +21,7 @@ const periodOf = (from: Day, to: Day): Period => ({ from: toDate(from), to: toDa
 /** Saldo como no Início: contas cadastradas (ou o total geral, sem contas). */
 export function currentBalance(src: Sources, now: Date) {
   const accounts = src.methods.filter((m): m is MoneyAccount => m.kind === 'account')
-  return accounts.length ? accounts.reduce((s, a) => s + accountBalanceCents(a, src.txs, now), 0) : balanceCents(src.txs, now, openingTotalCents(src.methods))
+  return accounts.length ? accounts.reduce((s, a) => s + accountBalanceCents(a, src.txs, now), 0) : balanceCents(src.txs, now, openingTotalCents(src.methods), cardIds(src.methods))
 }
 
 export function monthSummary(src: Sources, month: string, now: Date) {
@@ -72,8 +72,8 @@ export function billsDue(src: Sources, today: Day, days: number) {
 /**
  * Quanto dá para gastar até `until`: saldo das contas menos contas (vencimentos da
  * Agenda) não pagas até o fim do mês, dividido igualmente pelos dias que faltam.
- * Compras no cartão já entram no saldo quando são lançadas, então faturas não são
- * descontadas de novo.
+ * Compras no cartão só saem do saldo quando a fatura é paga; as faturas em aberto
+ * não são descontadas aqui.
  */
 export function freeToSpend(src: Sources, now: Date, until: Day) {
   const today = dayOf(now)

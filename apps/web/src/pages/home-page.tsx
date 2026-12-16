@@ -7,9 +7,10 @@ import { NotificationsButton } from '@/components/layout/notifications-button'
 import { SectionTitle, SeeAll } from '@/components/ui/page-header'
 import { UpcomingAgenda } from '@/features/agenda/upcoming'
 import { BalanceCard } from '@/features/finance/balance-card'
+import { CardsSummary } from '@/features/finance/cards-summary'
 import { QuickEntry } from '@/features/finance/quick-entry'
 import { usePaymentMethods } from '@/features/finance/accounts-store'
-import { balanceCents, balanceTrendPct, monthlyExpenses, monthPeriod, openingTotalCents, recentTransactions } from '@/features/finance/selectors'
+import { balanceCents, balanceTrendPct, cardIds, monthlyExpenses, monthPeriod, openingTotalCents, recentTransactions } from '@/features/finance/selectors'
 import { openTransactionEditor } from '@/features/finance/transaction-editor-store'
 import { TransactionRow } from '@/features/finance/transaction-row'
 import { useTransactions } from '@/features/finance/transactions-store'
@@ -33,7 +34,9 @@ export function HomePage() {
   const { preferences, update } = usePreferences()
   const { openQuickAdd } = useOutletContext<ShellContext>()
   const txs = useTransactions()
-  const opening = openingTotalCents(usePaymentMethods())
+  const methods = usePaymentMethods()
+  const opening = openingTotalCents(methods)
+  const cards = cardIds(methods)
   const [today] = useState(() => new Date())
   const entryRef = useRef<HTMLInputElement>(null)
   const firstName = preferences.displayName.split(' ')[0]
@@ -63,13 +66,14 @@ export function HomePage() {
         <div className="space-y-7">
           <div className="animate-rise" style={delay(90)} data-tour="balance">
             <BalanceCard
-              cents={balanceCents(txs, undefined, opening)}
+              cents={balanceCents(txs, undefined, opening, cards)}
               monthly={monthlyExpenses(txs, today)}
-              trendPct={balanceTrendPct(txs, today, opening)}
+              trendPct={balanceTrendPct(txs, today, opening, cards)}
               hidden={preferences.hideBalance}
               onToggleHidden={() => update({ hideBalance: !preferences.hideBalance })}
             />
           </div>
+          <CardsSummary today={today} hidden={preferences.hideBalance} />
           <ClosingReady today={today} />
           <Suspense fallback={null}>
             <SalaryPlanCard hidden={preferences.hideBalance} style={delay(120)} />

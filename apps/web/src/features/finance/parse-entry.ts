@@ -11,6 +11,8 @@ export type EntryType = 'expense' | 'income'
 
 export type ParsedEntry = {
   description: string
+  /** Onde foi a compra, separado do que foi comprado. */
+  place?: string
   /** Valor total (em parcelas: a soma de todas). */
   amountCents: number
   type: EntryType
@@ -71,6 +73,24 @@ export const MERCHANTS: [RegExp, string][] = [
   [/^airbnb$/i, 'Airbnb'],
   [/^disney\+?$/i, 'Disney+'],
 ]
+
+const capital = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
+const properName = (s: string) => MERCHANTS.find(([re]) => re.test(s))?.[1] ?? capital(s)
+
+/**
+ * Separa lugar e item: "blusa na Renner", "Renner - blusa", "Renner, blusa",
+ * "Shopee fone". Sem pista clara, fica tudo na descrição.
+ */
+export function splitPlace(raw: string): { place?: string; item: string } {
+  const parts = raw.split(/\s+[-–—|]\s+|\s*[:;|]\s*|,\s+/).map((x) => x.trim()).filter(Boolean)
+  if (parts.length >= 2) return { place: parts[0], item: parts.slice(1).join(' ') }
+  const text = parts[0] ?? ''
+  const prep = /^(.+)\s+(?:no|na|nos|nas|em)\s+(.+)$/i.exec(text)
+  if (prep) return { place: prep[2], item: prep[1] }
+  const known = /^(mc ?donald'?s?|burger king|ifood|amazon|shopee|shein|mercado livre|magalu|renner|riachuelo|c&a)\s+(.+)$/i.exec(text)
+  if (known) return { place: known[1], item: known[2] }
+  return { item: text }
+}
 
 const pad = (n: number) => String(n).padStart(2, '0')
 export const isoDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -157,7 +177,7 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /** Palavras genéricas de forma de pagamento → tipo de conta/cartão procurado. */
 const METHOD_WORDS: [RegExp, (m: MethodRef) => boolean][] = [
   [/\b(?:(?:no|com|pelo|via)\s+(?:o\s+)?)?(?:cartao\s+de\s+credito|credito|cartao)\b/, (m) => m.kind === 'card'],
-  [/\b(?:(?:no|com|pelo|via|em)\s+)?(?:debito|pix|transferencia)\b/, (m) => m.accountKind === 'checking' || m.accountKind === 'savings'],
+  [/\b(?:(?:no|com|pelo|via|em)\s+)?(?:debito|pix|transferencia)\b/, (m) => m.kind === 'account'],
   [/\b(?:(?:em|no|com)\s+)?(?:dinheiro|especie)\b/, (m) => m.accountKind === 'cash' || m.accountKind === 'wallet'],
 ]
 
@@ -231,23 +251,23 @@ export function parseEntry(input: string, { today = new Date(), learnedRules = {
   }
 
   const type: EntryType = INCOME.test(text) ? 'income' : 'expense'
-  let description = work
+  let clean = work
     .replace(/\b(reais|real|conto|pila|r\$)\b/gi, ' ')
     .replace(/^\s*(gastei|paguei|comprei|recebi|registre|registrar|lan[cç]ar|lance)\b/i, ' ')
     .replace(/\b(parcelad[oa])\b/gi, ' ')
-    .replace(/[-–—:|]+/g, ' ')
     .replace(/\s+(de|com|no|na|em|do|da)\s*$/i, ' ')
     .replace(/^\s*(de|com|no|na|em|do|da)\s+/i, ' ')
     .replace(/[.!]+$/, '')
     .replace(/\s+/g, ' ')
     .trim()
-  const described = description
-  const merchant = MERCHANTS.find(([re]) => re.test(description))
-  if (merchant) description = merchant[1]
-  else if (description) description = description[0].toUpperCase() + description.slice(1)
-  else description = type === 'income' ? 'Entrada' : 'Despesa'
+  // sobras de pontuação nas pontas ("Uber -" depois de tirar o valor)
+  clean = clean.replace(/^[\s\-–—:;,|]+|[\s\-–—:;,|]+$/g, '').replace(/\s+(de|com|no|na|em|do|da)$/i, '')
+  const split = type === 'expense' ? splitPlace(clean) : { item: clean.replace(/[-–—:|]+/g, ' ').replace(/\s+/g, ' ') }
+  const place = split.place ? properName(split.place) : undefined
+  const described = place ? `${split.item} ${place}` : split.item
+  const description = properName(split.item) || (type === 'income' ? 'Entrada' : 'Despesa')
 
-  const key = merchantKey(description)
+  const key = merchantKey(place ?? description)
   const learned = key ? learnedRules[key] : undefined
   // a categoria olha só a descrição (sem valor, data e forma de pagamento): "Academia 99" não é o app 99
   const rule = CATEGORY_RULES.find(([, re]) => re.test(described))
@@ -255,6 +275,7 @@ export function parseEntry(input: string, { today = new Date(), learnedRules = {
 
   return {
     description: description.slice(0, 120),
+    ...(place ? { place: place.slice(0, 120) } : {}),
     amountCents,
     type,
     category,

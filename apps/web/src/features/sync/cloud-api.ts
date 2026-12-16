@@ -12,6 +12,7 @@ export type CloudTransaction = {
   purchase_on: string
   occurred_at: string
   created_at: string
+  place?: string | null
   source: 'manual' | 'quick_entry' | 'import'
   /** Movimentação do banco ligada ao lançamento (ver transactions-store). */
   import_key: string | null
@@ -288,7 +289,7 @@ export function supabaseCloudApi(sb: SupabaseClient, userId: string): CloudApi {
       for (let from = 0; ; from += 1000) {
         const { data, error } = await sb
           .from('transactions')
-          .select('client_id, type, amount_cents, description, category_id, purchase_on, occurred_at, created_at, source, installment_group_id, installment_number, installment_count, account_id, card_id, to_account_id, to_card_id, statement_month, import_key')
+          .select('client_id, type, amount_cents, description, category_id, purchase_on, occurred_at, created_at, source, installment_group_id, installment_number, installment_count, account_id, card_id, to_account_id, to_card_id, statement_month, import_key, place')
           .is('deleted_at', null)
           .in('type', ['expense', 'income', 'transfer', 'payment'])
           .order('occurred_at', { ascending: false })

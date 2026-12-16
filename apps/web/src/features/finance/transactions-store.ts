@@ -20,6 +20,8 @@ export type TxType = EntryType | 'transfer' | 'payment'
 export type Transaction = {
   id: string
   description: string
+  /** Onde foi a compra. */
+  place?: string
   amountCents: number
   type: TxType
   category: string
@@ -162,7 +164,7 @@ export const transactionsStore = {
   },
   /** Salva o que o lançamento rápido entendeu; parcelas viram um lançamento por mês. */
   addEntry(entry: ParsedEntry, now = new Date()): Transaction[] {
-    const base = { description: entry.description, type: entry.type, category: entry.category, ...(entry.methodId ? { methodId: entry.methodId } : {}) }
+    const base = { description: entry.description, ...(entry.place ? { place: entry.place } : {}), type: entry.type, category: entry.category, ...(entry.methodId ? { methodId: entry.methodId } : {}) }
     if (!entry.installments || entry.installments.length < 2) {
       return [transactionsStore.add({ ...base, amountCents: entry.amountCents, occurredAt: occurredAtFor(entry.date, now) })]
     }
@@ -223,7 +225,7 @@ export const transactionsStore = {
     write(getSnapshot().map((t) => (t.id === id ? { ...t, importKey, synced: false } : t)))
   },
   /** Edição posterior: volta para a fila para subir de novo. */
-  update(id: string, patch: Partial<Pick<Transaction, 'description' | 'amountCents' | 'type' | 'category' | 'occurredAt' | 'methodId'>>) {
+  update(id: string, patch: Partial<Pick<Transaction, 'description' | 'place' | 'amountCents' | 'type' | 'category' | 'occurredAt' | 'methodId'>>) {
     if (patch.amountCents !== undefined && (!Number.isSafeInteger(patch.amountCents) || patch.amountCents <= 0)) throw new TypeError('Valor inválido')
     write(
       getSnapshot().map((t) => {

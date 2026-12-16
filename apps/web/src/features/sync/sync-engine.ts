@@ -62,6 +62,7 @@ export async function syncTransactions(api: CloudApi, store: TxStore, methods?: 
         type: t.type,
         amount_cents: t.amountCents,
         description: t.description.slice(0, 120) || 'Lançamento',
+        place: t.place ?? null,
         category_id: t.type === 'transfer' || t.type === 'payment' ? null : (idByName.get(t.category) ?? idByName.get('Outros') ?? null),
         purchase_on: localDay(t.occurredAt),
         occurred_at: t.occurredAt,
@@ -90,6 +91,7 @@ export async function syncTransactions(api: CloudApi, store: TxStore, methods?: 
     server.map((r) => ({
       id: r.client_id,
       description: r.description,
+      ...(r.place ? { place: r.place } : {}),
       amountCents: Number(r.amount_cents),
       type: r.type,
       category:

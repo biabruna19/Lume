@@ -4,7 +4,7 @@ import { forwardRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useFirstUse } from '@/lib/first-use'
 import { formatCents } from '@/lib/money'
 
-import { accountsStore, usePaymentMethods } from './accounts-store'
+import { accountsStore, debitAccount, usePaymentMethods } from './accounts-store'
 import { statementFor } from './card-cycle'
 import { expenseCategories, incomeCategories } from './categories'
 import { categoryMemory, useCategoryRules } from './category-memory'
@@ -49,8 +49,8 @@ export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; init
     if (entry && categoryOverride) entry = { ...entry, category: categoryOverride }
     if (entry && amountPick !== undefined) entry = { ...entry, amountCents: amountPick }
     if (entry) {
-      // forma de pagamento: a escolhida aqui > a citada no texto > a última usada (só em despesas)
-      const fallback = entry.type === 'expense' ? lastMethodId : undefined
+      // forma de pagamento: a escolhida aqui > a citada no texto > o débito. Crédito só quando dito.
+      const fallback = debitAccount(methods)?.id
       const methodId = methodOverride !== undefined ? methodOverride || undefined : (entry.methodId ?? fallback)
       const { methodId: _parsed, ...rest } = entry
       void _parsed
@@ -73,7 +73,7 @@ export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; init
       if (mustAsk) return setError('Qual destes é o valor?')
       if (preview) return setError('Na prévia nada é salvo.')
       // a pessoa corrigiu a categoria sugerida: aprende para a próxima vez
-      if (categoryOverride && parsed && categoryOverride !== parsed.category) categoryMemory.learn(entry.description, categoryOverride)
+      if (categoryOverride && parsed && categoryOverride !== parsed.category) categoryMemory.learn(entry.place ?? entry.description, categoryOverride)
       const created = transactionsStore.addEntry(entry)
       if (entry.methodId) accountsStore.setLastUsed(entry.methodId)
       setSaved(created)
@@ -145,6 +145,7 @@ export const QuickEntry = forwardRef<HTMLInputElement, { preview?: boolean; init
                 {entry.type === 'expense' ? 'Despesa' : 'Entrada'}
               </button>
               <Chip>{entry.description}</Chip>
+              {entry.place ? <Chip>Lugar: {entry.place}</Chip> : null}
               {mustAsk ? null : (
                 <Chip strong>
                   {entry.installments

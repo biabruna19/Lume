@@ -28,6 +28,7 @@ export function TransactionEditorHost() {
 
 function EditorForm({ tx, siblings, onDone }: { tx: Transaction; siblings: Transaction[]; onDone: () => void }) {
   const [description, setDescription] = useState(tx.description)
+  const [place, setPlace] = useState(tx.place ?? '')
   const [amount, setAmount] = useState(centsToInput(tx.amountCents))
   const [type, setType] = useState<EntryType>(tx.type as EntryType)
   const [category, setCategory] = useState(tx.category)
@@ -46,6 +47,7 @@ function EditorForm({ tx, siblings, onDone }: { tx: Transaction; siblings: Trans
     const sameDay = date === isoDate(new Date(tx.occurredAt))
     transactionsStore.update(tx.id, {
       description: desc,
+      place: place.trim().slice(0, 120) || undefined,
       amountCents: cents!,
       type,
       category,
@@ -53,7 +55,7 @@ function EditorForm({ tx, siblings, onDone }: { tx: Transaction; siblings: Trans
       ...(sameDay ? {} : { occurredAt: occurredAtFor(date) }),
     })
     // aprende: na próxima vez, este estabelecimento já cai nesta categoria
-    if (category !== tx.category) categoryMemory.learn(desc, category)
+    if (category !== tx.category) categoryMemory.learn(place.trim() || desc, category)
     onDone()
   }
 
@@ -73,7 +75,8 @@ function EditorForm({ tx, siblings, onDone }: { tx: Transaction; siblings: Trans
           </button>
         ))}
       </div>
-      <Field label="Descrição" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={120} required />
+      <Field label="O que comprou" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={120} required />
+      <Field label="Lugar" value={place} onChange={(e) => setPlace(e.target.value)} maxLength={120} placeholder="Opcional" />
       <div className="grid grid-cols-2 gap-3">
         <Field label={tx.installment ? `Valor da parcela ${tx.installment.number}/${tx.installment.count}` : 'Valor (R$)'} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required
           hint={cents ? undefined : 'Ex.: 80 ou 23,50'} />

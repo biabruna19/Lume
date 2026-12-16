@@ -12,7 +12,7 @@ const shortDate = (iso: string) => {
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
-type RowTx = Pick<Transaction, 'id' | 'description' | 'amountCents' | 'type' | 'category' | 'occurredAt' | 'installment' | 'methodId' | 'toMethodId'>
+type RowTx = Pick<Transaction, 'id' | 'description' | 'place' | 'amountCents' | 'type' | 'category' | 'occurredAt' | 'installment' | 'methodId' | 'toMethodId'>
 
 /** Linha de transação (prancha): ícone da categoria, nome, valor • categoria e data. Tocar abre a edição. */
 export function TransactionRow({ tx, onOpen }: { tx: RowTx; onOpen?: (id: string) => void }) {
@@ -44,7 +44,7 @@ export function TransactionRow({ tx, onOpen }: { tx: RowTx; onOpen?: (id: string
             ? ` • ${method?.name ?? '?'} → ${target?.name ?? '?'}`
             : tx.type === 'payment'
               ? ` • fatura paga${method ? ` com ${method.name}` : ''}`
-              : ` • ${tx.category}${method ? ` • ${method.name}` : ''}`}
+              : ` • ${tx.place ? `${tx.place} • ` : ''}${tx.category}${method ? ` • ${method.name}` : ''}`}
         </span>
       </span>
       <span className="text-lume-aux tabular-nums text-fg-3">{shortDate(tx.occurredAt)}</span>
